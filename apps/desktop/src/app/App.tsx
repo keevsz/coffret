@@ -47,7 +47,7 @@ function Screens() {
   useEffect(() => {
     const unsubscribe = api.onLocked((reason) => {
       forget();
-      if (reason === "idle") toast("Vault se ha bloqueado por inactividad.");
+      if (reason === "idle") toast("Contraseñas se ha bloqueado por inactividad.");
       void refresh();
     });
     void refresh();

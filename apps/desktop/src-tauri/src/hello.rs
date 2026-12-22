@@ -13,7 +13,12 @@ use zeroize::{Zeroize, Zeroizing};
 
 use crate::error::{CommandError, CommandResult};
 
-const KEY_NAME: &str = "Vault";
+/// En desarrollo se usa otra, para que las pruebas no borren la de verdad.
+const KEY_NAME: &str = if cfg!(debug_assertions) {
+    "Vault (desarrollo)"
+} else {
+    "Vault"
+};
 
 pub type Signature = Zeroizing<Vec<u8>>;
 

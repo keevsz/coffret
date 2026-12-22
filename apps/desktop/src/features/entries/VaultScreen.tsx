@@ -68,7 +68,7 @@ export function VaultScreen({ state, refresh, onLock, onRestored }: Props) {
         <span className="brand-mark">
           <Icon name="vault" size={22} />
         </span>
-        <span className="vault-title">Vault</span>
+        <span className="vault-title">Contraseñas</span>
         <div className="search">
           <Icon name="search" />
           <input

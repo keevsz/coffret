@@ -35,7 +35,7 @@ export function MasterChanged({ warning, stalePreviousVersion, hasBackupFolder, 
       {stalePreviousVersion && (
         <Notice tone="warning">
           No se pudo borrar personal.vault.bak, que aún se abre con la contraseña anterior. Bórralo a
-          mano desde la carpeta de Vault.
+          mano desde la carpeta «Vault» de tu usuario.
         </Notice>
       )}
       {pendingCopy && (
@@ -71,7 +71,7 @@ export function MasterChanged({ warning, stalePreviousVersion, hasBackupFolder, 
       {confirming && (
         <ConfirmDialog
           title="¿Borrar las copias antiguas?"
-          message="Se borrarán todas las copias de la carpeta menos la última. No se puede deshacer desde Vault."
+          message="Se borrarán todas las copias de la carpeta menos la última. No se puede deshacer desde aquí."
           confirmLabel="Borrar copias"
           onCancel={() => setConfirming(false)}
           onConfirm={async () => {

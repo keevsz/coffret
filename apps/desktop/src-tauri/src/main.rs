@@ -74,7 +74,7 @@ fn main() {
             }
         }),
         Err(error) => {
-            eprintln!("No se pudo iniciar Vault: {error}");
+            eprintln!("No se pudo iniciar Contraseñas: {error}");
             std::process::exit(1);
         }
     }

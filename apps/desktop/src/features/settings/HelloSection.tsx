@@ -49,7 +49,7 @@ export function HelloSection({ hello, refresh }: Props) {
         <>
           <p className="muted">
             Este equipo no permite usar Windows Hello aquí. Comprueba que tienes un PIN, huella o cara
-            configurados en Windows. Puedes seguir abriendo Vault con tu contraseña maestra.
+            configurados en Windows. Puedes seguir abriendo la aplicación con tu contraseña maestra.
           </p>
           {hello.enabled && <div className="actions actions-start">{disable}</div>}
         </>
@@ -58,7 +58,7 @@ export function HelloSection({ hello, refresh }: Props) {
           <p className="muted">
             {hello.enabled
               ? `Activado. Te pediremos la contraseña maestra cada ${hello.maxDays} días.`
-              : "Abre Vault con tu PIN, huella o cara. Se mostrará el diálogo de Windows, quizá dos veces."}
+              : "Abre la aplicación con tu PIN, huella o cara. Se mostrará el diálogo de Windows, quizá dos veces."}
           </p>
           <form onSubmit={submit}>
             <fieldset className="days" disabled={busy}>

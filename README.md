@@ -1,4 +1,4 @@
-# Vault
+# Vault (en pantalla, «Contraseñas»)
 
 Gestor de contraseñas local para Windows, hecho para aprender cómo funciona uno por dentro.
 Sin nube, sin cuentas y sin conexión a internet.
