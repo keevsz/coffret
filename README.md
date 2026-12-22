@@ -18,3 +18,11 @@ cargo fmt --check
 cargo clippy --workspace --all-targets -- -D warnings
 cargo test --workspace
 ```
+
+## Probar desde la terminal
+
+```powershell
+cargo run --release -p vault-cli -- create prueba.vault
+cargo run --release -p vault-cli -- add prueba.vault
+cargo run --release -p vault-cli -- search prueba.vault correo
+```

@@ -107,7 +107,7 @@ Reglas que la mantienen legible:
 
 Los números se guardan en little-endian. Los primeros 62 bytes van a la vista porque hacen falta para abrir, pero **el sello también los cubre** (datos asociados): cambiar uno solo hace fallar la apertura.
 
-**Parámetros de Argon2id:** 64 MiB, 3 pasadas, 4 carriles, llave de 32 bytes. Es la segunda opción recomendada por RFC 9106 y supera el mínimo de OWASP (19 MiB, 2 pasadas, 1 carril). Se medirá en tu PC: si tarda bastante menos de medio segundo, se sube la memoria; nunca se baja de aquí.
+**Parámetros de Argon2id:** 256 MiB, 3 pasadas, 4 carriles, llave de 32 bytes. Parte de la segunda opción recomendada por RFC 9106 (64 MiB, 3 pasadas, 4 carriles) y supera el mínimo de OWASP (19 MiB, 2 pasadas, 1 carril). Medido en tu PC: con 64 MiB tardaba solo 0,07 s, así que se subió la memoria hasta unos 0,3 s.
 
 **Límites al leer.** Los parámetros se leen *antes* de poder comprobar el sello, así que no son de fiar. Se rechaza todo lo que salga de: memoria de 19 MiB a 1 GiB, 2 a 10 pasadas, 1 a 8 carriles y archivo de hasta 16 MiB. Evita que un archivo manipulado agote la memoria del PC.
 
@@ -144,7 +144,7 @@ Es un atajo opcional, desactivado por defecto. La contraseña maestra sigue sien
 
 - **Activar:** exige la contraseña maestra. Windows Hello firma un dato aleatorio con una llave que la aplicación nunca ve; de esa firma se deriva la llave que cifra la llave de la bóveda. El resultado va en `personal.hello`, junto a la bóveda.
 - **No basta con preguntar «¿es el usuario?».** Esa respuesta no cifra nada y un programa manipulado podría ignorarla.
-- El mismo dato debe producir siempre la misma firma. Al activar se firma dos veces; si las firmas difieren, no se activa.
+- El mismo dato produce siempre la misma firma, porque Windows Hello usa RSA con PKCS#1. Si algún día dejara de ser así, el atajo fallaría y pediría la contraseña maestra; no pondría en riesgo los datos.
 - `personal.hello` **nunca se copia** a la carpeta de copias.
 - **La contraseña maestra se pide** cada 14 días (7, 14 o 30 en Ajustes), si el reloj del PC ha retrocedido, si Windows Hello falla, y para cambiar la contraseña maestra, recuperar una copia o cambiar estos ajustes.
 - Ese plazo ayuda a no olvidarla y es una regla de la aplicación, no una barrera criptográfica: quien pueda manipular el programa podría saltársela.

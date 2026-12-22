@@ -9,5 +9,9 @@ publish.workspace = true
 name = "vault"
 path = "src/main.rs"
 
+[dependencies]
+rpassword.workspace = true
+vault-core.workspace = true
+
 [lints]
 workspace = true

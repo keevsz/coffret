@@ -26,7 +26,7 @@
 - Nombres de código, archivos, comandos y commits en inglés; mensajes, comentarios y contenido de los documentos en español.
 - Ningún secreto en errores, logs ni `Debug`: siempre `[OCULTO]`.
 - Solo `kdf.rs` usa `argon2`; solo `cipher.rs` usa `chacha20poly1305`.
-- Argon2id: 65536 KiB, 3 pasadas, 4 carriles, llave de 32 bytes. Límites al leer: 19456 a 1048576 KiB, 2 a 10 pasadas, 1 a 8 carriles.
+- Argon2id: 262144 KiB (medido; se partía de 65536), 3 pasadas, 4 carriles, llave de 32 bytes. Límites al leer: 19456 a 1048576 KiB, 2 a 10 pasadas, 1 a 8 carriles.
 - Salt de 16 bytes, nonce de 24, cabecera de 62, archivo de hasta 16 MiB.
 - Sin `unwrap()` ni `expect()` fuera de las pruebas.
 - Solo datos inventados en pruebas y ejemplos.

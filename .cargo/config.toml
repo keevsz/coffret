@@ -1,0 +1,3 @@
+# Cada apertura usa 256 MiB. Sin límite, las pruebas ocuparían varios GB a la vez.
+[env]
+RUST_TEST_THREADS = "6"
