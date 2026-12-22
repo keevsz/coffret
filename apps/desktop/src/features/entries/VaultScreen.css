@@ -1,6 +1,7 @@
 .vault { display: grid; grid-template-columns: 272px minmax(0, 1fr); gap: var(--space-3); height: 100%; padding: var(--space-3); }
 .vault-pane { position: relative; display: flex; flex-direction: column; min-width: 0; min-height: 0; overflow: hidden; padding-top: calc(var(--bar) - var(--space-3)); }
-.vault-detail { flex: 1; min-height: 0; overflow-y: auto; padding: var(--space-4) var(--space-6) var(--space-6); }
+/* Hueco fijo a los dos lados: la barra de desplazamiento no descentra la entrada. */
+.vault-detail { flex: 1; min-height: 0; overflow-y: auto; scrollbar-gutter: stable both-edges; padding: var(--space-4) var(--space-6) var(--space-6); }
 .placeholder { display: flex; flex-direction: column; align-items: center; gap: var(--space-3); padding: var(--space-5) var(--space-3); color: var(--muted); text-align: center; }
 .vault-empty { height: 100%; justify-content: center; }
 

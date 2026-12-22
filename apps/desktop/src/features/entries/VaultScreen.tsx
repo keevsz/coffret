@@ -120,7 +120,9 @@ export function VaultScreen({ state, refresh, onLock, onRestored }: Props) {
             />
           )}
         </div>
-        {clipboard && <ClipboardBar key={clipboard.endsAt} clipboard={clipboard} onExpire={expire} />}
+        <AnimatePresence>
+          {clipboard && <ClipboardBar key="clipboard" clipboard={clipboard} onExpire={expire} />}
+        </AnimatePresence>
       </main>
 
       <AnimatePresence>

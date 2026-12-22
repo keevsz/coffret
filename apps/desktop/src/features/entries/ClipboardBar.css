@@ -1,3 +1,31 @@
-.clipboard-bar { position: relative; flex: none; display: flex; align-items: center; gap: var(--space-3); padding: var(--space-3) var(--space-5); border-radius: 0 0 var(--radius) var(--radius); background: var(--sunken); }
-.clipboard-bar strong { font-weight: 600; font-variant-numeric: tabular-nums; }
-.clipboard-left { position: absolute; inset: 0 0 auto; height: 2px; background: var(--accent); transform-origin: left; }
+/* Flota centrada bajo la entrada. No ocupa sitio: al aparecer no mueve nada. */
+.clipboard-bar {
+  position: absolute;
+  inset: auto 0 var(--space-4);
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  width: max-content;
+  max-width: calc(100% - 2 * var(--space-4));
+  margin: 0 auto;
+  padding: 10px 20px 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-tray);
+  background: var(--solid);
+  box-shadow: 0 6px 20px rgb(0 0 0 / 22%);
+  line-height: 1.35;
+}
+.clipboard-ring { flex: none; display: grid; place-items: center; }
+.clipboard-ring > * { grid-area: 1 / 1; }
+.clipboard-ring circle { stroke-width: 2.5; }
+.clipboard-track { stroke: var(--raised-hover); }
+.clipboard-left { stroke: var(--accent); transform: rotate(-90deg); transform-origin: center; }
+.clipboard-what { font-weight: 500; }
+.clipboard-when { color: var(--muted); font-size: var(--text-small); }
+/* Ancho fijo: la tarjeta no cambia de tamaño con cada segundo. */
+.clipboard-when span { display: inline-block; min-width: 2.2em; font-variant-numeric: tabular-nums; }
+
+/* Mientras está, el final de una entrada larga y los avisos quedan por encima. */
+.vault-pane:has(.clipboard-bar) .vault-detail { padding-bottom: 92px; }
+body:has(.clipboard-bar) .toasts { bottom: 92px; }
