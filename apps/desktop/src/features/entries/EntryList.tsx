@@ -1,5 +1,6 @@
 import { motion } from "motion/react";
 import type { KeyboardEvent } from "react";
+import { Button } from "../../components/Button";
 import { ErrorMessage } from "../../components/Notice";
 import type { EntrySummary } from "../../lib/api";
 import { slide } from "../../lib/motion";
@@ -12,10 +13,14 @@ type Props = {
   error: Problem | null;
   selectedId: number | null;
   onSelect: (id: number) => void;
+  /** Cuántas contraseñas conviene cambiar, y si se ven solo esas. */
+  issueCount: number;
+  reviewing: boolean;
+  onReview: () => void;
 };
 
-export function EntryList({ entries, query, error, selectedId, onSelect }: Props) {
-  const t = useTexts().entries;
+export function EntryList({ entries, query, error, selectedId, onSelect, issueCount, reviewing, onReview }: Props) {
+  const { entries: t, review } = useTexts();
   // Solo un elemento entra con Tab; dentro se navega con las flechas.
   const tabbableId = entries?.some((e) => e.id === selectedId) ? selectedId : entries?.[0]?.id;
 
@@ -43,9 +48,16 @@ export function EntryList({ entries, query, error, selectedId, onSelect }: Props
         {entries && query ? t.resultCount(entries.length) : ""}
       </p>
       {!!entries?.length && (
-        <p className="entry-count">
-          {query ? t.results : t.title}: <strong>{entries.length}</strong>
-        </p>
+        <div className="entry-count">
+          <p>
+            {reviewing ? review.title : query ? t.results : t.title}: <strong>{entries.length}</strong>
+          </p>
+          {issueCount > 0 && !query && (
+            <Button variant="link" onClick={onReview}>
+              {reviewing ? review.showAll : review.open(issueCount)}
+            </Button>
+          )}
+        </div>
       )}
       {entries?.length === 0 && (
         <p className="placeholder">

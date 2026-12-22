@@ -13,6 +13,7 @@ import { Sidebar } from "./Sidebar";
 import { useActivityReport } from "./useActivityReport";
 import { useClipboard } from "./useClipboard";
 import { useEntries } from "./useEntries";
+import { usePasswordIssues } from "./usePasswordIssues";
 import { useShortcuts } from "./useShortcuts";
 import { useTexts } from "../../lib/i18n";
 import "./VaultScreen.css";
@@ -34,8 +35,12 @@ export function VaultScreen({ state, refresh, onLock, onRestored }: Props) {
   const [form, setForm] = useState<{ entry: api.EntryDetail | null } | null>(null);
   const [deleting, setDeleting] = useState<api.EntryDetail | null>(null);
   const [settings, setSettings] = useState(false);
+  const [onlyIssues, setOnlyIssues] = useState(false);
   const search = useRef<HTMLInputElement>(null);
   const { result, error } = useEntries(query, revision);
+  const issues = usePasswordIssues(revision);
+  // Al arreglar la última vuelve la lista entera.
+  const reviewing = onlyIssues && issues.size > 0;
   const { clipboard, copy, expire } = useClipboard();
 
   const isEmpty = result?.query === "" && result.entries.length === 0;
@@ -79,6 +84,7 @@ export function VaultScreen({ state, refresh, onLock, onRestored }: Props) {
         query={query}
         onQuery={(value) => {
           setQuery(value);
+          setOnlyIssues(false);
           setSettings(false);
         }}
         settingsOpen={settings}
@@ -87,7 +93,13 @@ export function VaultScreen({ state, refresh, onLock, onRestored }: Props) {
         onAdd={add}
       >
         <EntryList
-          entries={result?.entries ?? null}
+          entries={result?.entries.filter((entry) => !reviewing || issues.has(entry.id)) ?? null}
+          issueCount={issues.size}
+          reviewing={reviewing}
+          onReview={() => {
+            setQuery("");
+            setOnlyIssues(!reviewing);
+          }}
           query={result?.query ?? ""}
           error={error}
           selectedId={settings ? null : selectedId}
@@ -119,6 +131,7 @@ export function VaultScreen({ state, refresh, onLock, onRestored }: Props) {
             <EntryDetailPane
               key={`${selectedId}-${revision}`}
               id={selectedId}
+              issue={issues.get(selectedId)}
               onCopy={(field) => copy(selectedId, field)}
               onEdit={(entry) => setForm({ entry })}
               onDelete={setDeleting}

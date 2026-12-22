@@ -261,7 +261,16 @@ export class App {
 
   async clean() {
     await this.stop();
-    rmSync(this.dir, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 });
+    // WebView2 tarda en soltar sus archivos después de cerrarse la aplicación.
+    const removed = await wait(() => {
+      try {
+        rmSync(this.dir, { recursive: true, force: true });
+        return true;
+      } catch {
+        return false;
+      }
+    }, 15000);
+    if (!removed) console.log(`  aviso: queda por borrar ${this.dir}`);
   }
 }
 

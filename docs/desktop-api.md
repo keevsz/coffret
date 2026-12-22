@@ -29,6 +29,8 @@ type EntryDraft = { name: string; username: string; website: string; notes: stri
                     password: string | null };                 // null al editar = conservar
 type SaveResult = { backupWarning: string | null };            // guardado bien, copia no: código del error
 type BackupInfo = { path: string; fileName: string; createdMs: number };
+type PasswordIssue = { id: number; weakness: "short" | "predictable" | null;
+                       repeated: number; repeatedIn: string[] }; // cuántas otras la usan y hasta 3 nombres
 type ImportPreview = { new: number; repeated: number; skipped: number }; // skipped: sin contraseña
 type BackupPreview = { entries: number; createdMs: number | null };
 ```
@@ -50,6 +52,7 @@ type BackupPreview = { entries: number; createdMs: number | null };
 | `remove_entry` | `id` | `SaveResult` |
 | `generate_password` | `length` (12 a 128) | `string` |
 | `copy_field` | `id, field: "password" \| "username"` | `{ clearsInSeconds: number }` |
+| `password_issues` | | `PasswordIssue[]`, solo las que conviene cambiar |
 | `open_website` | `id` | la abre en el navegador; `website_invalid` |
 | `choose_import_file` | `title` | `string \| null` |
 | `preview_import` | `source` | `ImportPreview`; `not_a_password_list` |

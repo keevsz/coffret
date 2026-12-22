@@ -6,19 +6,21 @@ import { useToast } from "../../components/Toast";
 import * as api from "../../lib/api";
 import { rise } from "../../lib/motion";
 import { CopyButton } from "./CopyButton";
+import { PasswordAdvice } from "./PasswordAdvice";
 import { PasswordPanel } from "./PasswordPanel";
 import { useTexts, type Problem } from "../../lib/i18n";
 import "./EntryDetailPane.css";
 
 type Props = {
   id: number;
+  issue: api.PasswordIssue | undefined;
   onCopy: (field: api.CopyField) => Promise<boolean>;
   onEdit: (entry: api.EntryDetail) => void;
   onDelete: (entry: api.EntryDetail) => void;
 };
 
 // Se monta de nuevo para cada entrada, así nada de la anterior sobrevive.
-export function EntryDetailPane({ id, onCopy, onEdit, onDelete }: Props) {
+export function EntryDetailPane({ id, issue, onCopy, onEdit, onDelete }: Props) {
   const texts = useTexts();
   const t = texts.entry;
   const toast = useToast();
@@ -63,6 +65,7 @@ export function EntryDetailPane({ id, onCopy, onEdit, onDelete }: Props) {
         </div>
       </header>
       <PasswordPanel id={entry.id} onCopy={() => onCopy("password")} />
+      {issue && <PasswordAdvice issue={issue} />}
       <dl>
         {entry.username && (
           <div className="detail-row">

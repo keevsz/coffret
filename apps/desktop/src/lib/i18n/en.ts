@@ -203,6 +203,16 @@ export const en: Texts = {
     stop: "Stop using",
     date,
   },
+  review: {
+    title: "To review",
+    open: (count) => `${count} to review`,
+    showAll: "Show all",
+    short: "It's short. Use at least 12 characters.",
+    predictable: "It's easy to guess: it has very common words, details or sequences.",
+    repeated: (names, more) =>
+      `It's the same as in ${names.map((name) => `“${name}”`).join(", ")}${more > 0 ? ` and ${more} more` : ""}. Whoever gets one gets into all of them.`,
+    howTo: "Change it on the website first, then here with Edit.",
+  },
   import: {
     title: "Import passwords",
     hint: "From a CSV file exported from Chrome, Edge, Firefox, Bitwarden, 1Password or Apple.",

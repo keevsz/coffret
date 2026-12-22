@@ -202,6 +202,16 @@ export const es = {
     stop: "Dejar de usar",
     date,
   },
+  review: {
+    title: "Por revisar",
+    open: (count: number) => `${count} por revisar`,
+    showAll: "Ver todas",
+    short: "Es corta. Usa al menos 12 caracteres.",
+    predictable: "Es fácil de adivinar: tiene palabras, datos o secuencias muy comunes.",
+    repeated: (names: string[], more: number) =>
+      `Es la misma que en ${names.map((name) => `«${name}»`).join(", ")}${more > 0 ? ` y ${more} más` : ""}. Si alguien consigue una, entra en todas.`,
+    howTo: "Cámbiala primero en la web y después aquí, con Editar.",
+  },
   import: {
     title: "Importar contraseñas",
     hint: "Desde un archivo CSV exportado de Chrome, Edge, Firefox, Bitwarden, 1Password o Apple.",

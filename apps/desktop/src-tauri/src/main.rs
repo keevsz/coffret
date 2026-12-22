@@ -83,6 +83,7 @@ fn main() {
             commands::entries::generate_password,
             commands::entries::copy_field,
             commands::entries::open_website,
+            commands::entries::password_issues,
             commands::import::choose_import_file,
             commands::import::preview_import,
             commands::import::import_entries,

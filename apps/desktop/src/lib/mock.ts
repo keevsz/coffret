@@ -112,6 +112,17 @@ const commands: Record<string, (args: any) => unknown> = {
       .sort((a, b) => a.name.localeCompare(b.name, "es"))
       .map(summary);
   },
+  // Versión corta de `review.rs`: solo el largo y las repetidas.
+  password_issues: () => {
+    requireOpen();
+    return entries
+      .map((e) => {
+        const others = entries.filter((o) => o.id !== e.id && o.password === e.password).map((o) => o.name);
+        const weakness = e.password.length < 12 ? "short" : null;
+        return { id: e.id, weakness, repeated: others.length, repeatedIn: others.slice(0, 3) };
+      })
+      .filter((issue) => issue.weakness || issue.repeated > 0);
+  },
   get_entry: ({ id }) => {
     requireOpen();
     const entry = find(id);

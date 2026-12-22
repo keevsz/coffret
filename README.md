@@ -26,6 +26,7 @@ No cloud, no accounts, no network requests.
 - **Clears the clipboard** 30 seconds after you copy a password, and keeps it out of the Windows clipboard history.
 - **Makes encrypted backups** after every change, in a folder you choose. It keeps the last 10.
 - **Imports your passwords** from a CSV exported by Chrome, Edge, Firefox, Bitwarden, 1Password or Apple.
+- **Points out weak and repeated passwords,** without sending them anywhere.
 - **Generates passwords** of 12 to 64 characters.
 - **Looks the way you want:** dark or light, any color, in English or Spanish.
 

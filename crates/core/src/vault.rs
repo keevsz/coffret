@@ -12,7 +12,10 @@ use crate::format::ID_LEN;
 use crate::kdf::{KdfParams, SALT_LEN, derive_key};
 use crate::random::random_bytes;
 use crate::storage::{self, VaultLock};
-use crate::{Entry, EntryDraft, EntrySummary, SecretKey, SecretString, VaultError, backup, format};
+use crate::{
+    Entry, EntryDraft, EntrySummary, PasswordIssue, SecretKey, SecretString, VaultError, backup,
+    format, review,
+};
 
 pub const MIN_MASTER_LENGTH: usize = 12;
 
@@ -127,6 +130,11 @@ impl Vault {
             .collect();
         found.sort_by_cached_key(|entry| (entry.name.to_lowercase(), entry.id));
         found
+    }
+
+    /// Las contraseñas que conviene cambiar, por repetidas o por débiles.
+    pub fn password_issues(&self) -> Vec<PasswordIssue> {
+        review::issues(&self.data.entries)
     }
 
     pub fn get(&self, id: u64) -> Result<&Entry, VaultError> {

@@ -218,6 +218,14 @@ La bóveda principal sigue en el disco local. A una carpeta que tú eliges, por 
 - **El CSV no va cifrado.** La aplicación recuerda borrarlo, pero no lo borra: es un archivo del usuario. Rust lo lee entero y la ventana solo recibe números.
 - **Abrir la web:** solo `http` y `https`. Windows abriría cualquier otra cosa, incluidos programas, y una entrada importada puede traer lo que sea. La ventana pide abrir la entrada por su número, no una dirección.
 
+### Contraseñas por revisar
+
+`review.rs` señala las repetidas y las fáciles de adivinar: menos de 12 caracteres, o que se quedan en poco al contar como una sola pieza cada palabra común, dato de la entrada o secuencia. La ventana recibe qué entradas son y por qué, nunca las contraseñas.
+
+- **Es una regla sencilla,** no una medida exacta: no detecta todas las malas ni consulta filtraciones, porque eso exige internet.
+- **No se usa `zxcvbn`,** más preciso, porque deja en la memoria copias de las contraseñas que no se pueden borrar al bloquear.
+- **Aconseja, no obliga:** una débil se puede guardar igual. Hay casos sin remedio, como un PIN de 4 cifras.
+
 ### Instalador
 
 Lo crea Tauri con NSIS, solo para el usuario actual, así que no pide permisos de administrador. Desinstalar quita el programa, sus accesos y el arranque con Windows. La bóveda está en `Vault`, fuera de las carpetas que toca. `.github/test-installer.ps1` lo comprueba antes de publicar cada versión.
@@ -259,6 +267,7 @@ Las tres opciones vienen desactivadas y se activan en Ajustes.
 | Buscar en el archivo un texto guardado | No aparece |
 | Argon2id y XChaCha20-Poly1305 con vectores publicados | Coinciden con el resultado oficial |
 
+| Revisar 500 contraseñas del generador | Ninguna sale como débil |
 | Importar dos veces el mismo archivo | No se duplica nada |
 | Abrir una web que no es `http` ni `https` | No se abre |
 

@@ -2,7 +2,7 @@
 
 use serde::{Deserialize, Serialize};
 use tauri::State;
-use vault_core::{Entry, EntryDraft, EntrySummary, SecretString};
+use vault_core::{Entry, EntryDraft, EntrySummary, PasswordIssue, SecretString};
 
 use super::SaveResult;
 use crate::clipboard::CLEAR_AFTER;
@@ -115,6 +115,12 @@ pub fn remove_entry(state: State<AppState>, id: u64) -> CommandResult<SaveResult
 #[tauri::command(async)]
 pub fn generate_password(length: usize) -> CommandResult<SecretString> {
     Ok(vault_core::generate_password(length)?)
+}
+
+/// Solo dice cuáles y por qué: las contraseñas no salen de Rust.
+#[tauri::command(async)]
+pub fn password_issues(state: State<AppState>) -> CommandResult<Vec<PasswordIssue>> {
+    state.with_vault(|vault| Ok(vault.password_issues()))
 }
 
 #[tauri::command(async)]

@@ -45,6 +45,13 @@ export type SaveResult = { backupWarning: Problem | null };
 export type ChangeResult = SaveResult & { stalePreviousVersion: boolean };
 export type BackupInfo = { path: string; fileName: string; createdMs: number };
 export type BackupPreview = { entries: number; createdMs: number | null };
+/** Una contraseña que conviene cambiar. `repeatedIn` nombra como mucho tres de las `repeated`. */
+export type PasswordIssue = {
+  id: number;
+  weakness: "short" | "predictable" | null;
+  repeated: number;
+  repeatedIn: string[];
+};
 /** Cuántas entradas trae el archivo: nuevas, ya guardadas y sin contraseña. */
 export type ImportPreview = { new: number; repeated: number; skipped: number };
 export type CopyField = "password" | "username";
@@ -145,6 +152,7 @@ export const unlockWithHello = () => call<void>("unlock_with_hello");
 export const lock = () => call<void>("lock");
 
 export const listEntries = (query: string) => call<EntrySummary[]>("list_entries", { query });
+export const passwordIssues = () => call<PasswordIssue[]>("password_issues");
 export const getEntry = (id: number) => call<EntryDetail>("get_entry", { id });
 export const revealPassword = (id: number) => call<string>("reveal_password", { id });
 export const addEntry = (draft: EntryDraft) =>

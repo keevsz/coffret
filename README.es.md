@@ -26,6 +26,7 @@ Sin nube, sin cuentas y sin peticiones a internet.
 - **Borra el portapapeles** 30 segundos después de copiar una contraseña y la deja fuera del historial de Windows.
 - **Hace copias cifradas** después de cada cambio, en la carpeta que elijas. Conserva las 10 últimas.
 - **Importa tus contraseñas** desde un CSV exportado de Chrome, Edge, Firefox, Bitwarden, 1Password o Apple.
+- **Avisa de las contraseñas débiles o repetidas,** sin enviarlas a ningún sitio.
 - **Genera contraseñas** de 12 a 64 caracteres.
 - **Tiene el aspecto que quieras:** oscuro o claro, de cualquier color, en español o en inglés.
 

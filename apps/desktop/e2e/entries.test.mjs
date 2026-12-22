@@ -56,6 +56,7 @@ export default async function (app, check) {
   const commands = {
     list_entries: { query: "" },
     reveal_password: { id: 1 },
+    password_issues: {},
     copy_field: { id: 1, field: "password" },
     open_website: { id: 1 },
     preview_import: { source: "x.csv" },
