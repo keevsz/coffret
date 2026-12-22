@@ -24,7 +24,7 @@ No cloud, no accounts, no network requests.
 - **Searches from anywhere:** press a shortcut you choose, type, hit Enter and paste. Coffret can keep running next to the clock when you close it, and start with Windows.
 - **Locks itself** after 1 minute to 1 hour without use (5 minutes by default), and hides everything on screen.
 - **Clears the clipboard** 30 seconds after you copy a password, and keeps it out of the Windows clipboard history.
-- **Makes encrypted backups** after every change, in a folder you choose. It keeps the last 10.
+- **Makes encrypted backups** after every change, in a folder you choose. It suggests iCloud Drive or OneDrive if you use them, and keeps the last 10.
 - **Imports your passwords** from a CSV exported by Chrome, Edge, Firefox, Bitwarden, 1Password or Apple.
 - **Points out weak and repeated passwords,** without sending them anywhere.
 - **Generates passwords** of 12 to 64 characters.

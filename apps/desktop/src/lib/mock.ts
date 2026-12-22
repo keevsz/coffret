@@ -21,7 +21,7 @@ const state: AppState = {
   orphanBackup: null,
   vaultPath: "C:\\Users\\demo\\Vault\\personal.vault",
   hello: { supported: true, enabled: false, masterDue: false, maxDays: 14 },
-  backup: { folder: null, lastBackupMs: null, settingsDamaged: false },
+  backup: { folder: null, lastBackupMs: null, sharesDisk: false, settingsDamaged: false },
   preferences: { theme: "dark", language: "es", accent: null, background: false, shortcut: null, autolock: 5 },
   shortcutFailed: false,
   autostart: false,
@@ -177,12 +177,13 @@ const commands: Record<string, (args: any) => unknown> = {
   },
   choose_backup_folder: () => {
     requireOpen();
-    state.backup.folder = "C:\\Users\\demo\\Copias";
+    state.backup.folder = "C:\\Users\\demo\\Documents\\Coffret";
+    state.backup.sharesDisk = true;
     return state.backup.folder;
   },
   clear_backup_folder: () => {
     requireOpen();
-    state.backup = { folder: null, lastBackupMs: null, settingsDamaged: false };
+    state.backup = { folder: null, lastBackupMs: null, sharesDisk: false, settingsDamaged: false };
   },
   backup_now: () => {
     requireOpen();

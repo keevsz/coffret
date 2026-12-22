@@ -188,12 +188,14 @@ export const es = {
   },
   backup: {
     title: "Copias de seguridad",
-    noFolder: "Sin carpeta. Elige una y se guardará una copia cifrada después de cada cambio.",
+    noFolder: "Sin carpeta. Te propondremos una, y se guardará una copia cifrada después de cada cambio.",
     none: "Todavía no hay ninguna copia.",
     last: (ms: number) => `Última copia: ${date(ms)}`,
     chooseFolder: "Elegir carpeta",
     changeFolder: "Cambiar carpeta",
     dialogTitle: "Carpeta para las copias de seguridad",
+    sameDisk:
+      "Estas copias están en el mismo disco que la bóveda: si falla, las pierdes a la vez. Mejor una carpeta de iCloud u OneDrive, u otro disco.",
     cloudWarning:
       "Si subes las copias a la nube, usa una contraseña maestra larga y que no uses en ningún otro sitio: quien consiga el archivo podrá probar contraseñas sin límite.",
     copyNow: "Copiar ahora",

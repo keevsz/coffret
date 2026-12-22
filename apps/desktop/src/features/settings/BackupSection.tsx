@@ -22,7 +22,13 @@ export function BackupSection({ backup, refresh, onRestored }: Props) {
 
   const choose = () =>
     run(async () => {
-      if ((await api.chooseBackupFolder(t.backup.dialogTitle)) !== null) await refresh();
+      if ((await api.chooseBackupFolder(t.backup.dialogTitle)) === null) return;
+      // La carpeta nueva empieza con una copia, sin esperar al próximo cambio.
+      try {
+        await api.backupNow();
+      } finally {
+        await refresh();
+      }
     });
   const copyNow = () =>
     run(async () => {
@@ -54,7 +60,10 @@ export function BackupSection({ backup, refresh, onRestored }: Props) {
           {backup.folder ? t.backup.changeFolder : t.backup.chooseFolder}
         </Button>
       </div>
-      <Notice tone="warning">{t.backup.cloudWarning}</Notice>
+      <Notice tone="warning">
+        {backup.sharesDisk && <p>{t.backup.sameDisk}</p>}
+        <p>{t.backup.cloudWarning}</p>
+      </Notice>
       <ErrorMessage error={error} />
       <div className="actions actions-start">
         {backup.folder && (

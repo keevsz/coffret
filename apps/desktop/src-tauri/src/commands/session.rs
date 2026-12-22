@@ -13,7 +13,7 @@ use crate::settings::Preferences;
 use crate::state::{AppState, now_ms};
 use crate::tray::{self, TrayTexts};
 use crate::windows::{self, MAIN, QUICK};
-use crate::{autostart, hello, hello_file, shortcut};
+use crate::{autostart, backup_place, hello, hello_file, shortcut};
 
 const DEFAULT_DAYS: u32 = 14;
 
@@ -46,11 +46,13 @@ struct HelloView {
 struct BackupView {
     folder: Option<String>,
     last_backup_ms: Option<i64>,
+    /// Está en el mismo disco que la bóveda, y no en una nube conocida.
+    shares_disk: bool,
     settings_damaged: bool,
 }
 
 #[tauri::command(async)]
-pub fn get_state(state: State<AppState>) -> CommandResult<StateView> {
+pub fn get_state(app: AppHandle, state: State<AppState>) -> CommandResult<StateView> {
     let exists = state
         .vault_exists()
         .map_err(|error| CommandError::from(VaultError::from(error)))?;
@@ -81,6 +83,9 @@ pub fn get_state(state: State<AppState>) -> CommandResult<StateView> {
         },
         backup: BackupView {
             last_backup_ms,
+            shares_disk: folder
+                .as_deref()
+                .is_some_and(|folder| backup_place::shares_disk(&app, folder, &state.vault_path())),
             settings_damaged: state.settings_damaged,
             folder: folder.map(|folder| folder.display().to_string()),
         },

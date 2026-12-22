@@ -13,6 +13,7 @@ type AppState = {
   vaultPath: string;
   hello: { supported: boolean; enabled: boolean; masterDue: boolean; maxDays: 7 | 14 | 30 };
   backup: { folder: string | null; lastBackupMs: number | null; // solo las de esta bóveda
+            sharesDisk: boolean;                                 // mismo disco que la bóveda, y no en una nube
             settingsDamaged: boolean };
   preferences: Preferences;
   autostart: boolean;           // arranca con Windows, según Windows
@@ -61,7 +62,7 @@ type BackupPreview = { entries: number; createdMs: number | null };
 | `enable_hello` | `master, maxDays` | abre el diálogo de Windows |
 | `disable_hello` | | |
 | `set_hello_days` | `master, maxDays` | |
-| `choose_backup_folder` | `title` | `string \| null` (null = cancelado) |
+| `choose_backup_folder` | `title` | `string \| null` (null = cancelado); se abre en la carpeta propuesta |
 | `clear_backup_folder` | | |
 | `backup_now` | | `number`, fecha en ms |
 | `list_backups` | | `BackupInfo[]`, la más reciente primero |

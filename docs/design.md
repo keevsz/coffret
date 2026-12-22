@@ -178,6 +178,7 @@ Si algo falla antes del paso 6, el original sigue intacto. La sustitución es at
 La bóveda principal sigue en el disco local. A una carpeta que tú eliges, por ejemplo dentro de iCloud Drive, solo van **copias ya cifradas** y en un único sentido: PC → carpeta. No es sincronización.
 
 - Para el programa es una carpeta normal: no usa tu cuenta de Apple ni se conecta a internet. La subida la hace iCloud para Windows.
+- **Carpeta propuesta:** el diálogo se abre en `Coffret` dentro de iCloud Drive; si no hay, en OneDrive, pero solo con una cuenta iniciada; si no, en Documentos. Se puede elegir cualquier otra. Si queda en el mismo disco que la bóveda, Ajustes lo avisa.
 - Tras cada guardado correcto se crea una copia con fecha y hora. Se conservan las 10 últimas **de cada bóveda**. El nombre lleva parte de su identificador, así que nunca se borran archivos ajenos ni copias de otra bóveda que use la misma carpeta.
 - Si la copia falla, el guardado local sigue siendo válido y la ventana avisa. Siempre se ve la fecha de la última copia.
 - El programa confirma que la copia está bien escrita **en la carpeta**, no que haya llegado a iCloud. Eso se comprueba en iCloud.

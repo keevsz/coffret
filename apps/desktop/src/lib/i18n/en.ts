@@ -189,12 +189,14 @@ export const en: Texts = {
   },
   backup: {
     title: "Backups",
-    noFolder: "No folder. Choose one and an encrypted copy will be saved after every change.",
+    noFolder: "No folder. We'll suggest one, and an encrypted copy will be saved after every change.",
     none: "There are no backups yet.",
     last: (ms) => `Last backup: ${date(ms)}`,
     chooseFolder: "Choose folder",
     changeFolder: "Change folder",
     dialogTitle: "Folder for backups",
+    sameDisk:
+      "These backups are on the same disk as your vault: if it fails, you lose both. An iCloud or OneDrive folder, or another disk, is safer.",
     cloudWarning:
       "If you upload your backups to the cloud, use a long master password that you don't use anywhere else: whoever gets the file can try passwords without limit.",
     copyNow: "Back up now",

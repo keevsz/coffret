@@ -25,7 +25,7 @@ export type AppState = {
   orphanBackup: string | null;
   vaultPath: string;
   hello: { supported: boolean; enabled: boolean; masterDue: boolean; maxDays: HelloDays };
-  backup: { folder: string | null; lastBackupMs: number | null; settingsDamaged: boolean };
+  backup: { folder: string | null; lastBackupMs: number | null; sharesDisk: boolean; settingsDamaged: boolean };
   preferences: Preferences;
   /** El atajo guardado no se pudo activar: lo usa otro programa. */
   shortcutFailed: boolean;

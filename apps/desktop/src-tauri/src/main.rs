@@ -5,6 +5,7 @@
 
 mod auto_lock;
 mod autostart;
+mod backup_place;
 mod clipboard;
 mod commands;
 mod error;

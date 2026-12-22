@@ -8,6 +8,7 @@ use tauri_plugin_dialog::{DialogExt, FilePath};
 use vault_core::{BackupInfo, SecretString};
 
 use crate::auto_lock::{self, LockReason};
+use crate::backup_place::Suggestion;
 use crate::error::{CommandError, CommandResult};
 use crate::state::AppState;
 use crate::{hello, hello_file};
@@ -62,7 +63,16 @@ pub fn choose_backup_folder(
     title: String,
 ) -> CommandResult<Option<String>> {
     require_open(&state)?;
-    let Some(folder) = picked(app.dialog().file().set_title(title).blocking_pick_folder()) else {
+    let suggestion = Suggestion::new(&app);
+    let mut dialog = app.dialog().file().set_title(title);
+    if let Some(suggestion) = &suggestion {
+        dialog = dialog.set_directory(&suggestion.folder);
+    }
+    let folder = picked(dialog.blocking_pick_folder());
+    if let Some(suggestion) = suggestion.filter(|s| folder.as_ref() != Some(&s.folder)) {
+        suggestion.discard();
+    }
+    let Some(folder) = folder else {
         return Ok(None);
     };
     require_open(&state)?;
