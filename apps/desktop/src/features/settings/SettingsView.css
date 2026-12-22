@@ -1,0 +1,18 @@
+.settings { flex: 1; min-height: 0; overflow-y: auto; padding: var(--space-5); }
+.settings-content { display: flex; flex-direction: column; gap: var(--space-4); max-width: 620px; margin: 0 auto; }
+.settings-header { display: flex; align-items: center; gap: var(--space-3); }
+.settings section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--space-5);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-large);
+  background: var(--surface);
+}
+.settings form { display: flex; flex-direction: column; gap: var(--space-3); }
+.settings-path { overflow-wrap: anywhere; font-size: var(--text-small); }
+.days { display: flex; flex-wrap: wrap; gap: var(--space-4); border: 0; }
+.days legend { font-weight: 600; margin-bottom: var(--space-1); }
+.days label { display: flex; gap: var(--space-2); cursor: pointer; }
+.days input { accent-color: var(--accent); }

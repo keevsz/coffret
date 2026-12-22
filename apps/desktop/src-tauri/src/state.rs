@@ -1,0 +1,160 @@
+//! Lo que la aplicación recuerda mientras está en marcha.
+
+use std::fs;
+use std::io;
+use std::path::PathBuf;
+use std::sync::{Mutex, MutexGuard, PoisonError};
+use std::time::{Instant, SystemTime, UNIX_EPOCH};
+
+use tauri::{AppHandle, Manager};
+use vault_core::{Vault, VaultError};
+
+use crate::clipboard::ClipboardGuard;
+use crate::error::{CommandError, CommandResult};
+use crate::settings::Settings;
+
+pub struct AppState {
+    dir: PathBuf,
+    session: Mutex<Session>,
+    settings: Mutex<Settings>,
+    pub clipboard: ClipboardGuard,
+}
+
+/// `vault` vacío significa bloqueada: no queda ninguna llave en memoria.
+struct Session {
+    vault: Option<Vault>,
+    last_activity: Instant,
+}
+
+/// Un fallo en otro hilo no debe dejar la aplicación sin poder bloquearse.
+fn lock<T>(mutex: &Mutex<T>) -> MutexGuard<'_, T> {
+    mutex.lock().unwrap_or_else(PoisonError::into_inner)
+}
+
+/// `%USERPROFILE%\Vault`. En desarrollo se puede cambiar para no tocar la real.
+pub fn data_dir(app: &AppHandle) -> Result<PathBuf, Box<dyn std::error::Error>> {
+    #[cfg(debug_assertions)]
+    if let Some(dir) = std::env::var_os("VAULT_DEV_DIR") {
+        return Ok(dir.into());
+    }
+    Ok(app.path().home_dir()?.join("Vault"))
+}
+
+pub fn now_ms() -> i64 {
+    SystemTime::now()
+        .duration_since(UNIX_EPOCH)
+        .ok()
+        .and_then(|time| i64::try_from(time.as_millis()).ok())
+        .unwrap_or(0)
+}
+
+impl AppState {
+    pub fn load(dir: PathBuf) -> Result<Self, VaultError> {
+        fs::create_dir_all(&dir)?;
+        let settings = Settings::load(&dir.join("settings.json"))?;
+        Ok(Self {
+            dir,
+            session: Mutex::new(Session {
+                vault: None,
+                last_activity: Instant::now(),
+            }),
+            settings: Mutex::new(settings),
+            clipboard: ClipboardGuard::default(),
+        })
+    }
+
+    pub fn vault_path(&self) -> PathBuf {
+        self.dir.join("personal.vault")
+    }
+
+    pub fn hello_path(&self) -> PathBuf {
+        self.dir.join("personal.hello")
+    }
+
+    pub fn vault_exists(&self) -> io::Result<bool> {
+        self.vault_path().try_exists()
+    }
+
+    pub fn is_open(&self) -> bool {
+        lock(&self.session).vault.is_some()
+    }
+
+    /// Usa la bóveda abierta, o falla si está bloqueada.
+    pub fn with_vault<T>(
+        &self,
+        action: impl FnOnce(&mut Vault) -> Result<T, VaultError>,
+    ) -> CommandResult<T> {
+        let mut session = lock(&self.session);
+        let vault = session.vault.as_mut().ok_or_else(CommandError::locked)?;
+        Ok(action(vault)?)
+    }
+
+    /// Abre la bóveda y la deja en la sesión. El turno se mantiene mientras se
+    /// abre, para que dos intentos a la vez no choquen entre sí.
+    pub fn open_vault(
+        &self,
+        open: impl FnOnce() -> Result<Vault, VaultError>,
+    ) -> CommandResult<()> {
+        let mut session = lock(&self.session);
+        if session.vault.is_none() {
+            session.vault = Some(open()?);
+        }
+        session.last_activity = Instant::now();
+        Ok(())
+    }
+
+    /// Devuelve si estaba abierta. Al soltarla se borra de la memoria.
+    pub fn close_vault(&self) -> bool {
+        lock(&self.session).vault.take().is_some()
+    }
+
+    pub fn touch(&self) {
+        lock(&self.session).last_activity = Instant::now();
+    }
+
+    /// Comprueba y bloquea de una vez, para que no se cuele actividad en medio.
+    pub fn close_if_idle(&self, limit: std::time::Duration) -> bool {
+        let mut session = lock(&self.session);
+        session.last_activity.elapsed() >= limit && session.vault.take().is_some()
+    }
+
+    pub fn backup_folder(&self) -> Option<PathBuf> {
+        lock(&self.settings).backup_folder.clone()
+    }
+
+    pub fn set_backup_folder(&self, folder: Option<PathBuf>) -> CommandResult<()> {
+        let mut settings = lock(&self.settings);
+        let changed = Settings {
+            backup_folder: folder,
+        };
+        changed.save(&self.dir.join("settings.json"))?;
+        *settings = changed;
+        Ok(())
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use std::time::Duration;
+
+    use vault_core::SecretString;
+
+    use super::*;
+
+    #[test]
+    fn locks_only_when_idle() {
+        let dir = tempfile::tempdir().unwrap();
+        let state = AppState::load(dir.path().join("nueva")).unwrap();
+        let master = SecretString::new("contraseña de prueba".into());
+        assert!(state.with_vault(|vault| Ok(vault.list())).is_err());
+
+        state
+            .open_vault(|| Vault::create(&state.vault_path(), &master))
+            .unwrap();
+        assert!(!state.close_if_idle(Duration::from_secs(60)));
+        assert!(state.is_open());
+        assert!(state.close_if_idle(Duration::ZERO));
+        assert!(!state.is_open());
+        assert!(!state.close_if_idle(Duration::ZERO), "ya estaba bloqueada");
+    }
+}

@@ -1,0 +1,136 @@
+// Único punto de contacto con Rust. El contrato está en docs/desktop-api.md.
+import { invoke } from "@tauri-apps/api/core";
+import { listen } from "@tauri-apps/api/event";
+
+export type HelloDays = 7 | 14 | 30;
+
+export type AppState = {
+  exists: boolean;
+  locked: boolean;
+  vaultPath: string;
+  hello: { supported: boolean; enabled: boolean; masterDue: boolean; maxDays: HelloDays };
+  backup: { folder: string | null; lastBackupMs: number | null };
+};
+export type EntrySummary = { id: number; name: string; username: string; website: string };
+export type EntryDetail = EntrySummary & { notes: string };
+export type EntryDraft = {
+  name: string;
+  username: string;
+  website: string;
+  notes: string;
+  password: string | null;
+};
+export type SaveResult = { backupWarning: string | null };
+export type BackupInfo = { path: string; fileName: string; createdMs: number };
+export type BackupPreview = { entries: number; createdMs: number | null };
+export type CopyField = "password" | "username";
+export type LockReason = "idle" | "manual";
+
+export type ErrorCode =
+  | "wrong_password"
+  | "locked"
+  | "password_too_short"
+  | "invalid_entry"
+  | "hello_cancelled"
+  | "hello_unavailable"
+  | "hello_expired"
+  | "in_use"
+  | "other";
+export type ApiError = { code: ErrorCode; message: string };
+
+export type Backend = {
+  invoke: (command: string, args?: Record<string, unknown>) => Promise<unknown>;
+  listen: (event: string, handler: (payload: unknown) => void) => Promise<unknown>;
+};
+
+async function loadBackend(): Promise<Backend> {
+  // En producción esta rama es siempre falsa y el backend falso no se empaqueta.
+  if (import.meta.env.DEV && !("__TAURI_INTERNALS__" in window)) {
+    return (await import("./mock")).mockBackend;
+  }
+  return {
+    invoke: (command, args) => invoke(command, args),
+    listen: (event, handler) => listen(event, (e) => handler(e.payload)),
+  };
+}
+
+let backend: Promise<Backend> | undefined;
+const getBackend = () => (backend ??= loadBackend());
+
+type LockHandler = (reason: LockReason | null) => void;
+const lockHandlers = new Set<LockHandler>();
+let listening = false;
+
+const notifyLocked: LockHandler = (reason) => lockHandlers.forEach((handler) => handler(reason));
+
+/** Avisa tanto del evento `vault-locked` como de cualquier error `locked`. */
+export function onLocked(handler: LockHandler): () => void {
+  lockHandlers.add(handler);
+  if (!listening) {
+    listening = true;
+    void getBackend().then((b) =>
+      b.listen("vault-locked", (payload) =>
+        notifyLocked((payload as { reason: LockReason }).reason),
+      ),
+    );
+  }
+  return () => {
+    lockHandlers.delete(handler);
+  };
+}
+
+export function toApiError(error: unknown): ApiError {
+  if (typeof error === "object" && error !== null && "code" in error && "message" in error) {
+    return { code: error.code as ErrorCode, message: String(error.message) };
+  }
+  return { code: "other", message: "Algo ha fallado. Vuelve a intentarlo." };
+}
+
+async function call<T>(command: string, args?: Record<string, unknown>): Promise<T> {
+  try {
+    return (await (await getBackend()).invoke(command, args)) as T;
+  } catch (raw) {
+    const error = toApiError(raw);
+    if (error.code === "locked") notifyLocked(null);
+    throw error;
+  }
+}
+
+export const getState = () => call<AppState>("get_state");
+export const createVault = (master: string) => call<SaveResult>("create_vault", { master });
+export const unlock = (master: string) => call<void>("unlock", { master });
+export const unlockWithHello = () => call<void>("unlock_with_hello");
+export const lock = () => call<void>("lock");
+
+export const listEntries = (query: string) => call<EntrySummary[]>("list_entries", { query });
+export const getEntry = (id: number) => call<EntryDetail>("get_entry", { id });
+export const revealPassword = (id: number) => call<string>("reveal_password", { id });
+export const addEntry = (draft: EntryDraft) =>
+  call<SaveResult & { id: number }>("add_entry", { draft });
+export const updateEntry = (id: number, draft: EntryDraft) =>
+  call<SaveResult>("update_entry", { id, draft });
+export const removeEntry = (id: number) => call<SaveResult>("remove_entry", { id });
+export const generatePassword = (length: number) => call<string>("generate_password", { length });
+export const copyField = (id: number, field: CopyField) =>
+  call<{ clearsInSeconds: number }>("copy_field", { id, field });
+
+export const changeMaster = (current: string, newMaster: string) =>
+  call<SaveResult>("change_master", { current, newMaster });
+export const enableHello = (master: string, maxDays: HelloDays) =>
+  call<void>("enable_hello", { master, maxDays });
+export const disableHello = () => call<void>("disable_hello");
+export const setHelloDays = (master: string, maxDays: HelloDays) =>
+  call<void>("set_hello_days", { master, maxDays });
+
+export const chooseBackupFolder = () => call<string | null>("choose_backup_folder");
+export const clearBackupFolder = () => call<void>("clear_backup_folder");
+export const backupNow = () => call<number>("backup_now");
+export const listBackups = () => call<BackupInfo[]>("list_backups");
+export const chooseBackupFile = () => call<string | null>("choose_backup_file");
+export const previewBackup = (source: string, master: string) =>
+  call<BackupPreview>("preview_backup", { source, master });
+export const restoreBackup = (source: string, master: string) =>
+  call<void>("restore_backup", { source, master });
+export const deleteOldBackups = () => call<number>("delete_old_backups");
+
+export const reportActivity = () => call<void>("report_activity");

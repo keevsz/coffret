@@ -1,0 +1,11 @@
+.notice {
+  display: flex;
+  gap: var(--space-3);
+  padding: var(--space-3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--subtle);
+}
+.notice .icon { flex: none; margin-top: 2px; }
+.notice-warning { background: var(--warning-soft); color: var(--warning); border-color: currentColor; }
+.notice-error { background: var(--danger-soft); color: var(--danger); border-color: currentColor; }
