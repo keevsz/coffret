@@ -1,0 +1,26 @@
+[workspace]
+resolver = "3"
+members = ["crates/*"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.90"
+publish = false
+
+# Las versiones se fijan aquí una sola vez y cada crate las hereda.
+[workspace.dependencies]
+thiserror = "2.0"
+vault-core = { path = "crates/core" }
+
+[workspace.lints.rust]
+unsafe_code = "forbid"
+
+[workspace.lints.clippy]
+unwrap_used = "warn"
+expect_used = "warn"
+dbg_macro = "warn"
+
+# Argon2id es lento a propósito; sin optimizar lo sería mucho más.
+[profile.dev.package."*"]
+opt-level = 3

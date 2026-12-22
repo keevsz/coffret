@@ -1,0 +1,12 @@
+# Resultados de compilar
+target/
+node_modules/
+dist/
+
+# Bóvedas y archivos relacionados: nunca deben entrar en Git
+*.vault
+*.bak
+*.lock
+*.hello
+!Cargo.lock
+!bun.lock
