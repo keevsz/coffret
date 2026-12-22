@@ -109,6 +109,17 @@ pub(crate) fn refresh_backup(path: &Path) -> Result<(), VaultError> {
     copy_to_backup(path)
 }
 
+/// Sustituye sin tocar `.bak` ni leer lo que había, que puede estar dañado.
+pub(crate) fn overwrite(
+    path: &Path,
+    bytes: &[u8],
+    verify: &dyn Fn(&[u8]) -> Result<(), VaultError>,
+) -> Result<(), VaultError> {
+    let temp = write_temp(path, bytes, &|_| Ok(()))?;
+    verify(&read(temp.path())?)?;
+    swap(temp, path)
+}
+
 fn copy_to_backup(path: &Path) -> Result<(), VaultError> {
     let backup = backup_path(path);
     write_atomic(&backup, &read(path)?)
@@ -237,6 +248,26 @@ mod tests {
         assert!(replace(&path, b"nueva", &reject).is_err());
         assert_eq!(read(&path).unwrap(), b"original");
         assert_eq!(file_count(&dir), 1);
+    }
+
+    /// Otro programa tiene el archivo abierto y no deja sustituirlo.
+    #[cfg(windows)]
+    #[test]
+    fn a_real_failure_while_swapping_leaves_the_original() {
+        use std::os::windows::fs::OpenOptionsExt;
+        const ONLY_SHARE_READING: u32 = 1;
+
+        let (dir, path) = existing();
+        let busy = fs::OpenOptions::new()
+            .read(true)
+            .share_mode(ONLY_SHARE_READING)
+            .open(&path)
+            .unwrap();
+        assert!(replace(&path, b"nueva", &|_| Ok(())).is_err());
+        drop(busy);
+        assert_eq!(read(&path).unwrap(), b"original");
+        assert_eq!(file_count(&dir), 2);
+        replace(&path, b"nueva", &|_| Ok(())).unwrap();
     }
 
     #[test]

@@ -18,9 +18,10 @@ let entries: MockEntry[] = [
 const state: AppState = {
   exists: !new URLSearchParams(window.location.search).has("nuevo"),
   locked: true,
+  orphanBackup: null,
   vaultPath: "C:\\Users\\demo\\Vault\\personal.vault",
   hello: { supported: true, enabled: false, masterDue: false, maxDays: 14 },
-  backup: { folder: null, lastBackupMs: null },
+  backup: { folder: null, lastBackupMs: null, settingsDamaged: false },
 };
 let backups = [1, 3].map((days) => backupAt(Date.now() - days * DAY_MS));
 
@@ -144,7 +145,7 @@ const commands: Record<string, (args: any) => unknown> = {
     checkLength(newMaster);
     master = newMaster;
     state.hello.enabled = false;
-    return save();
+    return { ...save(), stalePreviousVersion: false };
   },
   enable_hello: ({ master: value, maxDays }) => {
     requireOpen();
@@ -167,7 +168,7 @@ const commands: Record<string, (args: any) => unknown> = {
   },
   clear_backup_folder: () => {
     requireOpen();
-    state.backup = { folder: null, lastBackupMs: null };
+    state.backup = { folder: null, lastBackupMs: null, settingsDamaged: false };
   },
   backup_now: () => {
     requireOpen();

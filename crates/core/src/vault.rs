@@ -7,10 +7,11 @@ use serde::Serialize;
 use zeroize::Zeroizing;
 
 use crate::entry::VaultData;
+use crate::format::ID_LEN;
 use crate::kdf::{KdfParams, SALT_LEN, derive_key};
 use crate::random::random_bytes;
 use crate::storage::{self, VaultLock};
-use crate::{Entry, EntryDraft, EntrySummary, SecretKey, SecretString, VaultError, format};
+use crate::{Entry, EntryDraft, EntrySummary, SecretKey, SecretString, VaultError, backup, format};
 
 pub const MIN_MASTER_LENGTH: usize = 12;
 
@@ -21,6 +22,7 @@ pub struct Vault {
     path: PathBuf,
     key: SecretKey,
     params: KdfParams,
+    id: [u8; ID_LEN],
     salt: [u8; SALT_LEN],
     data: VaultData,
     _lock: VaultLock,
@@ -43,17 +45,20 @@ impl Vault {
             return Err(VaultError::AlreadyExists);
         }
         let params = KdfParams::RECOMMENDED;
+        let id = random_bytes()?;
         let salt = random_bytes()?;
         let key = derive_key(master, &salt, &params)?;
         let data = VaultData::default();
-        storage::create_new(
-            path,
-            &format::encode(&key, &params, &salt, &to_json(&data)?)?,
-        )?;
+        let file = format::encode(&key, &params, &id, &salt, &to_json(&data)?)?;
+        // Un `.bak` sin bóveda puede ser lo único que queda de la anterior, y
+        // el primer guardado lo pisaría.
+        backup::move_backup_aside(path)?;
+        storage::create_new(path, &file)?;
         Ok(Self {
             path: path.to_owned(),
             key,
             params,
+            id,
             salt,
             data,
             _lock: lock,
@@ -88,6 +93,7 @@ impl Vault {
             path: path.to_owned(),
             key,
             params: header.params,
+            id: header.id,
             salt: header.salt,
             data,
             _lock: lock,
@@ -165,7 +171,7 @@ impl Vault {
         let salt = random_bytes()?;
         let params = KdfParams::RECOMMENDED;
         let key = derive_key(new, &salt, &params)?;
-        save(&self.path, &key, &params, &salt, &self.data)?;
+        save(&self.path, &key, &params, &self.id, &salt, &self.data)?;
         self.key = key;
         self.salt = salt;
         self.params = params;
@@ -191,7 +197,14 @@ impl Vault {
     fn change(&mut self, edit: impl FnOnce(&mut VaultData)) -> Result<(), VaultError> {
         let mut data = self.data.clone();
         edit(&mut data);
-        save(&self.path, &self.key, &self.params, &self.salt, &data)?;
+        save(
+            &self.path,
+            &self.key,
+            &self.params,
+            &self.id,
+            &self.salt,
+            &data,
+        )?;
         self.data = data;
         Ok(())
     }
@@ -215,11 +228,12 @@ fn save(
     path: &Path,
     key: &SecretKey,
     params: &KdfParams,
+    id: &[u8; ID_LEN],
     salt: &[u8; SALT_LEN],
     data: &VaultData,
 ) -> Result<(), VaultError> {
     let json = to_json(data)?;
-    let file = format::encode(key, params, salt, &json)?;
+    let file = format::encode(key, params, id, salt, &json)?;
     storage::replace(path, &file, &|written| {
         if *format::decode(key, written)? == *json {
             Ok(())

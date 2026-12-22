@@ -7,9 +7,10 @@ export type HelloDays = 7 | 14 | 30;
 export type AppState = {
   exists: boolean;
   locked: boolean;
+  orphanBackup: string | null;
   vaultPath: string;
   hello: { supported: boolean; enabled: boolean; masterDue: boolean; maxDays: HelloDays };
-  backup: { folder: string | null; lastBackupMs: number | null };
+  backup: { folder: string | null; lastBackupMs: number | null; settingsDamaged: boolean };
 };
 export type EntrySummary = { id: number; name: string; username: string; website: string };
 export type EntryDetail = EntrySummary & { notes: string };
@@ -21,6 +22,7 @@ export type EntryDraft = {
   password: string | null;
 };
 export type SaveResult = { backupWarning: string | null };
+export type ChangeResult = SaveResult & { stalePreviousVersion: boolean };
 export type BackupInfo = { path: string; fileName: string; createdMs: number };
 export type BackupPreview = { entries: number; createdMs: number | null };
 export type CopyField = "password" | "username";
@@ -115,7 +117,7 @@ export const copyField = (id: number, field: CopyField) =>
   call<{ clearsInSeconds: number }>("copy_field", { id, field });
 
 export const changeMaster = (current: string, newMaster: string) =>
-  call<SaveResult>("change_master", { current, newMaster });
+  call<ChangeResult>("change_master", { current, newMaster });
 export const enableHello = (master: string, maxDays: HelloDays) =>
   call<void>("enable_hello", { master, maxDays });
 export const disableHello = () => call<void>("disable_hello");

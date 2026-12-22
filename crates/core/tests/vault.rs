@@ -98,6 +98,29 @@ fn never_overwrites_nor_opens_twice() {
 }
 
 #[test]
+fn creating_a_vault_keeps_an_orphan_backup() {
+    let (dir, path, mut vault) = new_vault();
+    vault.add(&draft("Correo", "ana", "")).unwrap();
+    vault.add(&draft("Banco", "ana", "")).unwrap();
+    drop(vault);
+    // La bóveda desaparece y solo queda `.bak`, con una entrada.
+    fs::remove_file(&path).unwrap();
+
+    let mut vault = Vault::create(&path, &secret("otra contraseña más")).unwrap();
+    vault.add(&draft("Nueva", "", "")).unwrap();
+
+    let kept = fs::read_dir(dir.path())
+        .unwrap()
+        .map(|file| file.unwrap().path())
+        .find(|path| path.to_string_lossy().contains("before-restore-"))
+        .unwrap();
+    assert_eq!(
+        names(&Vault::open(&kept, &secret(MASTER)).unwrap(), ""),
+        ["Correo"]
+    );
+}
+
+#[test]
 fn a_missing_vault_leaves_nothing_behind() {
     let dir = tempdir().unwrap();
     let result = Vault::open(&dir.path().join("no-existe.vault"), &secret(MASTER));
@@ -109,7 +132,7 @@ fn a_missing_vault_leaves_nothing_behind() {
 fn equal_passwords_give_unrelated_files() {
     let (_a, first, _va) = new_vault();
     let (_b, second, _vb) = new_vault();
-    let salt = |path| fs::read(path).unwrap()[22..38].to_vec();
+    let salt = |path| fs::read(path).unwrap()[38..54].to_vec();
     assert_ne!(salt(first), salt(second));
 }
 

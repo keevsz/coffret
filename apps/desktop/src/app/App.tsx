@@ -20,6 +20,7 @@ function Screens() {
   const [loadError, setLoadError] = useState<string | null>(null);
   // Numera las lecturas de estado: una respuesta antigua no puede reabrir la pantalla.
   const version = useRef(0);
+  const warned = useRef(false);
 
   const refresh = useCallback(async () => {
     const mine = ++version.current;
@@ -27,11 +28,15 @@ function Screens() {
       const next = await api.getState();
       if (mine !== version.current) return;
       setState(next);
+      if (next.backup.settingsDamaged && !warned.current) {
+        warned.current = true;
+        toast("No se pudieron leer los ajustes. Vuelve a elegir la carpeta de copias.", "warning");
+      }
       setLoadError(null);
     } catch (error) {
       if (mine === version.current) setLoadError(api.toApiError(error).message);
     }
-  }, []);
+  }, [toast]);
 
   // Cambiar de pantalla desmonta la bóveda, y con ella todo lo que mostraba.
   const forget = useCallback(() => {
@@ -75,7 +80,7 @@ function Screens() {
     forget();
     void refresh();
   };
-  if (!state.exists) return <SetupScreen refresh={refresh} onRestored={onRestored} />;
+  if (!state.exists) return <SetupScreen orphanBackup={state.orphanBackup} refresh={refresh} onRestored={onRestored} />;
   if (state.locked) return <UnlockScreen state={state} refresh={refresh} onRestored={onRestored} />;
   return <VaultScreen state={state} refresh={refresh} onLock={lockNow} onRestored={onRestored} />;
 }

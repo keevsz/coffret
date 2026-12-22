@@ -129,12 +129,10 @@ pub fn restore_backup(
     Ok(())
 }
 
-/// Antes hace una copia nueva. Así nunca se borra todo para quedarse solo con
-/// una copia antigua, quizá con la contraseña anterior.
+/// Hace una copia nueva y borra las demás de esta bóveda.
 #[tauri::command(async)]
 pub fn delete_old_backups(state: State<AppState>) -> CommandResult<usize> {
     require_open(&state)?;
     let folder = folder(&state)?;
-    vault_core::create_backup(&state.vault_path(), &folder)?;
-    Ok(vault_core::delete_old_backups(&folder)?)
+    Ok(vault_core::replace_backups(&state.vault_path(), &folder)?)
 }

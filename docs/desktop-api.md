@@ -9,9 +9,11 @@ Todo error llega como `{ code: string, message: string }`, con `message` en espa
 type AppState = {
   exists: boolean;        // hay una bóveda creada
   locked: boolean;
+  orphanBackup: string | null; // falta la bóveda, pero queda su .bak
   vaultPath: string;
   hello: { supported: boolean; enabled: boolean; masterDue: boolean; maxDays: 7 | 14 | 30 };
-  backup: { folder: string | null; lastBackupMs: number | null };
+  backup: { folder: string | null; lastBackupMs: number | null; // solo las de esta bóveda
+            settingsDamaged: boolean };
 };
 type EntrySummary = { id: number; name: string; username: string; website: string };
 type EntryDetail = EntrySummary & { notes: string };           // sin contraseña
@@ -39,7 +41,7 @@ type BackupPreview = { entries: number; createdMs: number | null };
 | `remove_entry` | `id` | `SaveResult` |
 | `generate_password` | `length` (12 a 128) | `string` |
 | `copy_field` | `id, field: "password" \| "username"` | `{ clearsInSeconds: number }` |
-| `change_master` | `current, newMaster` | `SaveResult`; desactiva Windows Hello |
+| `change_master` | `current, newMaster` | `SaveResult & { stalePreviousVersion: boolean }`; desactiva Windows Hello |
 | `enable_hello` | `master, maxDays` | abre el diálogo de Windows |
 | `disable_hello` | | |
 | `set_hello_days` | `master, maxDays` | |
@@ -50,7 +52,7 @@ type BackupPreview = { entries: number; createdMs: number | null };
 | `choose_backup_file` | | `string \| null` |
 | `preview_backup` | `source, master` | `BackupPreview` |
 | `restore_backup` | `source, master` | la bóveda queda bloqueada |
-| `delete_old_backups` | | `number` de copias borradas; conserva la última |
+| `delete_old_backups` | | hace una copia nueva y borra las demás de esta bóveda; `number` de borradas |
 | `report_activity` | | reinicia el bloqueo automático de 5 minutos |
 
 Los comandos de copias que restauran (`list_backups`, `choose_backup_file`, `preview_backup`, `restore_backup`) funcionan también sin bóveda o con ella bloqueada.

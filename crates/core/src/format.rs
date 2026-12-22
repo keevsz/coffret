@@ -12,11 +12,14 @@ use crate::{SecretKey, VaultError};
 
 const MAGIC: &[u8; 8] = b"VAULT001";
 const VERSION: u16 = 1;
-const HEADER_LEN: usize = 62;
+const HEADER_LEN: usize = 78;
+pub(crate) const ID_LEN: usize = 16;
 pub(crate) const MAX_FILE_LEN: usize = 16 * 1024 * 1024;
 
 #[derive(Debug, PartialEq, Eq)]
 pub(crate) struct Header {
+    /// Al azar y para siempre. Distingue las copias de una bóveda de las de otra.
+    pub id: [u8; ID_LEN],
     pub params: KdfParams,
     pub salt: [u8; SALT_LEN],
     pub nonce: [u8; NONCE_LEN],
@@ -30,6 +33,7 @@ impl Header {
         bytes.extend_from_slice(&self.params.memory_kib.to_le_bytes());
         bytes.extend_from_slice(&self.params.passes.to_le_bytes());
         bytes.extend_from_slice(&self.params.lanes.to_le_bytes());
+        bytes.extend_from_slice(&self.id);
         bytes.extend_from_slice(&self.salt);
         bytes.extend_from_slice(&self.nonce);
         bytes
@@ -69,8 +73,9 @@ pub(crate) fn parse_header(bytes: &[u8]) -> Result<Header, VaultError> {
     params.validate()?;
     Ok(Header {
         params,
-        salt: take(bytes, 22)?,
-        nonce: take(bytes, 38)?,
+        id: take(bytes, 22)?,
+        salt: take(bytes, 38)?,
+        nonce: take(bytes, 54)?,
     })
 }
 
@@ -78,6 +83,7 @@ pub(crate) fn parse_header(bytes: &[u8]) -> Result<Header, VaultError> {
 pub(crate) fn encode(
     key: &SecretKey,
     params: &KdfParams,
+    id: &[u8; ID_LEN],
     salt: &[u8; SALT_LEN],
     plaintext: &[u8],
 ) -> Result<Vec<u8>, VaultError> {
@@ -86,6 +92,7 @@ pub(crate) fn encode(
         return Err(VaultError::TooLarge);
     }
     let header = Header {
+        id: *id,
         params: *params,
         salt: *salt,
         nonce: random_bytes()?,
@@ -115,7 +122,7 @@ mod tests {
     }
 
     fn sample() -> Vec<u8> {
-        encode(&key(), &PARAMS, &[3; 16], b"datos de prueba").unwrap()
+        encode(&key(), &PARAMS, &[8; 16], &[3; 16], b"datos de prueba").unwrap()
     }
 
     #[test]
@@ -126,8 +133,9 @@ mod tests {
         assert_eq!(file[10..14], 262_144u32.to_le_bytes());
         assert_eq!(file[14..18], 3u32.to_le_bytes());
         assert_eq!(file[18..22], 4u32.to_le_bytes());
-        assert_eq!(file[22..38], [3; 16]);
-        assert_eq!(file.len(), 62 + b"datos de prueba".len() + 16);
+        assert_eq!(file[22..38], [8; 16]);
+        assert_eq!(file[38..54], [3; 16]);
+        assert_eq!(file.len(), 78 + b"datos de prueba".len() + 16);
         assert_eq!(*decode(&key(), &file).unwrap(), b"datos de prueba");
     }
 
@@ -163,7 +171,7 @@ mod tests {
             Err(VaultError::NotAVault)
         ));
         assert!(matches!(
-            parse_header(&file[..77]),
+            parse_header(&file[..93]),
             Err(VaultError::Truncated)
         ));
 
@@ -187,11 +195,11 @@ mod tests {
         let huge = vec![0; MAX_FILE_LEN + 1];
         assert!(matches!(parse_header(&huge), Err(VaultError::TooLarge)));
         assert!(matches!(
-            encode(&key(), &PARAMS, &[3; 16], &huge),
+            encode(&key(), &PARAMS, &[8; 16], &[3; 16], &huge),
             Err(VaultError::TooLarge)
         ));
-        let largest = vec![0; MAX_FILE_LEN - 78];
-        let file = encode(&key(), &PARAMS, &[3; 16], &largest).unwrap();
+        let largest = vec![0; MAX_FILE_LEN - 94];
+        let file = encode(&key(), &PARAMS, &[8; 16], &[3; 16], &largest).unwrap();
         assert_eq!(decode(&key(), &file).unwrap().len(), largest.len());
     }
 

@@ -3,6 +3,7 @@ import { Button } from "../../components/Button";
 import { Dialog } from "../../components/Dialog";
 import { ErrorMessage, Notice } from "../../components/Notice";
 import { PasswordField } from "../../components/PasswordField";
+import { useToast } from "../../components/Toast";
 import * as api from "../../lib/api";
 import { formatDate } from "../../lib/format";
 import { useSecret, useTask } from "../../lib/hooks";
@@ -17,6 +18,7 @@ export function RestoreDialog({ hasVault, onClose, onRestored }: Props) {
   const [preview, setPreview] = useState<api.BackupPreview | null>(null);
   const [master, setMaster, clearMaster] = useSecret();
   const { busy, error, setError, run } = useTask();
+  const toast = useToast();
 
   useEffect(() => {
     let active = true;
@@ -59,7 +61,13 @@ export function RestoreDialog({ hasVault, onClose, onRestored }: Props) {
         setPreview(await api.previewBackup(source, master));
         return;
       }
-      await api.restoreBackup(source, master);
+      try {
+        await api.restoreBackup(source, master);
+      } catch (failure) {
+        // Recuperar bloquea la bóveda y cierra este diálogo: el aviso va fuera de él.
+        toast(`No se pudo recuperar la copia. ${api.toApiError(failure).message}`, "error");
+        throw failure;
+      }
       clearMaster();
       onRestored();
     });

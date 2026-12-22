@@ -9,6 +9,7 @@ mod commands;
 mod error;
 mod hello;
 mod hello_file;
+mod navigation;
 mod settings;
 mod state;
 
@@ -26,6 +27,7 @@ fn main() {
             }
         }))
         .plugin(tauri_plugin_dialog::init())
+        .plugin(navigation::only_our_pages())
         .setup(|app| {
             let state = AppState::load(state::data_dir(app.handle())?)?;
             app.manage(state);

@@ -13,7 +13,7 @@ export function MasterSection({ hasBackupFolder, refresh }: Props) {
   const [current, setCurrent, clearCurrent] = useSecret();
   const [next, setNext, clearNext] = useSecret();
   const [repeat, setRepeat, clearRepeat] = useSecret();
-  const [changed, setChanged] = useState<api.SaveResult | null>(null);
+  const [changed, setChanged] = useState<api.ChangeResult | null>(null);
   const { busy, error, setError, run } = useTask();
 
   function submit(event: FormEvent) {
@@ -36,6 +36,7 @@ export function MasterSection({ hasBackupFolder, refresh }: Props) {
       {changed ? (
         <MasterChanged
           warning={changed.backupWarning}
+          stalePreviousVersion={changed.stalePreviousVersion}
           hasBackupFolder={hasBackupFolder}
           onDone={() => setChanged(null)}
         />

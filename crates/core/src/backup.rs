@@ -15,6 +15,7 @@ use crate::{SecretString, VaultError, format, vault};
 
 pub const KEPT_BACKUPS: usize = 10;
 const PREFIX: &str = "vault-";
+const ASIDE_PREFIX: &str = "before-restore-";
 const EXTENSION: &str = ".vault";
 
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -22,6 +23,8 @@ pub struct BackupInfo {
     pub path: PathBuf,
     pub file_name: String,
     pub created_ms: i64,
+    /// De qué bóveda es. Ver [`vault_id`].
+    pub vault_id: String,
 }
 
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -31,8 +34,20 @@ pub struct BackupPreview {
     pub created_ms: Option<i64>,
 }
 
-/// Copia la versión guardada a `folder` y borra las más antiguas de las
-/// nuestras. Comprueba lo escrito en la carpeta, no que haya llegado a la nube.
+/// Ocho letras que identifican la bóveda. Van en el nombre de cada copia para
+/// no borrar nunca las de otra bóveda que use la misma carpeta, y para no tener
+/// que descargarlas de la nube solo para saber de quién son.
+pub fn vault_id(vault_path: &Path) -> Result<String, VaultError> {
+    id_from(&storage::read(vault_path)?)
+}
+
+fn id_from(bytes: &[u8]) -> Result<String, VaultError> {
+    let [a, b, c, d, ..] = format::parse_header(bytes)?.id;
+    Ok(format!("{a:02x}{b:02x}{c:02x}{d:02x}"))
+}
+
+/// Copia la versión guardada a `folder` y borra las más antiguas de esta
+/// bóveda. Comprueba lo escrito en la carpeta, no que haya llegado a la nube.
 pub fn create_backup(vault_path: &Path, folder: &Path) -> Result<BackupInfo, VaultError> {
     create_backup_at(vault_path, folder, Timestamp::now().as_millisecond())
 }
@@ -43,10 +58,10 @@ fn create_backup_at(
     mut created_ms: i64,
 ) -> Result<BackupInfo, VaultError> {
     let bytes = storage::read(vault_path)?;
-    format::parse_header(&bytes)?;
+    let vault_id = id_from(&bytes)?;
 
     let info = loop {
-        let file_name = name_for(created_ms)?;
+        let file_name = name_for(&vault_id, created_ms)?;
         let path = folder.join(&file_name);
         match storage::create_new(&path, &bytes) {
             Ok(()) => {
@@ -54,6 +69,7 @@ fn create_backup_at(
                     path,
                     file_name,
                     created_ms,
+                    vault_id,
                 };
             }
             // Dos copias en el mismo milisegundo.
@@ -71,7 +87,7 @@ fn create_backup_at(
     let others = list_backups(folder)?;
     for old in others
         .iter()
-        .filter(|backup| backup.path != info.path)
+        .filter(|backup| backup.vault_id == info.vault_id && backup.path != info.path)
         .skip(KEPT_BACKUPS - 1)
     {
         let _ = fs::remove_file(&old.path);
@@ -87,13 +103,14 @@ pub fn list_backups(folder: &Path) -> Result<Vec<BackupInfo>, VaultError> {
         let Ok(file_name) = item.file_name().into_string() else {
             continue;
         };
-        if let Some(created_ms) = parse_name(&file_name)
+        if let Some((vault_id, created_ms)) = parse_name(&file_name)
             && item.file_type()?.is_file()
         {
             backups.push(BackupInfo {
                 path: item.path(),
                 file_name,
                 created_ms,
+                vault_id,
             });
         }
     }
@@ -101,14 +118,29 @@ pub fn list_backups(folder: &Path) -> Result<Vec<BackupInfo>, VaultError> {
     Ok(backups)
 }
 
-/// Conserva solo la más reciente. Se usa tras cambiar la contraseña maestra,
-/// porque las anteriores siguen abriéndose con la vieja.
-pub fn delete_old_backups(folder: &Path) -> Result<usize, VaultError> {
-    let old = list_backups(folder)?;
-    for backup in old.iter().skip(1) {
-        fs::remove_file(&backup.path)?;
+/// Crea una copia nueva y borra las demás de esta bóveda. Se usa tras cambiar
+/// la contraseña maestra, porque las anteriores siguen abriéndose con la vieja.
+///
+/// Conserva la recién creada, no «la de fecha más reciente»: si el reloj estuvo
+/// adelantado, esa podría ser una antigua.
+pub fn replace_backups(vault_path: &Path, folder: &Path) -> Result<usize, VaultError> {
+    replace_backups_at(vault_path, folder, Timestamp::now().as_millisecond())
+}
+
+fn replace_backups_at(
+    vault_path: &Path,
+    folder: &Path,
+    created_ms: i64,
+) -> Result<usize, VaultError> {
+    let new = create_backup_at(vault_path, folder, created_ms)?;
+    let mut deleted = 0;
+    for backup in list_backups(folder)? {
+        if backup.vault_id == new.vault_id && backup.path != new.path {
+            fs::remove_file(&backup.path)?;
+            deleted += 1;
+        }
     }
-    Ok(old.len().saturating_sub(1))
+    Ok(deleted)
 }
 
 pub fn preview_backup(source: &Path, master: &SecretString) -> Result<BackupPreview, VaultError> {
@@ -118,7 +150,8 @@ pub fn preview_backup(source: &Path, master: &SecretString) -> Result<BackupPrev
         created_ms: source
             .file_name()
             .and_then(|name| name.to_str())
-            .and_then(parse_name),
+            .and_then(parse_name)
+            .map(|(_, created_ms)| created_ms),
     })
 }
 
@@ -133,27 +166,39 @@ pub fn restore_backup(
     vault::count_entries(&bytes, master)?;
 
     let _lock = VaultLock::acquire(vault_path)?;
-    if !vault_path.try_exists()? {
-        storage::create_new(vault_path, &bytes)?;
-        return Ok(None);
-    }
-    // `.bak` no basta: el siguiente guardado la pisaría.
-    let kept = keep_aside(vault_path)?;
-    storage::replace(vault_path, &bytes, &|written| match written == bytes {
+    // Se apartan las dos. Si la bóveda está dañada, `.bak` puede ser la versión
+    // buena más reciente, y el siguiente guardado la pisaría.
+    let kept = match vault_path.try_exists()? {
+        true => Some(copy_aside(vault_path, vault_path)?),
+        false => None,
+    };
+    move_backup_aside(vault_path)?;
+    storage::overwrite(vault_path, &bytes, &|written| match written == bytes {
         true => Ok(()),
         false => Err(VaultError::Internal("lo recuperado no coincide")),
     })?;
-    Ok(Some(kept))
+    Ok(kept)
+}
+
+/// Cambia de nombre a `.bak`, si existe, para que nada lo sobrescriba.
+pub(crate) fn move_backup_aside(vault_path: &Path) -> Result<(), VaultError> {
+    let backup = storage::backup_path(vault_path);
+    if backup.try_exists()? {
+        copy_aside(&backup, vault_path)?;
+        fs::remove_file(&backup)?;
+    }
+    Ok(())
 }
 
 /// Se copia byte a byte aunque esté dañada: quizá aún sirva para algo.
-fn keep_aside(vault_path: &Path) -> Result<PathBuf, VaultError> {
+fn copy_aside(source: &Path, vault_path: &Path) -> Result<PathBuf, VaultError> {
     let mut stamp = Timestamp::now().as_millisecond();
     loop {
-        let path = vault_path.with_file_name(format!("before-restore-{}", name_for(stamp)?));
+        let name = format!("{ASIDE_PREFIX}{}{EXTENSION}", stamp_for(stamp)?);
+        let path = vault_path.with_file_name(name);
         match fs::File::create_new(&path) {
             Ok(mut target) => {
-                std::io::copy(&mut fs::File::open(vault_path)?, &mut target)?;
+                std::io::copy(&mut fs::File::open(source)?, &mut target)?;
                 target.sync_all()?;
                 return Ok(path);
             }
@@ -163,13 +208,18 @@ fn keep_aside(vault_path: &Path) -> Result<PathBuf, VaultError> {
     }
 }
 
+fn name_for(vault_id: &str, created_ms: i64) -> Result<String, VaultError> {
+    let stamp = stamp_for(created_ms)?;
+    Ok(format!("{PREFIX}{vault_id}-{stamp}{EXTENSION}"))
+}
+
 /// En hora universal, para que el cambio de hora no altere el orden.
-fn name_for(created_ms: i64) -> Result<String, VaultError> {
+fn stamp_for(created_ms: i64) -> Result<String, VaultError> {
     let time = Timestamp::from_millisecond(created_ms)
         .map_err(|_| VaultError::Internal("la fecha del equipo no es válida"))?
         .to_zoned_datetime(TimeZone::UTC);
     Ok(format!(
-        "{PREFIX}{:04}{:02}{:02}T{:02}{:02}{:02}{:03}Z{EXTENSION}",
+        "{:04}{:02}{:02}T{:02}{:02}{:02}{:03}Z",
         time.year(),
         time.month(),
         time.day(),
@@ -182,8 +232,15 @@ fn name_for(created_ms: i64) -> Result<String, VaultError> {
 
 /// Estricto a propósito: lo que no encaje exactamente no es nuestro y no se
 /// puede borrar.
-fn parse_name(file_name: &str) -> Option<i64> {
-    let stamp = file_name.strip_prefix(PREFIX)?.strip_suffix(EXTENSION)?;
+fn parse_name(file_name: &str) -> Option<(String, i64)> {
+    let (vault_id, stamp) = file_name
+        .strip_prefix(PREFIX)?
+        .strip_suffix(EXTENSION)?
+        .split_once('-')?;
+    let is_hex = |c: char| matches!(c, '0'..='9' | 'a'..='f');
+    if vault_id.len() != 8 || !vault_id.chars().all(is_hex) {
+        return None;
+    }
     let digits: String = stamp.chars().filter(char::is_ascii_digit).collect();
     if stamp.len() != 19 || digits.len() != 17 {
         return None;
@@ -205,7 +262,7 @@ fn parse_name(file_name: &str) -> Option<i64> {
     .timestamp()
     .as_millisecond();
     // Volver a escribirlo confirma que las letras están en su sitio.
-    (name_for(created_ms).ok()? == file_name).then_some(created_ms)
+    (stamp_for(created_ms).ok()? == stamp).then(|| (vault_id.to_owned(), created_ms))
 }
 
 #[cfg(test)]
@@ -237,16 +294,18 @@ mod tests {
 
     #[test]
     fn names_round_trip_and_foreign_names_are_ignored() {
-        let name = name_for(T0 + 7).unwrap();
-        assert_eq!(name, "vault-20270115T080000007Z.vault");
-        assert_eq!(parse_name(&name), Some(T0 + 7));
+        let name = name_for("0a1b2c3d", T0 + 7).unwrap();
+        assert_eq!(name, "vault-0a1b2c3d-20270115T080000007Z.vault");
+        assert_eq!(parse_name(&name), Some(("0a1b2c3d".into(), T0 + 7)));
         for foreign in [
             "vault.vault",
-            "vault-20270115T080000007Z.vault.bak",
-            "vault-20271315T080000007Z.vault",
-            "vault-T2027011508000000Z7.vault",
-            "vault-ñññññññññ1.vault",
-            "vault-20270115T080000007Z (1).vault",
+            "vault-20270115T080000007Z.vault",
+            "vault-0A1B2C3D-20270115T080000007Z.vault",
+            "vault-0a1b2c3d-20270115T080000007Z.vault.bak",
+            "vault-0a1b2c3d-20271315T080000007Z.vault",
+            "vault-0a1b2c3d-T2027011508000000Z7.vault",
+            "vault-0a1b2c3d-ñññññññññ1.vault",
+            "vault-0a1b2c3d-20270115T080000007Z (1).vault",
         ] {
             assert_eq!(parse_name(foreign), None, "{foreign}");
         }
@@ -274,9 +333,49 @@ mod tests {
         assert!(late.path.exists());
         assert_eq!(list_backups(cloud.path()).unwrap().len(), KEPT_BACKUPS);
 
-        assert_eq!(delete_old_backups(cloud.path()).unwrap(), 9);
-        assert_eq!(list_backups(cloud.path()).unwrap()[0].created_ms, T0 + 12);
+        // Al sustituirlas queda la nueva, aunque las viejas digan ser del futuro.
+        let deleted = replace_backups_at(&path, cloud.path(), T0 - 9000).unwrap();
+        assert_eq!(deleted, KEPT_BACKUPS - 1);
+        let left = list_backups(cloud.path()).unwrap();
+        assert_eq!((left.len(), left[0].created_ms), (1, T0 - 9000));
         assert_eq!(fs::read(&foreign).unwrap(), b"ajeno");
+    }
+
+    #[test]
+    fn never_deletes_the_backups_of_another_vault() {
+        let (old_home, home, cloud) = (tempdir().unwrap(), tempdir().unwrap(), tempdir().unwrap());
+        let (_old, old_path) = vault_with_entry(&old_home);
+        let precious = create_backup_at(&old_path, cloud.path(), T0).unwrap();
+
+        let (_new, path) = vault_with_entry(&home);
+        for i in 1..15 {
+            create_backup_at(&path, cloud.path(), T0 + i).unwrap();
+        }
+        replace_backups_at(&path, cloud.path(), T0 + 20).unwrap();
+        assert!(precious.path.exists());
+        assert_eq!(list_backups(cloud.path()).unwrap().len(), 2);
+    }
+
+    /// La bóveda se daña y `.bak` está sano: recuperar una copia vieja no debe
+    /// destruir la única versión reciente.
+    #[test]
+    fn restoring_over_a_damaged_vault_keeps_a_good_bak() {
+        let (home, cloud) = (tempdir().unwrap(), tempdir().unwrap());
+        let (mut vault, path) = vault_with_entry(&home);
+        let old = create_backup_at(&path, cloud.path(), T0).unwrap();
+        let id = vault.list()[0].id;
+        vault.remove(id).unwrap();
+        drop(vault);
+        let bak = fs::read(storage::backup_path(&path)).unwrap();
+        // Dañada y, además, demasiado grande para leerla.
+        fs::write(&path, vec![0; format::MAX_FILE_LEN + 1]).unwrap();
+
+        restore_backup(&old.path, &path, &master()).unwrap();
+        assert_eq!(Vault::open(&path, &master()).unwrap().list().len(), 1);
+        let kept_bak = fs::read_dir(home.path())
+            .unwrap()
+            .any(|file| fs::read(file.unwrap().path()).unwrap() == bak);
+        assert!(kept_bak);
     }
 
     #[test]

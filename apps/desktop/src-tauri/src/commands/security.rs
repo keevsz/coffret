@@ -1,5 +1,6 @@
 //! Contraseña maestra y Windows Hello.
 
+use serde::Serialize;
 use tauri::State;
 use vault_core::{QuickUnlock, SecretString, VaultError, new_challenge};
 
@@ -8,27 +9,31 @@ use crate::error::{CommandError, CommandResult};
 use crate::state::{AppState, now_ms};
 use crate::{hello, hello_file};
 
+#[derive(Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct ChangeResult {
+    #[serde(flatten)]
+    save: SaveResult,
+    /// `.bak` sigue abriéndose con la contraseña anterior.
+    stale_previous_version: bool,
+}
+
 #[tauri::command(async)]
 pub fn change_master(
     state: State<AppState>,
     current: String,
     new_master: String,
-) -> CommandResult<SaveResult> {
+) -> CommandResult<ChangeResult> {
     let (current, new_master) = (SecretString::new(current), SecretString::new(new_master));
     let change = state.with_vault(|vault| vault.change_master_password(&current, &new_master))?;
     // La llave ha cambiado: lo que guardaba Windows Hello ya no abre nada.
     let _ = hello_file::remove(&state.hello_path());
     hello::delete_key();
 
-    let mut result = SaveResult::after_save(&state);
-    if change.stale_backup && result.backup_warning.is_none() {
-        result.backup_warning = Some(
-            "La contraseña ha cambiado, pero no se pudo borrar personal.vault.bak, \
-             que aún se abre con la anterior. Bórralo a mano"
-                .to_owned(),
-        );
-    }
-    Ok(result)
+    Ok(ChangeResult {
+        save: SaveResult::after_save(&state),
+        stale_previous_version: change.stale_backup,
+    })
 }
 
 #[tauri::command(async)]
@@ -43,8 +48,16 @@ pub fn enable_hello(state: State<AppState>, master: String, max_days: u32) -> Co
     // El diálogo puede tardar: la bóveda no se queda ocupada mientras tanto.
     let signature = hello::create_and_sign(&challenge)?;
     let quick = QuickUnlock::create(&challenge, &signature, &key, now_ms(), max_days)?;
-    hello_file::save(&state.hello_path(), &quick)?;
-    Ok(())
+    // Mientras el diálogo estaba abierto pudo bloquearse la bóveda o cambiar la
+    // contraseña maestra. Se guarda solo si la llave sigue siendo la misma.
+    state.with_vault(|vault| {
+        if vault.key().expose() != key.expose() {
+            return Err(VaultError::Internal(
+                "la contraseña maestra cambió mientras tanto; vuelve a intentarlo",
+            ));
+        }
+        hello_file::save(&state.hello_path(), &quick)
+    })
 }
 
 #[tauri::command(async)]

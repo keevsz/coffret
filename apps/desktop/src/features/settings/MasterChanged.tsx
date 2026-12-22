@@ -5,9 +5,13 @@ import { ErrorMessage, Notice } from "../../components/Notice";
 import * as api from "../../lib/api";
 import { useTask } from "../../lib/hooks";
 
-type Props = { warning: string | null; hasBackupFolder: boolean; onDone: () => void };
+type Props = {
+  warning: string | null;
+  stalePreviousVersion: boolean;
+  hasBackupFolder: boolean; onDone: () => void;
+};
 
-export function MasterChanged({ warning, hasBackupFolder, onDone }: Props) {
+export function MasterChanged({ warning, stalePreviousVersion, hasBackupFolder, onDone }: Props) {
   // Sin una copia nueva correcta, borrar las antiguas dejaría solo copias con la clave anterior.
   const [pendingCopy, setPendingCopy] = useState(warning);
   const [confirming, setConfirming] = useState(false);
@@ -28,6 +32,12 @@ export function MasterChanged({ warning, hasBackupFolder, onDone }: Props) {
           nuevo.
         </Notice>
       </div>
+      {stalePreviousVersion && (
+        <Notice tone="warning">
+          No se pudo borrar personal.vault.bak, que aún se abre con la contraseña anterior. Bórralo a
+          mano desde la carpeta de Vault.
+        </Notice>
+      )}
       {pendingCopy && (
         <>
           <Notice tone="warning">{pendingCopy}</Notice>

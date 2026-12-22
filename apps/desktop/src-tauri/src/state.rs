@@ -17,6 +17,8 @@ pub struct AppState {
     dir: PathBuf,
     session: Mutex<Session>,
     settings: Mutex<Settings>,
+    /// Los ajustes no se pudieron leer: las copias han dejado de hacerse.
+    pub settings_damaged: bool,
     pub clipboard: ClipboardGuard,
 }
 
@@ -51,7 +53,7 @@ pub fn now_ms() -> i64 {
 impl AppState {
     pub fn load(dir: PathBuf) -> Result<Self, VaultError> {
         fs::create_dir_all(&dir)?;
-        let settings = Settings::load(&dir.join("settings.json"))?;
+        let (settings, settings_damaged) = Settings::load(&dir.join("settings.json"));
         Ok(Self {
             dir,
             session: Mutex::new(Session {
@@ -59,12 +61,17 @@ impl AppState {
                 last_activity: Instant::now(),
             }),
             settings: Mutex::new(settings),
+            settings_damaged,
             clipboard: ClipboardGuard::default(),
         })
     }
 
     pub fn vault_path(&self) -> PathBuf {
         self.dir.join("personal.vault")
+    }
+
+    pub fn previous_version_path(&self) -> PathBuf {
+        self.dir.join("personal.vault.bak")
     }
 
     pub fn hello_path(&self) -> PathBuf {
@@ -90,14 +97,17 @@ impl AppState {
     }
 
     /// Abre la bóveda y la deja en la sesión. El turno se mantiene mientras se
-    /// abre, para que dos intentos a la vez no choquen entre sí.
+    /// abre, para que dos intentos a la vez no choquen entre sí. Si ya estaba
+    /// abierta, `check` decide: no basta con llegar segundo para darlo por bueno.
     pub fn open_vault(
         &self,
         open: impl FnOnce() -> Result<Vault, VaultError>,
+        check: impl FnOnce(&Vault) -> Result<(), VaultError>,
     ) -> CommandResult<()> {
         let mut session = lock(&self.session);
-        if session.vault.is_none() {
-            session.vault = Some(open()?);
+        match &session.vault {
+            Some(vault) => check(vault)?,
+            None => session.vault = Some(open()?),
         }
         session.last_activity = Instant::now();
         Ok(())
@@ -149,8 +159,14 @@ mod tests {
         assert!(state.with_vault(|vault| Ok(vault.list())).is_err());
 
         state
-            .open_vault(|| Vault::create(&state.vault_path(), &master))
+            .open_vault(|| Vault::create(&state.vault_path(), &master), |_| Ok(()))
             .unwrap();
+        let wrong = SecretString::new("no es la contraseña".into());
+        let again = state.open_vault(
+            || Vault::open(&state.vault_path(), &wrong),
+            |vault| vault.verify_master(&wrong),
+        );
+        assert!(again.is_err(), "abierta no significa que valga cualquiera");
         assert!(!state.close_if_idle(Duration::from_secs(60)));
         assert!(state.is_open());
         assert!(state.close_if_idle(Duration::ZERO));

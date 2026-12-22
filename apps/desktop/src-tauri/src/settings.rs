@@ -14,13 +14,15 @@ pub struct Settings {
 }
 
 impl Settings {
-    /// Un archivo ilegible equivale a no tener preferencias: no debe impedir
-    /// abrir la bóveda.
-    pub fn load(path: &Path) -> Result<Self, VaultError> {
+    /// Un archivo ilegible no debe impedir abrir la bóveda, pero sí avisarse:
+    /// sin carpeta elegida, las copias dejarían de hacerse en silencio.
+    /// El segundo valor indica si se perdieron los ajustes.
+    pub fn load(path: &Path) -> (Self, bool) {
+        let damaged = (Self::default(), true);
         match fs::read(path) {
-            Ok(bytes) => Ok(serde_json::from_slice(&bytes).unwrap_or_default()),
-            Err(error) if error.kind() == ErrorKind::NotFound => Ok(Self::default()),
-            Err(error) => Err(error.into()),
+            Ok(bytes) => serde_json::from_slice(&bytes).map_or(damaged, |s| (s, false)),
+            Err(error) if error.kind() == ErrorKind::NotFound => (Self::default(), false),
+            Err(_) => damaged,
         }
     }
 
@@ -39,15 +41,15 @@ mod tests {
     fn survives_missing_and_damaged_files() {
         let dir = tempfile::tempdir().unwrap();
         let path = dir.path().join("settings.json");
-        assert_eq!(Settings::load(&path).unwrap(), Settings::default());
+        assert_eq!(Settings::load(&path), (Settings::default(), false));
 
         let settings = Settings {
             backup_folder: Some("C:/copias".into()),
         };
         settings.save(&path).unwrap();
-        assert_eq!(Settings::load(&path).unwrap(), settings);
+        assert_eq!(Settings::load(&path), (settings, false));
 
         fs::write(&path, "{ roto").unwrap();
-        assert_eq!(Settings::load(&path).unwrap(), Settings::default());
+        assert_eq!(Settings::load(&path), (Settings::default(), true));
     }
 }

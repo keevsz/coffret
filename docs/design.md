@@ -101,11 +101,12 @@ Reglas que la mantienen legible:
 | 10 | 4 | Argon2id: memoria en KiB |
 | 14 | 4 | Argon2id: pasadas |
 | 18 | 4 | Argon2id: carriles |
-| 22 | 16 | Salt |
-| 38 | 24 | Nonce |
-| 62 | resto | Entradas en JSON, cifradas, más el sello de 16 bytes |
+| 22 | 16 | Identificador de la bóveda, al azar y fijo |
+| 38 | 16 | Salt |
+| 54 | 24 | Nonce |
+| 78 | resto | Entradas en JSON, cifradas, más el sello de 16 bytes |
 
-Los números se guardan en little-endian. Los primeros 62 bytes van a la vista porque hacen falta para abrir, pero **el sello también los cubre** (datos asociados): cambiar uno solo hace fallar la apertura.
+Los números se guardan en little-endian. Los primeros 78 bytes van a la vista porque hacen falta para abrir, pero **el sello también los cubre** (datos asociados): cambiar uno solo hace fallar la apertura.
 
 **Parámetros de Argon2id:** 256 MiB, 3 pasadas, 4 carriles, llave de 32 bytes. Parte de la segunda opción recomendada por RFC 9106 (64 MiB, 3 pasadas, 4 carriles) y supera el mínimo de OWASP (19 MiB, 2 pasadas, 1 carril). Medido en tu PC: con 64 MiB tardaba solo 0,07 s, así que se subió la memoria hasta unos 0,3 s.
 
@@ -163,7 +164,7 @@ Archivo por defecto: `%USERPROFILE%\Vault\personal.vault`. Se evita Documentos p
 5. Copiar la versión actual a `.bak`.
 6. Sustituir el archivo original por el temporal en una sola operación.
 
-Si algo falla antes del paso 6, el original sigue intacto. La sustitución es atómica en Windows por lo general, aunque no está garantizada en todos los casos; por eso existe `.bak`, que también está cifrado. Recuperarlo será manual: renombrar el archivo.
+Si algo falla antes del paso 6, el original sigue intacto. La sustitución es atómica en Windows por lo general, aunque no está garantizada en todos los casos; por eso existe `.bak`, que también está cifrado. Se recupera desde la ventana, eligiéndolo como si fuera una copia. Al crear o recuperar una bóveda, un `.bak` existente se aparta con otro nombre en vez de sobrescribirlo.
 
 - Si el guardado falla, el cambio no se da por hecho y la ventana lo dice.
 - Crear una bóveda nunca sobrescribe un archivo existente.
@@ -174,7 +175,7 @@ Si algo falla antes del paso 6, el original sigue intacto. La sustitución es at
 La bóveda principal sigue en el disco local. A una carpeta que tú eliges, por ejemplo dentro de iCloud Drive, solo van **copias ya cifradas** y en un único sentido: PC → carpeta. No es sincronización.
 
 - Para el programa es una carpeta normal: no usa tu cuenta de Apple ni se conecta a internet. La subida la hace iCloud para Windows.
-- Tras cada guardado correcto se crea una copia con fecha y hora. Se conservan las 10 últimas; solo se borran archivos con nuestro patrón de nombre.
+- Tras cada guardado correcto se crea una copia con fecha y hora. Se conservan las 10 últimas **de cada bóveda**. El nombre lleva parte de su identificador, así que nunca se borran archivos ajenos ni copias de otra bóveda que use la misma carpeta.
 - Si la copia falla, el guardado local sigue siendo válido y la ventana avisa. Siempre se ve la fecha de la última copia.
 - El programa confirma que la copia está bien escrita **en la carpeta**, no que haya llegado a iCloud. Eso se comprueba en iCloud.
 - **Recuperar:** eliges una copia, escribes su contraseña maestra, ves la fecha y cuántas entradas tiene, y confirmas. La bóveda actual se conserva antes de sustituirla.

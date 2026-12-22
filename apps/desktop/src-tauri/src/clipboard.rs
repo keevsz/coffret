@@ -25,43 +25,63 @@ struct Copied {
 impl ClipboardGuard {
     pub fn copy(&self, text: SecretString) -> Result<(), arboard::Error> {
         let mut copied = self.lock();
-        Clipboard::new()?
-            .set()
-            .exclude_from_monitoring()
-            .text(text.expose())?;
-        copied.text = Some(text);
+        // Se apunta antes de copiar: si algo falla a medias, también se borra.
+        copied.text = Some(text.clone());
         copied.turn += 1;
         let turn = copied.turn;
+        let result = Clipboard::new().and_then(|mut clipboard| {
+            clipboard
+                .set()
+                .exclude_from_monitoring()
+                .text(text.expose())
+        });
         drop(copied);
 
         let guard = self.clone();
-        thread::spawn(move || {
-            thread::sleep(CLEAR_AFTER);
-            guard.clear_if(|current| current == turn);
-        });
-        Ok(())
-    }
-
-    pub fn clear_now(&self) {
-        self.clear_if(|_| true);
-    }
-
-    /// Si se copió otra cosa después, su propio temporizador se encarga.
-    fn clear_if(&self, is_current: impl Fn(u64) -> bool) {
-        let mut copied = self.lock();
-        if !is_current(copied.turn) {
-            return;
-        }
-        let Some(text) = copied.text.take() else {
-            return;
+        let wait = if result.is_ok() {
+            CLEAR_AFTER
+        } else {
+            Duration::ZERO
         };
-        // Otro programa puede tener el portapapeles ocupado un instante.
-        for _ in 0..5 {
-            match clear_if_equal(&text) {
-                Ok(()) => return,
-                Err(_) => thread::sleep(Duration::from_millis(100)),
+        thread::spawn(move || {
+            thread::sleep(wait);
+            // Otro programa puede tener ocupado el portapapeles: se insiste
+            // durante un minuto en vez de dejar ahí la contraseña.
+            for _ in 0..120 {
+                if guard.try_clear(Some(turn)) {
+                    return;
+                }
+                thread::sleep(Duration::from_millis(500));
             }
+        });
+        result
+    }
+
+    /// Al cerrar la aplicación, sin hacerla esperar demasiado.
+    pub fn clear_now(&self) {
+        for _ in 0..10 {
+            if self.try_clear(None) {
+                return;
+            }
+            thread::sleep(Duration::from_millis(100));
         }
+    }
+
+    /// Devuelve si ya no queda nada que borrar. Solo olvida el texto cuando lo
+    /// ha conseguido. Si se copió otra cosa después, se encarga su propio turno.
+    fn try_clear(&self, turn: Option<u64>) -> bool {
+        let mut copied = self.lock();
+        if turn.is_some_and(|turn| turn != copied.turn) {
+            return true;
+        }
+        let done = match &copied.text {
+            Some(text) => clear_if_equal(text).is_ok(),
+            None => true,
+        };
+        if done {
+            copied.text = None;
+        }
+        done
     }
 
     fn lock(&self) -> std::sync::MutexGuard<'_, Copied> {

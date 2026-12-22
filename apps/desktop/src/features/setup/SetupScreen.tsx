@@ -9,9 +9,9 @@ import { useSecret, useTask } from "../../lib/hooks";
 import { countChars, MIN_MASTER_LENGTH, newMasterProblem } from "../../lib/password";
 import { RestoreDialog } from "../restore/RestoreDialog";
 
-type Props = { refresh: () => Promise<void>; onRestored: () => void };
+type Props = { orphanBackup: string | null; refresh: () => Promise<void>; onRestored: () => void };
 
-export function SetupScreen({ refresh, onRestored }: Props) {
+export function SetupScreen({ orphanBackup, refresh, onRestored }: Props) {
   const toast = useToast();
   const [master, setMaster, clearMaster] = useSecret();
   const [repeat, setRepeat, clearRepeat] = useSecret();
@@ -33,18 +33,25 @@ export function SetupScreen({ refresh, onRestored }: Props) {
 
   return (
     <AuthLayout title="Crea tu contraseña maestra">
+      {orphanBackup && (
+        <Notice tone="warning">
+          Falta tu bóveda, pero queda su versión anterior. Antes de crear otra, pulsa «Recuperar desde
+          una copia», después «Elegir otro archivo», y abre {orphanBackup}
+        </Notice>
+      )}
       <p className="muted">
         Un buen truco: una frase de cinco o más palabras al azar, fácil de recordar para ti.
       </p>
       <Notice tone="warning">Si la olvidas, no hay ninguna forma de recuperar tus contraseñas.</Notice>
-      <Notice>Usa solo datos de prueba hasta completar las comprobaciones del diseño.</Notice>
+      <Notice>Usa solo datos de prueba hasta que hayas probado a recuperar una copia.</Notice>
       <form onSubmit={submit}>
         <PasswordField
           label="Contraseña maestra"
           value={master}
           onChange={setMaster}
           autoComplete="new-password"
-          autoFocus
+          // Con el aviso de recuperación, el foco lo dejaría fuera de la vista.
+          autoFocus={!orphanBackup}
           disabled={busy}
           hint={`${countChars(master)} de ${MIN_MASTER_LENGTH} caracteres como mínimo`}
         />
