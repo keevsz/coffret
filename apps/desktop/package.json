@@ -7,7 +7,9 @@
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
     "typecheck": "tsc --noEmit",
-    "tauri": "tauri"
+    "tauri": "tauri",
+    "test:build": "tauri build --debug --no-bundle --config e2e/tauri.json",
+    "test:app": "bun e2e/run.mjs"
   },
   "dependencies": {
     "@base-ui/react": "1.10.0",
