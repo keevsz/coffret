@@ -121,3 +121,7 @@ cargo clippy --workspace --all-targets -- -D warnings
 Before updating dependencies, look for known vulnerabilities with `bun audit` and [`cargo audit`](https://crates.io/crates/cargo-audit).
 
 **Adding a language:** copy `apps/desktop/src/lib/i18n/en.ts`, translate it and register it in `languages.ts`. The project won't compile if a text is missing.
+
+## License
+
+[MIT](LICENSE)

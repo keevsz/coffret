@@ -121,3 +121,7 @@ cargo clippy --workspace --all-targets -- -D warnings
 Antes de actualizar librerías, busca fallos conocidos con `bun audit` y [`cargo audit`](https://crates.io/crates/cargo-audit).
 
 **Añadir un idioma:** copia `apps/desktop/src/lib/i18n/en.ts`, tradúcelo y apúntalo en `languages.ts`. El proyecto no compila si falta algún texto.
+
+## Licencia
+
+[MIT](LICENSE)
