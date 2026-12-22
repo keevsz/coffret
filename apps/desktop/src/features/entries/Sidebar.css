@@ -1,5 +1,6 @@
 .sidebar { position: relative; display: flex; flex-direction: column; min-height: 0; padding: var(--space-4); }
-.sidebar-header { display: flex; align-items: center; gap: var(--space-3); margin-bottom: var(--space-3); }
+.sidebar-header { display: flex; align-items: center; gap: var(--space-3); margin-bottom: var(--space-4); padding-bottom: var(--space-4); border-bottom: 1px solid var(--line); }
+.sidebar-header .muted { font-size: var(--text-small); line-height: 1.3; }
 .sidebar-title { font-size: 1.125rem; font-weight: 600; line-height: 1.3; letter-spacing: -0.01em; }
 
 .search { position: relative; display: flex; align-items: center; color: var(--muted); }
@@ -59,3 +60,8 @@
 .add:hover kbd { color: var(--text); }
 .add-plus { display: grid; transition: rotate 320ms var(--ease); }
 .add:hover .add-plus { rotate: 90deg; }
+
+/* Con poca altura manda la lista. */
+@media (max-height: 640px) {
+  .sidebar-header { margin-bottom: var(--space-3); padding-bottom: var(--space-3); }
+}
