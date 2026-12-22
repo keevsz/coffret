@@ -18,8 +18,8 @@ Bank,https://bank.example/,ana,"con,coma y ""comillas""",Una nota
 Sin clave,https://nada.example/,ana,,
 `,
   );
-  // El selector de archivos es una ventana de Windows; todo lo demás es real.
-  await main.mock("choose_import_file", source);
+  check((await main.codeOf("preview_import", { source })) === "not_found", "no lee un archivo que no se ha elegido");
+  app.willPick(source);
   await main.click("Settings");
   await main.click("Choose file");
   check(await main.until("2 entries will be added"), "cuenta las nuevas");

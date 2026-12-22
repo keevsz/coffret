@@ -16,6 +16,8 @@ const CHECK_EVERY: Duration = Duration::from_secs(5);
 pub enum LockReason {
     Idle,
     Manual,
+    /// Se dejó el equipo: Win+L, cambio de usuario o suspensión.
+    Away,
 }
 
 #[derive(Clone, Serialize)]
@@ -33,14 +35,24 @@ pub fn notify_unlocked(app: &AppHandle) {
     let _ = app.emit("vault-unlocked", ());
 }
 
+/// Con el plazo vencido, bloquea en el momento en vez de esperar a la revisión.
+pub fn check(app: &AppHandle) {
+    if app.state::<AppState>().close_if_idle() {
+        notify(app, LockReason::Idle);
+    }
+}
+
 pub fn start(app: AppHandle) {
+    let leaving = app.clone();
+    session_events::on_leave(move || {
+        if leaving.state::<AppState>().close_vault() {
+            notify(&leaving, LockReason::Away);
+        }
+    });
     thread::spawn(move || {
         loop {
             thread::sleep(CHECK_EVERY);
-            let state = app.state::<AppState>();
-            if state.close_if_idle(state.preferences().idle_limit()) {
-                notify(&app, LockReason::Idle);
-            }
+            check(&app);
         }
     });
 }

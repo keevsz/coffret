@@ -42,7 +42,7 @@ export type EntryDraft = {
   password: string | null;
 };
 export type SaveResult = { backupWarning: Problem | null };
-export type ChangeResult = SaveResult & { stalePreviousVersion: boolean };
+export type ChangeResult = SaveResult & { stalePreviousVersion: boolean; staleAsides: number };
 export type BackupInfo = { path: string; fileName: string; createdMs: number };
 export type BackupPreview = { entries: number; createdMs: number | null };
 /** Una contraseña que conviene cambiar. `repeatedIn` nombra como mucho tres de las `repeated`. */
@@ -55,7 +55,7 @@ export type PasswordIssue = {
 /** Cuántas entradas trae el archivo: nuevas, ya guardadas y sin contraseña. */
 export type ImportPreview = { new: number; repeated: number; skipped: number };
 export type CopyField = "password" | "username";
-export type LockReason = "idle" | "manual";
+export type LockReason = "idle" | "manual" | "away";
 export type TrayTexts = { open: string; quick: string; lock: string; quit: string };
 
 /** Rust solo envía códigos; los textos están en `lib/i18n`. */
@@ -166,6 +166,7 @@ export const copyField = (id: number, field: CopyField) =>
 
 export const changeMaster = (current: string, newMaster: string) =>
   call<ChangeResult>("change_master", { current, newMaster });
+export const deleteStaleAsides = () => call<number>("delete_stale_asides");
 export const enableHello = (master: string, maxDays: HelloDays) =>
   call<void>("enable_hello", { master, maxDays });
 export const disableHello = () => call<void>("disable_hello");

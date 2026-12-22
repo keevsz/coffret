@@ -22,9 +22,9 @@ No cloud, no accounts, no network requests.
 - **Keeps everything in one encrypted file** on your computer.
 - **Opens with Windows Hello** (PIN, fingerprint or face). It still asks for your master password every 7, 14 or 30 days, so you don't forget it.
 - **Searches from anywhere:** press a shortcut you choose, type, hit Enter and paste. Coffret can keep running next to the clock when you close it, and start with Windows.
-- **Locks itself** after 1 minute to 1 hour without use (5 minutes by default), and hides everything on screen.
+- **Locks itself** when you lock Windows or put it to sleep, and after 1 minute to 1 hour without use (5 minutes by default), and hides everything on screen.
 - **Clears the clipboard** 30 seconds after you copy a password, and keeps it out of the Windows clipboard history.
-- **Makes encrypted backups** after every change, in a folder you choose. It suggests iCloud Drive or OneDrive if you use them, and keeps the last 10.
+- **Makes encrypted backups** after every change, in a folder you choose. It suggests iCloud Drive or OneDrive if you use them, and keeps the last 10 plus one per day for 30 days.
 - **Imports your passwords** from a CSV exported by Chrome, Edge, Firefox, Bitwarden, 1Password or Apple.
 - **Points out weak and repeated passwords,** without sending them anywhere.
 - **Generates passwords** of 12 to 64 characters.

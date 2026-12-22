@@ -3552,6 +3552,13 @@ dependencies = [
 ]
 
 [[package]]
+name = "session-events"
+version = "0.2.1"
+dependencies = [
+ "windows",
+]
+
+[[package]]
 name = "sha2"
 version = "0.10.9"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -4666,6 +4673,7 @@ dependencies = [
  "hello-window",
  "serde",
  "serde_json",
+ "session-events",
  "tauri",
  "tauri-build",
  "tauri-plugin-dialog",

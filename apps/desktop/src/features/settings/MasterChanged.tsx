@@ -10,15 +10,17 @@ import { useTexts, type Problem } from "../../lib/i18n";
 type Props = {
   warning: Problem | null;
   stalePreviousVersion: boolean;
+  staleAsides: number;
   hasBackupFolder: boolean;
   onDone: () => void;
 };
 
-export function MasterChanged({ warning, stalePreviousVersion, hasBackupFolder, onDone }: Props) {
+export function MasterChanged({ warning, stalePreviousVersion, staleAsides, hasBackupFolder, onDone }: Props) {
   const t = useTexts();
   // Sin una copia nueva correcta, borrar las antiguas dejaría solo copias con la clave anterior.
   const [pendingCopy, setPendingCopy] = useState(warning);
-  const [confirming, setConfirming] = useState(false);
+  const [confirming, setConfirming] = useState<"copies" | "asides" | null>(null);
+  const [asidesLeft, setAsidesLeft] = useState(staleAsides);
   const [deleted, setDeleted] = useState<number | null>(null);
   const { busy, error, run } = useTask();
 
@@ -52,27 +54,51 @@ export function MasterChanged({ warning, stalePreviousVersion, hasBackupFolder, 
         <>
           <p>{t.master.oldCopies}</p>
           <div className="actions actions-start">
-            <Button variant="danger" onClick={() => setConfirming(true)}>
+            <Button variant="danger" onClick={() => setConfirming("copies")}>
               {t.master.deleteOld}
             </Button>
           </div>
         </>
       )}
+      {asidesLeft > 0 && (
+        <>
+          <p>{t.master.asides(asidesLeft)}</p>
+          <div className="actions actions-start">
+            <Button variant="danger" onClick={() => setConfirming("asides")}>
+              {t.master.deleteAsides}
+            </Button>
+          </div>
+        </>
+      )}
+      <p role="status">{staleAsides > 0 && asidesLeft === 0 ? t.master.deletedAsides : ""}</p>
       <p role="status">{deleted === null ? "" : t.master.deletedOld(deleted)}</p>
       <ErrorMessage error={error} />
       <div className="actions actions-start">
         <Button onClick={onDone}>{t.master.done}</Button>
       </div>
       <AnimatePresence propagate>
-        {confirming && (
+        {confirming === "copies" && (
           <ConfirmDialog
             title={t.master.deleteTitle}
             message={t.master.deleteMessage}
             confirmLabel={t.master.deleteConfirm}
-            onCancel={() => setConfirming(false)}
+            onCancel={() => setConfirming(null)}
             onConfirm={async () => {
               setDeleted(await api.deleteOldBackups());
-              setConfirming(false);
+              setConfirming(null);
+            }}
+          />
+        )}
+        {confirming === "asides" && (
+          <ConfirmDialog
+            title={t.master.asidesTitle}
+            message={t.master.asidesMessage}
+            confirmLabel={t.master.asidesConfirm}
+            onCancel={() => setConfirming(null)}
+            onConfirm={async () => {
+              await api.deleteStaleAsides();
+              setAsidesLeft(0);
+              setConfirming(null);
             }}
           />
         )}

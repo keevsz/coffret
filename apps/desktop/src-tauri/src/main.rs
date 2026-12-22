@@ -12,6 +12,7 @@ mod error;
 mod hello;
 mod hello_file;
 mod navigation;
+mod picker;
 mod settings;
 mod shortcut;
 mod state;
@@ -89,6 +90,7 @@ fn main() {
             commands::import::preview_import,
             commands::import::import_entries,
             commands::security::change_master,
+            commands::security::delete_stale_asides,
             commands::security::enable_hello,
             commands::security::disable_hello,
             commands::security::set_hello_days,

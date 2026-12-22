@@ -251,6 +251,13 @@ export const en: Texts = {
     deleteTitle: "Delete the old backups?",
     deleteMessage: "Every backup in the folder except the latest will be deleted. You can't undo it from here.",
     deleteConfirm: "Delete backups",
+    asides: (count) =>
+      `When you restored a backup, the vault you had was set aside. ${count === 1 ? "1 file still opens" : `${count} files still open`} with a previous password.`,
+    deleteAsides: "Delete set-aside vaults",
+    deletedAsides: "Set-aside vaults deleted.",
+    asidesTitle: "Delete the set-aside vaults?",
+    asidesMessage: "They may contain entries that aren't in your current vault. You can't undo this.",
+    asidesConfirm: "Delete set-aside",
   },
   errors: {
     wrong_password: "Wrong password or damaged file.",

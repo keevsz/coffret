@@ -1,17 +1,17 @@
 //! Copias de seguridad y recuperación.
 
-use std::path::{Path, PathBuf};
+use std::path::PathBuf;
 
 use serde::Serialize;
 use tauri::{AppHandle, State};
-use tauri_plugin_dialog::{DialogExt, FilePath};
+use tauri_plugin_dialog::DialogExt;
 use vault_core::{BackupInfo, SecretString};
 
 use crate::auto_lock::{self, LockReason};
 use crate::backup_place::Suggestion;
 use crate::error::{CommandError, CommandResult};
 use crate::state::AppState;
-use crate::{hello, hello_file};
+use crate::{hello, hello_file, picker};
 
 #[derive(Serialize)]
 #[serde(rename_all = "camelCase")]
@@ -36,10 +36,6 @@ impl From<BackupInfo> for BackupView {
 pub struct PreviewView {
     entries: usize,
     created_ms: Option<i64>,
-}
-
-pub(super) fn picked(path: Option<FilePath>) -> Option<PathBuf> {
-    path.and_then(|path| path.into_path().ok())
 }
 
 fn folder(state: &AppState) -> CommandResult<PathBuf> {
@@ -68,7 +64,7 @@ pub fn choose_backup_folder(
     if let Some(suggestion) = &suggestion {
         dialog = dialog.set_directory(&suggestion.folder);
     }
-    let folder = picked(dialog.blocking_pick_folder());
+    let folder = picker::folder(dialog);
     if let Some(suggestion) = suggestion.filter(|s| folder.as_ref() != Some(&s.folder)) {
         suggestion.discard();
     }
@@ -105,15 +101,29 @@ pub fn list_backups(state: State<AppState>) -> CommandResult<Vec<BackupView>> {
 }
 
 #[tauri::command(async)]
-pub fn choose_backup_file(app: AppHandle, title: String) -> Option<String> {
-    let dialog = app.dialog().file().set_title(title);
-    picked(dialog.blocking_pick_file()).map(|path| path.display().to_string())
+pub fn choose_backup_file(app: AppHandle, state: State<AppState>, title: String) -> Option<String> {
+    let path = picker::file(app.dialog().file().set_title(title));
+    state.chosen_backup.remember(path)
+}
+
+/// Solo una copia de tu carpeta o el archivo que hayas elegido.
+fn known_backup(state: &AppState, shown: &str) -> CommandResult<PathBuf> {
+    let listed = state
+        .backup_folder()
+        .and_then(|folder| vault_core::list_backups(&folder).ok())
+        .unwrap_or_default();
+    let listed = listed.into_iter().map(|backup| backup.path);
+    picker::allowed(shown, listed.chain(state.chosen_backup.get()))
 }
 
 #[tauri::command(async)]
-pub fn preview_backup(source: String, master: String) -> CommandResult<PreviewView> {
+pub fn preview_backup(
+    state: State<AppState>,
+    source: String,
+    master: String,
+) -> CommandResult<PreviewView> {
     let master = SecretString::new(master);
-    let preview = vault_core::preview_backup(Path::new(&source), &master)?;
+    let preview = vault_core::preview_backup(&known_backup(&state, &source)?, &master)?;
     Ok(PreviewView {
         entries: preview.entries,
         created_ms: preview.created_ms,
@@ -127,13 +137,14 @@ pub fn restore_backup(
     source: String,
     master: String,
 ) -> CommandResult<()> {
-    let (source, master) = (Path::new(&source), SecretString::new(master));
+    let master = SecretString::new(master);
+    let source = known_backup(&state, &source)?;
     // Se comprueba antes de cerrar nada: un error aquí no debe echarte.
-    vault_core::preview_backup(source, &master)?;
+    vault_core::preview_backup(&source, &master)?;
     if state.close_vault() {
         auto_lock::notify(&app, LockReason::Manual);
     }
-    vault_core::restore_backup(source, &state.vault_path(), &master)?;
+    vault_core::restore_backup(&source, &state.vault_path(), &master)?;
     let _ = hello_file::remove(&state.hello_path());
     hello::delete_key();
     Ok(())

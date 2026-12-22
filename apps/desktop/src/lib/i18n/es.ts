@@ -256,6 +256,14 @@ export const es = {
     deleteMessage:
       "Se borrarán todas las copias de la carpeta menos la última. No se puede deshacer desde aquí.",
     deleteConfirm: "Borrar copias",
+    asides: (count: number) =>
+      `Al recuperar copias se guardó aparte la bóveda que tenías. ${count === 1 ? "Queda 1 archivo que se abre" : `Quedan ${count} archivos que se abren`} con una contraseña anterior.`,
+    deleteAsides: "Borrar bóvedas apartadas",
+    deletedAsides: "Bóvedas apartadas borradas.",
+    asidesTitle: "¿Borrar las bóvedas apartadas?",
+    asidesMessage:
+      "Pueden tener entradas que no están en la bóveda actual. No se puede deshacer.",
+    asidesConfirm: "Borrar apartadas",
   },
   /** Los códigos que envía Rust y, al final, los que comprueba la propia ventana. */
   errors: {

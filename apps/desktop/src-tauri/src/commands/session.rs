@@ -53,6 +53,8 @@ struct BackupView {
 
 #[tauri::command(async)]
 pub fn get_state(app: AppHandle, state: State<AppState>) -> CommandResult<StateView> {
+    // Si ya venció el plazo, que las dos ventanas se enteren a la vez.
+    auto_lock::check(&app);
     let exists = state
         .vault_exists()
         .map_err(|error| CommandError::from(VaultError::from(error)))?;
@@ -159,7 +161,8 @@ pub fn lock(app: AppHandle, state: State<AppState>) {
 }
 
 #[tauri::command(async)]
-pub fn report_activity(state: State<AppState>) {
+pub fn report_activity(app: AppHandle, state: State<AppState>) {
+    auto_lock::check(&app);
     state.touch();
 }
 

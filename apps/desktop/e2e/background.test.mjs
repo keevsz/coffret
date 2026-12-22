@@ -27,7 +27,7 @@ export default async function (app, check) {
     await sleep(50_000);
     check(!(await locked()), "a los 50 segundos sigue abierta");
     check(await wait(locked, 20_000), "al minuto se bloquea sola, aunque esté oculta");
-    check(!(await app.main.text()).includes("Forum"), "y olvida lo que enseñaba");
+    check(await wait(async () => !(await app.main.text()).includes("Forum"), 1000), "y olvida lo que enseñaba");
 
     await app.main.invoke("set_autostart", { enabled: false });
     check(!(await app.main.invoke("get_state")).autostart, "se quita del arranque");

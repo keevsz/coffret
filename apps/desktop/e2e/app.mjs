@@ -179,6 +179,7 @@ export class App {
   constructor(settings = {}) {
     mkdirSync(this.home);
     mkdirSync(this.backups);
+    this.willPick("");
     const content = { backup_folder: this.backups, language: "en", ...settings };
     writeFileSync(join(this.home, "settings.json"), JSON.stringify(content));
   }
@@ -189,6 +190,7 @@ export class App {
       env: {
         ...process.env,
         VAULT_DEV_DIR: this.home,
+        VAULT_DEV_PICK: join(this.dir, "pick"),
         WEBVIEW2_USER_DATA_FOLDER: join(this.dir, "webview"),
         WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS: `--remote-debugging-port=${PORT}`,
       },
@@ -227,6 +229,9 @@ export class App {
     await this.stop();
     return this.start(...args);
   }
+
+  /** Lo que contestará el diálogo de Windows. Vacío es cancelar. */
+  willPick = (path) => writeFileSync(join(this.dir, "pick"), path);
 
   async createVault() {
     await this.main.until("Create your master password");

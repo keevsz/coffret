@@ -14,6 +14,10 @@ use crate::storage::{self, VaultLock};
 use crate::{SecretString, VaultError, format, vault};
 
 pub const KEPT_BACKUPS: usize = 10;
+/// Además, la última de cada uno de estos días: diez cambios seguidos no deben
+/// llevarse por delante la copia de ayer.
+pub const KEPT_DAYS: usize = 30;
+const DAY_MS: i64 = 24 * 60 * 60 * 1000;
 const PREFIX: &str = "vault-";
 const ASIDE_PREFIX: &str = "before-restore-";
 const EXTENSION: &str = ".vault";
@@ -84,15 +88,31 @@ fn create_backup_at(
     // La recién creada se excluye: con el reloj atrasado parecería la más
     // antigua y se borraría a sí misma. Si no se puede borrar una vieja, la
     // copia sigue siendo buena.
-    let others = list_backups(folder)?;
-    for old in others
-        .iter()
-        .filter(|backup| backup.vault_id == info.vault_id && backup.path != info.path)
-        .skip(KEPT_BACKUPS - 1)
-    {
+    let mut others = list_backups(folder)?;
+    others.retain(|backup| backup.vault_id == info.vault_id && backup.path != info.path);
+    for old in surplus(&others) {
         let _ = fs::remove_file(&old.path);
     }
     Ok(info)
+}
+
+/// Las que sobran, sin contar la recién creada. `others` va de nueva a vieja.
+fn surplus(others: &[BackupInfo]) -> Vec<&BackupInfo> {
+    let mut last_day = None;
+    let mut days = 0;
+    let mut surplus = Vec::new();
+    for (index, backup) in others.iter().enumerate() {
+        let day = backup.created_ms.div_euclid(DAY_MS);
+        let last_of_its_day = last_day != Some(day);
+        if last_of_its_day {
+            last_day = Some(day);
+            days += 1;
+        }
+        if index >= KEPT_BACKUPS - 1 && !(last_of_its_day && days <= KEPT_DAYS) {
+            surplus.push(backup);
+        }
+    }
+    surplus
 }
 
 /// Copias con nuestro patrón de nombre, la más reciente primero.
@@ -206,6 +226,40 @@ fn copy_aside(source: &Path, vault_path: &Path) -> Result<PathBuf, VaultError> {
             Err(e) => return Err(e.into()),
         }
     }
+}
+
+/// Bóvedas apartadas al recuperar una copia que se abren con una contraseña
+/// maestra anterior. Las de otra bóveda y las ilegibles no cuentan: nada indica
+/// que sean de esta, y podrían ser lo único que queda de algo.
+pub fn list_stale_asides(vault_path: &Path) -> Result<Vec<PathBuf>, VaultError> {
+    let current = format::parse_header(&storage::read(vault_path)?)?;
+    let folder = vault_path
+        .parent()
+        .ok_or(VaultError::Internal("la bóveda no está en una carpeta"))?;
+    let mut stale = Vec::new();
+    for item in fs::read_dir(folder)? {
+        let path = item?.path();
+        let name = path.file_name().and_then(|name| name.to_str());
+        if !name.is_some_and(|name| name.starts_with(ASIDE_PREFIX) && name.ends_with(EXTENSION)) {
+            continue;
+        }
+        let Ok(header) = storage::read(&path).and_then(|bytes| format::parse_header(&bytes)) else {
+            continue;
+        };
+        // Cambiar la contraseña maestra siempre genera una sal nueva.
+        if header.id == current.id && header.salt != current.salt {
+            stale.push(path);
+        }
+    }
+    Ok(stale)
+}
+
+pub fn delete_stale_asides(vault_path: &Path) -> Result<usize, VaultError> {
+    let stale = list_stale_asides(vault_path)?;
+    for path in &stale {
+        fs::remove_file(path)?;
+    }
+    Ok(stale.len())
 }
 
 fn name_for(vault_id: &str, created_ms: i64) -> Result<String, VaultError> {
@@ -339,6 +393,63 @@ mod tests {
         let left = list_backups(cloud.path()).unwrap();
         assert_eq!((left.len(), left[0].created_ms), (1, T0 - 9000));
         assert_eq!(fs::read(&foreign).unwrap(), b"ajeno");
+    }
+
+    #[test]
+    fn keeps_the_last_one_of_each_day() {
+        let (home, cloud) = (tempdir().unwrap(), tempdir().unwrap());
+        let (_vault, path) = vault_with_entry(&home);
+        let first = create_backup_at(&path, cloud.path(), T0 - DAY_MS).unwrap();
+        let yesterday = create_backup_at(&path, cloud.path(), T0 - DAY_MS + 1).unwrap();
+        for i in 0..25 {
+            create_backup_at(&path, cloud.path(), T0 + i).unwrap();
+        }
+        assert!(yesterday.path.exists(), "un día de cambios no la borra");
+        assert!(!first.path.exists(), "de ayer basta la última");
+        assert_eq!(list_backups(cloud.path()).unwrap().len(), KEPT_BACKUPS + 1);
+
+        // El historial no crece sin fin.
+        for day in 1..60 {
+            create_backup_at(&path, cloud.path(), T0 + day * DAY_MS).unwrap();
+        }
+        assert_eq!(list_backups(cloud.path()).unwrap().len(), KEPT_DAYS + 1);
+        // Al cambiar la contraseña maestra se van todas, también las diarias.
+        replace_backups_at(&path, cloud.path(), T0 + 60 * DAY_MS).unwrap();
+        assert_eq!(list_backups(cloud.path()).unwrap().len(), 1);
+    }
+
+    #[test]
+    fn finds_what_still_opens_with_the_old_master() {
+        let (home, cloud, other_home) =
+            (tempdir().unwrap(), tempdir().unwrap(), tempdir().unwrap());
+        let (vault, path) = vault_with_entry(&home);
+        drop(vault);
+        let backup = create_backup_at(&path, cloud.path(), T0).unwrap();
+        let aside = restore_backup(&backup.path, &path, &master())
+            .unwrap()
+            .unwrap();
+        assert!(
+            list_stale_asides(&path).unwrap().is_empty(),
+            "aún es la misma"
+        );
+
+        let (_other, other_path) = vault_with_entry(&other_home);
+        let foreign = home.path().join("before-restore-otra.vault");
+        fs::copy(&other_path, &foreign).unwrap();
+        let broken = home.path().join("before-restore-rota.vault");
+        fs::write(&broken, b"rota").unwrap();
+
+        let new = SecretString::new("contraseña nueva de prueba".into());
+        let mut vault = Vault::open(&path, &master()).unwrap();
+        vault.change_master_password(&master(), &new).unwrap();
+        // Son dos: también se apartó `.bak`.
+        let stale = list_stale_asides(&path).unwrap();
+        assert!(stale.len() == 2 && stale.contains(&aside));
+        assert_eq!(delete_stale_asides(&path).unwrap(), 2);
+        assert!(list_stale_asides(&path).unwrap().is_empty());
+        assert!(!aside.exists() && foreign.exists() && broken.exists());
+        drop(vault);
+        assert_eq!(Vault::open(&path, &new).unwrap().list().len(), 1);
     }
 
     #[test]

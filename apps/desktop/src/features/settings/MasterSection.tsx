@@ -57,6 +57,7 @@ export function MasterSection({ hasBackupFolder, refresh }: Props) {
         <MasterChanged
           warning={changed.backupWarning}
           stalePreviousVersion={changed.stalePreviousVersion}
+          staleAsides={changed.staleAsides}
           hasBackupFolder={hasBackupFolder}
           onDone={() => setChanged(null)}
         />

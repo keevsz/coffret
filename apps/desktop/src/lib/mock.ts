@@ -159,8 +159,9 @@ const commands: Record<string, (args: any) => unknown> = {
     checkLength(newMaster);
     master = newMaster;
     state.hello.enabled = false;
-    return { ...save(), stalePreviousVersion: false };
+    return { ...save(), stalePreviousVersion: false, staleAsides: 1 };
   },
+  delete_stale_asides: () => (requireOpen(), 1),
   enable_hello: ({ master: value, maxDays }) => {
     requireOpen();
     checkMaster(value);

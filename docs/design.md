@@ -74,6 +74,7 @@ vault/
 │  │  │  └─ vault.rs     ✍️ une todo: crear, abrir, añadir, buscar
 │  │  └─ tests/             ataques al archivo
 │  ├─ hello-window/         liga el diálogo de Windows a la ventana
+│  ├─ session-events/       avisa de Win+L y de la suspensión
 │  └─ cli/                  banco de pruebas de terminal, mínimo
 ├─ apps/desktop/
 │  ├─ src/                  React: features/, components/, lib/
@@ -148,7 +149,7 @@ Es un atajo opcional, desactivado por defecto. La contraseña maestra sigue sien
 - **No basta con preguntar «¿es el usuario?».** Esa respuesta no cifra nada y un programa manipulado podría ignorarla.
 - El mismo dato produce siempre la misma firma, porque Windows Hello usa RSA con PKCS#1. Si algún día dejara de ser así, el atajo fallaría y pediría la contraseña maestra; no pondría en riesgo los datos.
 - `personal.hello` **nunca se copia** a la carpeta de copias.
-- **El diálogo es de Windows** y no se puede dibujar dentro de la aplicación: así ninguna aplicación ve el PIN. Sí queda ligado a la ventana y centrado sobre ella. Las dos llamadas que lo permiten necesitan `unsafe`; están solas en `crates/hello-window`, y el resto del código sigue sin poder usarlo.
+- **El diálogo es de Windows** y no se puede dibujar dentro de la aplicación: así ninguna aplicación ve el PIN. Sí queda ligado a la ventana y centrado sobre ella. Las dos llamadas que lo permiten necesitan `unsafe`; están solas en `crates/hello-window`. Solo ese crate y `crates/session-events` pueden usarlo.
 - **Se pide solo** al arrancar la aplicación y al volver a su ventana después de un bloqueo. Nunca justo al bloquear ni con la ventana en segundo plano, y una sola vez: si se cancela, queda el botón. A cambio, el diálogo de Windows aparece sin haber pulsado nada; solo hay que aceptarlo si se acaba de abrir la aplicación o de volver a ella.
 - **La contraseña maestra se pide** cada 14 días (7, 14 o 30 en Ajustes), si el reloj del PC ha retrocedido, si Windows Hello falla, y para cambiar la contraseña maestra, recuperar una copia o cambiar estos ajustes.
 - Ese plazo ayuda a no olvidarla y es una regla de la aplicación, no una barrera criptográfica: quien pueda manipular el programa podría saltársela.
@@ -179,11 +180,11 @@ La bóveda principal sigue en el disco local. A una carpeta que tú eliges, por 
 
 - Para el programa es una carpeta normal: no usa tu cuenta de Apple ni se conecta a internet. La subida la hace iCloud para Windows.
 - **Carpeta propuesta:** el diálogo se abre en `Coffret` dentro de iCloud Drive; si no hay, en OneDrive, pero solo con una cuenta iniciada; si no, en Documentos. Se puede elegir cualquier otra. Si queda en el mismo disco que la bóveda, Ajustes lo avisa.
-- Tras cada guardado correcto se crea una copia con fecha y hora. Se conservan las 10 últimas **de cada bóveda**. El nombre lleva parte de su identificador, así que nunca se borran archivos ajenos ni copias de otra bóveda que use la misma carpeta.
+- Tras cada guardado correcto se crea una copia con fecha y hora. Se conservan las 10 últimas **de cada bóveda** y, además, la última de cada uno de los 30 días más recientes con copias: así, muchos cambios seguidos no borran la de ayer. El nombre lleva parte de su identificador, así que nunca se borran archivos ajenos ni copias de otra bóveda que use la misma carpeta.
 - Si la copia falla, el guardado local sigue siendo válido y la ventana avisa. Siempre se ve la fecha de la última copia.
 - El programa confirma que la copia está bien escrita **en la carpeta**, no que haya llegado a iCloud. Eso se comprueba en iCloud.
 - **Recuperar:** eliges una copia, escribes su contraseña maestra, ves la fecha y cuántas entradas tiene, y confirmas. La bóveda actual se conserva antes de sustituirla.
-- Al cambiar la contraseña maestra se ofrece borrar las copias anteriores, después de crear una nueva. iCloud puede conservar un tiempo lo borrado.
+- Al cambiar la contraseña maestra se ofrece borrar las copias anteriores, después de crear una nueva, y también las bóvedas apartadas al recuperar (`before-restore-*.vault`) que se abren con una contraseña anterior. Siempre se confirma, porque pueden tener entradas que ya no están en otro sitio. iCloud puede conservar un tiempo lo borrado.
 - Conviene copiar de vez en cuando la bóveda a un USB que quede desconectado: un borrado en iCloud Drive se propaga a todos los dispositivos.
 
 **Por qué es aceptable subirla:** quien acceda a tu iCloud solo obtiene el archivo cifrado. Pero podrá probar contraseñas sin límite en su equipo, así que la contraseña maestra debe ser larga, única y distinta de la de Apple.
@@ -236,6 +237,8 @@ Lo crea Tauri con NSIS, solo para el usuario actual, así que no pide permisos d
 Las tres opciones vienen desactivadas y se activan en Ajustes.
 
 - **Segundo plano:** cerrar oculta la ventana y deja un icono junto al reloj. La bóveda se bloquea igual: estar oculta no la mantiene abierta.
+- **Al dejar el equipo** se bloquea en el acto, sea cual sea el plazo: Win+L, cambio de usuario o suspensión. Si Windows no dejara escuchar esos avisos, queda el bloqueo por inactividad.
+- **El plazo es estricto:** una vez vencido, la bóveda no se puede usar ni alargar moviendo el ratón, aunque la revisión, cada 5 segundos, aún no la haya cerrado.
 - **Arrancar con Windows:** se apunta en el registro del usuario (`Run`), no en nuestros ajustes, porque también se puede quitar desde el Administrador de tareas. Con el segundo plano activado arranca oculta y bloqueada. Si se mueve el programa de carpeta, hay que activarlo de nuevo.
 - **Búsqueda rápida:** una segunda ventana (`quick`) que se abre con un atajo desde cualquier programa. Si está bloqueada pide Windows Hello o la contraseña maestra; si no, va directa a buscar. Copiar la cierra y devuelve el foco al programa anterior, listo para pegar.
 - **No ve contraseñas:** solo pide copiar una, y Rust la lleva al portapapeles. Al ocultarse vacía la búsqueda y los resultados.

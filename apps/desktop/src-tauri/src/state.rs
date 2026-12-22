@@ -5,13 +5,14 @@ use std::io;
 use std::path::PathBuf;
 use std::sync::atomic::AtomicBool;
 use std::sync::{Mutex, MutexGuard, PoisonError};
-use std::time::{Instant, SystemTime, UNIX_EPOCH};
+use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 
 use tauri::{AppHandle, Manager};
 use vault_core::{Vault, VaultError};
 
 use crate::clipboard::ClipboardGuard;
 use crate::error::{CommandError, CommandResult};
+use crate::picker::Chosen;
 use crate::settings::{Preferences, Settings};
 use crate::tray::TrayTexts;
 
@@ -26,6 +27,8 @@ pub struct AppState {
     pub asking_hello: AtomicBool,
     /// El atajo guardado no se pudo activar al arrancar.
     pub shortcut_failed: AtomicBool,
+    pub chosen_backup: Chosen,
+    pub chosen_import: Chosen,
     tray_texts: Mutex<TrayTexts>,
 }
 
@@ -33,6 +36,20 @@ pub struct AppState {
 struct Session {
     vault: Option<Vault>,
     last_activity: Instant,
+}
+
+impl Session {
+    /// Se pasó el plazo, aunque la revisión periódica aún no la haya cerrado.
+    fn is_expired(&self, limit: Duration) -> bool {
+        self.last_activity.elapsed() >= limit
+    }
+
+    fn usable(&mut self, limit: Duration) -> Option<&mut Vault> {
+        match self.is_expired(limit) {
+            true => None,
+            false => self.vault.as_mut(),
+        }
+    }
 }
 
 /// Un fallo en otro hilo no debe dejar la aplicación sin poder bloquearse.
@@ -72,6 +89,8 @@ impl AppState {
             clipboard: ClipboardGuard::default(),
             asking_hello: AtomicBool::new(false),
             shortcut_failed: AtomicBool::new(false),
+            chosen_backup: Chosen::default(),
+            chosen_import: Chosen::default(),
             tray_texts: Mutex::default(),
         })
     }
@@ -93,7 +112,12 @@ impl AppState {
     }
 
     pub fn is_open(&self) -> bool {
-        lock(&self.session).vault.is_some()
+        let limit = self.idle_limit();
+        lock(&self.session).usable(limit).is_some()
+    }
+
+    fn idle_limit(&self) -> Duration {
+        lock(&self.settings).preferences.idle_limit()
     }
 
     /// Usa la bóveda abierta, o falla si está bloqueada.
@@ -101,8 +125,9 @@ impl AppState {
         &self,
         action: impl FnOnce(&mut Vault) -> Result<T, VaultError>,
     ) -> CommandResult<T> {
+        let limit = self.idle_limit();
         let mut session = lock(&self.session);
-        let vault = session.vault.as_mut().ok_or_else(CommandError::locked)?;
+        let vault = session.usable(limit).ok_or_else(CommandError::locked)?;
         Ok(action(vault)?)
     }
 
@@ -114,7 +139,11 @@ impl AppState {
         open: impl FnOnce() -> Result<Vault, VaultError>,
         check: impl FnOnce(&Vault) -> Result<(), VaultError>,
     ) -> CommandResult<()> {
+        let limit = self.idle_limit();
         let mut session = lock(&self.session);
+        if session.is_expired(limit) {
+            session.vault = None;
+        }
         match &session.vault {
             Some(vault) => check(vault)?,
             None => session.vault = Some(open()?),
@@ -128,14 +157,20 @@ impl AppState {
         lock(&self.session).vault.take().is_some()
     }
 
+    /// Con el plazo ya vencido no cuenta: mover el ratón no evita el bloqueo.
     pub fn touch(&self) {
-        lock(&self.session).last_activity = Instant::now();
+        let limit = self.idle_limit();
+        let mut session = lock(&self.session);
+        if !session.is_expired(limit) {
+            session.last_activity = Instant::now();
+        }
     }
 
     /// Comprueba y bloquea de una vez, para que no se cuele actividad en medio.
-    pub fn close_if_idle(&self, limit: std::time::Duration) -> bool {
+    pub fn close_if_idle(&self) -> bool {
+        let limit = self.idle_limit();
         let mut session = lock(&self.session);
-        session.last_activity.elapsed() >= limit && session.vault.take().is_some()
+        session.is_expired(limit) && session.vault.take().is_some()
     }
 
     pub fn backup_folder(&self) -> Option<PathBuf> {
@@ -187,8 +222,6 @@ impl AppState {
 
 #[cfg(test)]
 mod tests {
-    use std::time::Duration;
-
     use vault_core::SecretString;
 
     use super::*;
@@ -231,10 +264,33 @@ mod tests {
             |vault| vault.verify_master(&wrong),
         );
         assert!(again.is_err(), "abierta no significa que valga cualquiera");
-        assert!(!state.close_if_idle(Duration::from_secs(60)));
+        let since = |seconds| {
+            // Como si hiciera ese tiempo que no se usa. El plazo es de 5 minutos.
+            let past = Instant::now().checked_sub(Duration::from_secs(seconds));
+            lock(&state.session).last_activity = past.unwrap();
+        };
+        since(280);
+        assert!(!state.close_if_idle());
+        state.touch();
+        since(280);
         assert!(state.is_open());
-        assert!(state.close_if_idle(Duration::ZERO));
+
+        // Vencida, pero antes de la revisión periódica: ni se usa ni se alarga.
+        since(301);
+        state.touch();
         assert!(!state.is_open());
-        assert!(!state.close_if_idle(Duration::ZERO), "ya estaba bloqueada");
+        assert!(state.with_vault(|vault| Ok(vault.list())).is_err());
+        assert!(state.close_if_idle());
+        assert!(!state.close_if_idle(), "ya estaba bloqueada");
+
+        // Abrir otra vez justo en ese hueco pide la contraseña de verdad.
+        let open = |master: &SecretString| {
+            state.open_vault(|| Vault::open(&state.vault_path(), master), |_| Ok(()))
+        };
+        open(&master).unwrap();
+        since(301);
+        assert!(open(&wrong).is_err());
+        open(&master).unwrap();
+        assert!(state.is_open());
     }
 }

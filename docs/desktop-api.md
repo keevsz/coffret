@@ -58,7 +58,8 @@ type BackupPreview = { entries: number; createdMs: number | null };
 | `choose_import_file` | `title` | `string \| null` |
 | `preview_import` | `source` | `ImportPreview`; `not_a_password_list` |
 | `import_entries` | `source` | `SaveResult & { added: number }` |
-| `change_master` | `current, newMaster` | `SaveResult & { stalePreviousVersion: boolean }`; desactiva Windows Hello |
+| `change_master` | `current, newMaster` | `SaveResult & { stalePreviousVersion: boolean; staleAsides: number }`; desactiva Windows Hello. `staleAsides`: bóvedas apartadas que se abren con una contraseña anterior |
+| `delete_stale_asides` | | las borra; `number` de borradas |
 | `enable_hello` | `master, maxDays` | abre el diálogo de Windows |
 | `disable_hello` | | |
 | `set_hello_days` | `master, maxDays` | |
@@ -78,9 +79,11 @@ type BackupPreview = { entries: number; createdMs: number | null };
 
 Los comandos de copias que restauran (`list_backups`, `choose_backup_file`, `preview_backup`, `restore_backup`) funcionan también sin bóveda o con ella bloqueada.
 
+`source` solo sirve para señalar: Rust acepta las copias de tu carpeta y el último archivo elegido en el diálogo, y cualquier otra ruta da `not_found`.
+
 ## Eventos
 
-`vault-locked` con `{ reason: "idle" | "manual" }`: la ventana debe olvidar todo lo que muestra.
+`vault-locked` con `{ reason: "idle" | "manual" | "away" }`: la ventana debe olvidar todo lo que muestra.
 
 `vault-unlocked`: se ha abierto, quizá desde la otra ventana.
 

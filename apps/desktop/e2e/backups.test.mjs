@@ -15,14 +15,12 @@ export default async function (app, check) {
   await main.js(`document.querySelector("#backup-title").scrollIntoView()`);
   await main.screenshot(join(app.shots, "backups.png"));
 
-  // El selector es una ventana de Windows: aquí se responde como si se cancelara y luego se eligiera.
   const count = () => readdirSync(app.backups).length;
   const before = count();
-  await main.mock("choose_backup_folder", null);
   await main.click("Change folder");
   await sleep(300);
   check(count() === before, "cancelar no hace nada");
-  await main.mock("choose_backup_folder", app.backups);
+  app.willPick(app.backups);
   await main.click("Change folder");
   check(await wait(() => count() === before + 1), "al elegir carpeta hace ya una copia");
 
@@ -44,6 +42,29 @@ export default async function (app, check) {
   await sleep(1000);
   await app.unlock(NEW_MASTER);
   check(await main.until("Forum"), "recupera la entrada borrada");
+
+  // La bóveda apartada se abre con la contraseña de ahora; al cambiarla, se ofrece borrarla.
+  const asides = () => readdirSync(app.home).filter((file) => file.startsWith("before-restore-"));
+  const outside = join(app.home, asides()[0]);
+  const read = { source: outside, master: NEW_MASTER };
+  check((await main.codeOf("preview_backup", read)) === "not_found", "no abre un archivo que no se ha elegido");
+  app.willPick(outside);
+  await main.invoke("choose_backup_file", { title: "" });
+  check((await main.codeOf("preview_backup", read)) === "ok", "elegido, sí");
+  await main.click("Settings");
+  await main.click("Change");
+  await main.fill("Current password", NEW_MASTER);
+  await main.fill("New password", MASTER);
+  await main.fill("Repeat the new password", MASTER);
+  await main.submit();
+  check(await main.until("with a previous password", 15000), "avisa de las bóvedas apartadas");
+  await main.js(`document.querySelector("#master-title").scrollIntoView()`);
+  await main.screenshot(join(app.shots, "asides.png"));
+  await main.click("Delete set-aside vaults");
+  check(asides().length > 0, "no las borra sin confirmar");
+  await main.click("Delete set-aside");
+  check(await main.until("Set-aside vaults deleted"), "confirma que las ha borrado");
+  check(asides().length === 0, "y ya no están");
 
   await app.addEntry({ name: "Third" });
   await main.click("Lock");

@@ -16,6 +16,8 @@ pub struct ChangeResult {
     save: SaveResult,
     /// `.bak` sigue abriéndose con la contraseña anterior.
     stale_previous_version: bool,
+    /// Bóvedas apartadas al recuperar copias, que también la conservan.
+    stale_asides: usize,
 }
 
 #[tauri::command(async)]
@@ -33,7 +35,17 @@ pub fn change_master(
     Ok(ChangeResult {
         save: SaveResult::after_save(&state),
         stale_previous_version: change.stale_backup,
+        stale_asides: vault_core::list_stale_asides(&state.vault_path())
+            .map_or(0, |stale| stale.len()),
     })
+}
+
+#[tauri::command(async)]
+pub fn delete_stale_asides(state: State<AppState>) -> CommandResult<usize> {
+    if !state.is_open() {
+        return Err(CommandError::locked());
+    }
+    Ok(vault_core::delete_stale_asides(&state.vault_path())?)
 }
 
 #[tauri::command(async)]

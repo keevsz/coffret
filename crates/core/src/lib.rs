@@ -17,9 +17,10 @@ mod secret;
 mod storage;
 mod vault;
 
-pub use backup::{BackupInfo, BackupPreview, KEPT_BACKUPS};
+pub use backup::{BackupInfo, BackupPreview, KEPT_BACKUPS, KEPT_DAYS};
 pub use backup::{
-    create_backup, list_backups, preview_backup, replace_backups, restore_backup, vault_id,
+    create_backup, delete_stale_asides, list_backups, list_stale_asides, preview_backup,
+    replace_backups, restore_backup, vault_id,
 };
 pub use entry::{Entry, EntryDraft, EntrySummary};
 pub use error::VaultError;

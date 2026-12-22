@@ -22,9 +22,9 @@ Sin nube, sin cuentas y sin peticiones a internet.
 - **Guarda todo en un solo archivo cifrado** en tu equipo.
 - **Se abre con Windows Hello** (PIN, huella o cara). Aun así, pide la contraseña maestra cada 7, 14 o 30 días, para que no se te olvide.
 - **Busca desde cualquier programa:** pulsa el atajo que elijas, escribe, dale a Intro y pega. Al cerrarla puede seguir en marcha junto al reloj, y también arrancar con Windows.
-- **Se bloquea sola** si no la usas, entre 1 minuto y 1 hora (5 minutos si no lo cambias), y oculta todo lo que había en pantalla.
+- **Se bloquea sola** al bloquear o suspender Windows y si no la usas, entre 1 minuto y 1 hora (5 minutos si no lo cambias), y oculta todo lo que había en pantalla.
 - **Borra el portapapeles** 30 segundos después de copiar una contraseña y la deja fuera del historial de Windows.
-- **Hace copias cifradas** después de cada cambio, en la carpeta que elijas. Propone iCloud Drive u OneDrive si los usas, y conserva las 10 últimas.
+- **Hace copias cifradas** después de cada cambio, en la carpeta que elijas. Propone iCloud Drive u OneDrive si los usas, y conserva las 10 últimas y una por día durante 30 días.
 - **Importa tus contraseñas** desde un CSV exportado de Chrome, Edge, Firefox, Bitwarden, 1Password o Apple.
 - **Avisa de las contraseñas débiles o repetidas,** sin enviarlas a ningún sitio.
 - **Genera contraseñas** de 12 a 64 caracteres.
