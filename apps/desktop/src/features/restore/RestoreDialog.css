@@ -1,5 +1,9 @@
 .backup-list { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-2); border: 0; min-width: 0; }
-.backup-list legend { font-weight: 600; margin-bottom: var(--space-2); }
-.backup-list ul { list-style: none; width: 100%; max-height: 160px; overflow-y: auto; }
-.backup-list label { display: flex; gap: var(--space-2); padding: var(--space-1); overflow-wrap: anywhere; cursor: pointer; }
-.backup-list input { accent-color: var(--accent); }
+.backup-list legend { margin-bottom: 6px; font-weight: 500; }
+.backup-list ul { width: 100%; max-height: 176px; padding: 4px; border-radius: 12px; background: var(--sunken); list-style: none; overflow-y: auto; }
+.backup-list ul:empty { display: none; }
+.backup-list label { display: flex; align-items: center; gap: var(--space-3); padding: var(--space-2) var(--space-3); border-radius: 8px; overflow-wrap: anywhere; cursor: pointer; transition: background-color 140ms var(--ease); }
+.backup-list label:hover { background: var(--raised); }
+.backup-list label:has(:checked) { background: var(--raised-hover); }
+.backup-list input { flex: none; accent-color: var(--green); }
+.backup-list label > span { min-width: 0; }

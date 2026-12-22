@@ -1,3 +1,5 @@
+import { CSPProvider } from "@base-ui/react/csp-provider";
+import { MotionConfig } from "motion/react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Button } from "../components/Button";
 import { ToastProvider, useToast } from "../components/Toast";
@@ -8,9 +10,13 @@ import * as api from "../lib/api";
 
 export function App() {
   return (
-    <ToastProvider>
-      <Screens />
-    </ToastProvider>
+    <CSPProvider disableStyleElements>
+      <MotionConfig reducedMotion="user">
+        <ToastProvider>
+          <Screens />
+        </ToastProvider>
+      </MotionConfig>
+    </CSPProvider>
   );
 }
 
@@ -67,7 +73,7 @@ function Screens() {
   if (!state) {
     return (
       <main className="auth" aria-live="polite">
-        <div className="auth-card">
+        <div className="auth-card glass">
           <p>{loadError ?? "Cargando…"}</p>
           {loadError && <Button onClick={() => void refresh()}>Reintentar</Button>}
         </div>

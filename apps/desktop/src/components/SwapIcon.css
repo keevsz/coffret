@@ -1,0 +1,3 @@
+/* Los dos iconos comparten celda mientras se cruzan. */
+.swap-icon { display: inline-grid; flex: none; }
+.swap-icon > span { grid-area: 1 / 1; display: grid; }

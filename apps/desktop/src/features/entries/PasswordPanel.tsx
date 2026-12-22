@@ -1,12 +1,15 @@
 import { useEffect } from "react";
 import { Button } from "../../components/Button";
 import { ErrorMessage } from "../../components/Notice";
+import { SwapIcon } from "../../components/SwapIcon";
 import * as api from "../../lib/api";
 import { useSecret, useTask } from "../../lib/hooks";
+import { CopyButton } from "./CopyButton";
+import { SecretText } from "./SecretText";
 
 const VISIBLE_MS = 20_000;
 
-export function PasswordRow({ id, onCopy }: { id: number; onCopy: () => void }) {
+export function PasswordPanel({ id, onCopy }: { id: number; onCopy: () => Promise<boolean> }) {
   const [password, setPassword, hide] = useSecret();
   const { busy, error, run } = useTask();
 
@@ -22,30 +25,35 @@ export function PasswordRow({ id, onCopy }: { id: number; onCopy: () => void }) 
   };
 
   return (
-    <div className="detail-row">
-      <dt>Contraseña</dt>
-      <dd>
-        <span className="detail-value detail-password">
-          {password || (
+    <section className="secret" aria-label="Contraseña">
+      <div>
+        <p className="secret-label">Contraseña</p>
+        {/* Al ocultarla desaparece en el acto, sin animación de salida. */}
+        <p className="secret-value">
+          {password ? (
+            <SecretText value={password} />
+          ) : (
             <>
-              <span aria-hidden="true">••••••••••••</span>
+              <span className="secret-dots" aria-hidden="true">
+                ••••••••••••
+              </span>
               <span className="visually-hidden">Oculta</span>
             </>
           )}
-        </span>
+        </p>
+      </div>
+      <div className="actions actions-start">
+        <CopyButton primary label="Copiar contraseña" onCopy={onCopy} />
         <Button
-          icon={password ? "eyeOff" : "eye"}
           aria-label={password ? "Ocultar contraseña" : "Mostrar contraseña"}
           disabled={busy}
           onClick={toggle}
         >
+          <SwapIcon name={password ? "eyeOff" : "eye"} />
           {password ? "Ocultar" : "Mostrar"}
         </Button>
-        <Button icon="copy" aria-label="Copiar contraseña" onClick={onCopy}>
-          Copiar
-        </Button>
-      </dd>
+      </div>
       <ErrorMessage error={error} />
-    </div>
+    </section>
   );
 }

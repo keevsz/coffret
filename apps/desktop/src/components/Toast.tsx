@@ -1,4 +1,6 @@
+import { AnimatePresence, motion } from "motion/react";
 import { createContext, useCallback, useContext, useRef, useState, type ReactNode } from "react";
+import { enter, leave, slide } from "../lib/motion";
 import { Button } from "./Button";
 import { Icon } from "./Icon";
 import "./Toast.css";
@@ -31,15 +33,25 @@ export function ToastProvider({ children }: { children: ReactNode }) {
     <ToastContext.Provider value={show}>
       {children}
       <div className="toasts" aria-live="polite">
+        <AnimatePresence>
         {toasts.map((toast) => (
-          <div key={toast.id} className={`toast toast-${toast.tone}`}>
+          <motion.div
+            key={toast.id}
+            layout="position"
+            className={`toast toast-${toast.tone}`}
+            initial={{ opacity: 0, y: 16, scale: 0.97 }}
+            animate={{ opacity: 1, y: 0, scale: 1, transition: enter }}
+            exit={{ opacity: 0, scale: 0.97, transition: leave }}
+            transition={slide}
+          >
             <Icon name={toast.tone === "info" ? "info" : "warning"} />
             <span>{toast.text}</span>
             <Button variant="ghost" aria-label="Cerrar aviso" onClick={() => remove(toast.id)}>
               <Icon name="close" size={16} />
             </Button>
-          </div>
+          </motion.div>
         ))}
+        </AnimatePresence>
       </div>
     </ToastContext.Provider>
   );

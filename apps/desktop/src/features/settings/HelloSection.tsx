@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from "react";
 import { Button } from "../../components/Button";
+import { Choice } from "../../components/Choice";
 import { ErrorMessage } from "../../components/Notice";
 import { PasswordField } from "../../components/PasswordField";
 import { useToast } from "../../components/Toast";
@@ -61,15 +62,14 @@ export function HelloSection({ hello, refresh }: Props) {
               : "Abre la aplicación con tu PIN, huella o cara. Se mostrará el diálogo de Windows, quizá dos veces."}
           </p>
           <form onSubmit={submit}>
-            <fieldset className="days" disabled={busy}>
-              <legend>Pedir la contraseña maestra cada</legend>
-              {DAYS.map((value) => (
-                <label key={value}>
-                  <input type="radio" name="days" checked={days === value} onChange={() => setDays(value)} />
-                  {value} días
-                </label>
-              ))}
-            </fieldset>
+            <Choice
+              legend="Pedir la contraseña maestra cada"
+              options={DAYS}
+              value={days}
+              label={(value) => `${value} días`}
+              disabled={busy}
+              onChange={setDays}
+            />
             <PasswordField label="Contraseña maestra" value={master} onChange={setMaster} readOnly={busy} />
             <ErrorMessage error={error} />
             <div className="actions actions-start">

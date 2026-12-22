@@ -1,17 +1,19 @@
+.dialog-backdrop { position: fixed; inset: 0; z-index: 10; background: var(--scrim); }
+.dialog-viewport { position: fixed; inset: 0; z-index: 10; display: grid; place-items: center; padding: var(--space-5); }
 .dialog {
-  width: min(440px, calc(100vw - 48px));
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  width: min(420px, 100%);
   max-height: calc(100vh - 48px);
-  margin: auto;
   padding: var(--space-5);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-large);
-  background: var(--surface);
-  color: var(--text);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-panel);
+  background: var(--glass-solid);
   box-shadow: var(--shadow);
   overflow-y: auto;
+  outline: 0;
 }
-.dialog[open] { display: flex; flex-direction: column; gap: var(--space-4); }
 .dialog > * { flex: none; }
-.dialog-wide { width: min(560px, calc(100vw - 48px)); }
-.dialog::backdrop { background: var(--backdrop); }
+.dialog-wide { width: min(540px, 100%); }
 .dialog form { display: flex; flex-direction: column; gap: var(--space-4); }

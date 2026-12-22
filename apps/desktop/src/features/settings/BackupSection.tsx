@@ -1,3 +1,4 @@
+import { AnimatePresence } from "motion/react";
 import { useState } from "react";
 import { Button } from "../../components/Button";
 import { ErrorMessage, Notice } from "../../components/Notice";
@@ -72,7 +73,9 @@ export function BackupSection({ backup, refresh, onRestored }: Props) {
           Recuperar una copia
         </Button>
       </div>
-      {restoring && <RestoreDialog hasVault onClose={() => setRestoring(false)} onRestored={onRestored} />}
+      <AnimatePresence propagate>
+        {restoring && <RestoreDialog hasVault onClose={() => setRestoring(false)} onRestored={onRestored} />}
+      </AnimatePresence>
     </section>
   );
 }

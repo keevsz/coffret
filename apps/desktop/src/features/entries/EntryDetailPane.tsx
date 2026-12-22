@@ -1,13 +1,16 @@
+import { motion } from "motion/react";
 import { useEffect, useState } from "react";
 import { Button } from "../../components/Button";
 import { ErrorMessage } from "../../components/Notice";
 import * as api from "../../lib/api";
-import { PasswordRow } from "./PasswordRow";
+import { rise } from "../../lib/motion";
+import { CopyButton } from "./CopyButton";
+import { PasswordPanel } from "./PasswordPanel";
 import "./EntryDetailPane.css";
 
 type Props = {
   id: number;
-  onCopy: (field: api.CopyField) => void;
+  onCopy: (field: api.CopyField) => Promise<boolean>;
   onEdit: (entry: api.EntryDetail) => void;
   onDelete: (entry: api.EntryDetail) => void;
 };
@@ -29,47 +32,50 @@ export function EntryDetailPane({ id, onCopy, onEdit, onDelete }: Props) {
   }, [id]);
 
   if (error) return <ErrorMessage error={error} />;
-  if (!entry) return <p className="placeholder">Cargando…</p>;
+  // Tarda milisegundos: un «Cargando…» solo parpadearía.
+  if (!entry) return null;
 
   return (
-    <article className="detail">
+    <motion.article className="detail" {...rise}>
       <header className="detail-header">
-        <h2>{entry.name}</h2>
-        <Button icon="edit" onClick={() => onEdit(entry)}>
-          Editar
-        </Button>
-        <Button variant="danger" icon="trash" onClick={() => onDelete(entry)}>
-          Borrar
-        </Button>
+        <h1>{entry.name}</h1>
+        <div className="detail-actions">
+          <Button variant="ghost" icon="edit" onClick={() => onEdit(entry)}>
+            Editar
+          </Button>
+          <Button variant="ghost" icon="trash" onClick={() => onDelete(entry)}>
+            Borrar
+          </Button>
+        </div>
       </header>
+      <PasswordPanel id={entry.id} onCopy={() => onCopy("password")} />
       <dl>
-        <div className="detail-row">
-          <dt>Usuario</dt>
-          <dd>
-            <span className="detail-value">{entry.username || <span className="muted">Sin usuario</span>}</span>
-            {entry.username && (
-              <Button icon="copy" aria-label="Copiar usuario" onClick={() => onCopy("username")}>
-                Copiar
-              </Button>
-            )}
-          </dd>
-        </div>
-        <PasswordRow id={entry.id} onCopy={() => onCopy("password")} />
-        <div className="detail-row">
-          <dt>Web</dt>
-          <dd>
-            <span className="detail-value">{entry.website || <span className="muted">Sin web</span>}</span>
-          </dd>
-        </div>
-        <div className="detail-row">
-          <dt>Notas</dt>
-          <dd>
-            <span className="detail-value detail-notes">
-              {entry.notes || <span className="muted">Sin notas</span>}
-            </span>
-          </dd>
-        </div>
+        {entry.username && (
+          <div className="detail-row">
+            <div>
+              <dt>Usuario</dt>
+              <dd>{entry.username}</dd>
+            </div>
+            <CopyButton label="Copiar usuario" onCopy={() => onCopy("username")} />
+          </div>
+        )}
+        {entry.website && (
+          <div className="detail-row">
+            <div>
+              <dt>Web</dt>
+              <dd>{entry.website}</dd>
+            </div>
+          </div>
+        )}
+        {entry.notes && (
+          <div className="detail-row">
+            <div>
+              <dt>Notas</dt>
+              <dd className="detail-notes">{entry.notes}</dd>
+            </div>
+          </div>
+        )}
       </dl>
-    </article>
+    </motion.article>
   );
 }

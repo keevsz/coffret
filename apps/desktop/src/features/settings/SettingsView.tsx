@@ -1,5 +1,8 @@
+import { motion } from "motion/react";
 import { Button } from "../../components/Button";
+import { Icon } from "../../components/Icon";
 import type { AppState } from "../../lib/api";
+import { rise } from "../../lib/motion";
 import { BackupSection } from "./BackupSection";
 import { HelloSection } from "./HelloSection";
 import { MasterSection } from "./MasterSection";
@@ -14,11 +17,10 @@ type Props = {
 
 export function SettingsView({ state, refresh, onBack, onRestored }: Props) {
   return (
-    <main className="settings">
-      <div className="settings-content">
+    <motion.div className="settings" {...rise}>
         <header className="settings-header">
-          <Button variant="ghost" icon="back" onClick={onBack} autoFocus>
-            Volver
+          <Button variant="ghost" aria-label="Volver" onClick={onBack} autoFocus>
+            <Icon name="back" />
           </Button>
           <h1>Ajustes</h1>
         </header>
@@ -26,7 +28,6 @@ export function SettingsView({ state, refresh, onBack, onRestored }: Props) {
         <BackupSection backup={state.backup} refresh={refresh} onRestored={onRestored} />
         <MasterSection hasBackupFolder={state.backup.folder !== null} refresh={refresh} />
         <p className="muted settings-path">Tu bóveda está en {state.vaultPath}</p>
-      </div>
-    </main>
+    </motion.div>
   );
 }

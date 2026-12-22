@@ -1,28 +1,35 @@
+/* Cristal gris violáceo sobre un fondo rosa. El cristal es igual en claro y en
+   oscuro; con Windows en oscuro solo se apaga un poco el fondo. */
 :root {
-  color-scheme: light dark;
+  color-scheme: dark;
 
-  --bg: #f1f4f3;
-  --surface: #ffffff;
-  --subtle: #f6f8f8;
-  --hover: #eaf0ef;
-  --border: #dbe2e1;
-  --border-strong: #788886;
-  --text: #15201f;
-  --muted: #4f5d5b;
-  --accent: #0b5d58;
-  --accent-hover: #084844;
-  --accent-soft: #e0efed;
-  --on-accent: #ffffff;
-  --danger: #a32318;
-  --danger-soft: #fcecea;
-  --warning: #6a4800;
-  --warning-soft: #fcf1d6;
-  --backdrop: rgb(12 22 21 / 45%);
-  --shadow: 0 8px 28px rgb(12 22 21 / 16%);
+  --backdrop-base: #e6bfc6;
+  --backdrop-light: #f1d9dc;
+  --backdrop-deep: #d99fab;
 
-  --font: "Segoe UI Variable", "Segoe UI", system-ui, sans-serif;
-  --font-mono: "Cascadia Mono", Consolas, monospace;
-  --text-small: 0.85rem;
+  --glass: rgb(70 68 81 / 95%);
+  --glass-solid: #474552;
+  --raised: rgb(255 255 255 / 9%);
+  --raised-hover: rgb(255 255 255 / 15%);
+  --sunken: rgb(20 18 28 / 28%);
+  --line: rgb(255 255 255 / 13%);
+  --line-strong: rgb(255 255 255 / 48%);
+
+  --text: #ffffff;
+  --muted: #cbc9d4;
+  --blue: #1f69f0;
+  --blue-hover: #1a5cd6;
+  --green: #45dc8b;
+  --orange: #ffbd73;
+  --danger: #ffaca2;
+  --focus: #a9c7ff;
+
+  --scrim: rgb(38 28 36 / 52%);
+  --shadow: 0 18px 50px rgb(58 30 42 / 32%);
+
+  --font: "Geist Variable", "Segoe UI Variable", system-ui, sans-serif;
+  --font-mono: "Geist Mono Variable", "Cascadia Mono", monospace;
+  --text-small: 0.8125rem;
 
   --space-1: 4px;
   --space-2: 8px;
@@ -30,29 +37,16 @@
   --space-4: 16px;
   --space-5: 24px;
   --space-6: 32px;
-  --radius: 8px;
-  --radius-large: 14px;
+  --radius: 10px;
+  --radius-tray: 16px;
+  --radius-panel: 24px;
+  --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --bg: #0f1414;
-    --surface: #171d1d;
-    --subtle: #1c2323;
-    --hover: #232c2c;
-    --border: #2b3535;
-    --border-strong: #667877;
-    --text: #e7eded;
-    --muted: #a0adac;
-    --accent: #5fc0b5;
-    --accent-hover: #7bd0c6;
-    --accent-soft: #163431;
-    --on-accent: #06211f;
-    --danger: #ff9d92;
-    --danger-soft: #3a1c19;
-    --warning: #f0cf7a;
-    --warning-soft: #322710;
-    --backdrop: rgb(0 0 0 / 60%);
-    --shadow: 0 8px 28px rgb(0 0 0 / 45%);
+    --backdrop-base: #bd919b;
+    --backdrop-light: #cda7ae;
+    --backdrop-deep: #a57985;
   }
 }

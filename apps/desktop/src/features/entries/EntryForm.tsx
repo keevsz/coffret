@@ -1,3 +1,4 @@
+import { AnimatePresence } from "motion/react";
 import { useState, type FormEvent } from "react";
 import { Button } from "../../components/Button";
 import { ConfirmDialog } from "../../components/ConfirmDialog";
@@ -57,8 +58,10 @@ export function EntryForm({ entry, onSaved, onClose }: Props) {
   return (
     <Dialog title={entry ? "Editar entrada" : "Añadir entrada"} onClose={close} wide>
       <form onSubmit={submit} noValidate>
-        <TextField label="Nombre" required value={fields.name} onChange={set("name")} data-autofocus readOnly={busy} />
-        <TextField label="Usuario" value={fields.username} onChange={set("username")} readOnly={busy} />
+        <div className="columns">
+          <TextField label="Nombre" required value={fields.name} onChange={set("name")} data-autofocus readOnly={busy} />
+          <TextField label="Usuario" value={fields.username} onChange={set("username")} readOnly={busy} />
+        </div>
         <PasswordField
           label="Contraseña"
           required={!entry}
@@ -70,7 +73,7 @@ export function EntryForm({ entry, onSaved, onClose }: Props) {
         />
         <PasswordGenerator disabled={busy} onGenerated={setPassword} />
         <TextField label="Web" value={fields.website} onChange={set("website")} readOnly={busy} />
-        <TextArea label="Notas" rows={3} value={fields.notes} onChange={set("notes")} readOnly={busy} />
+        <TextArea label="Notas" rows={2} value={fields.notes} onChange={set("notes")} readOnly={busy} />
         <ErrorMessage error={error} />
         <div className="actions">
           <Button onClick={close} disabled={busy}>
@@ -81,16 +84,18 @@ export function EntryForm({ entry, onSaved, onClose }: Props) {
           </Button>
         </div>
       </form>
-      {discarding && (
-        <ConfirmDialog
-          title="¿Descartar los cambios?"
-          message="Lo que has escrito no se ha guardado."
-          confirmLabel="Descartar"
-          cancelLabel="Seguir editando"
-          onCancel={() => setDiscarding(false)}
-          onConfirm={onClose}
-        />
-      )}
+      <AnimatePresence propagate>
+        {discarding && (
+          <ConfirmDialog
+            title="¿Descartar los cambios?"
+            message="Lo que has escrito no se ha guardado."
+            confirmLabel="Descartar"
+            cancelLabel="Seguir editando"
+            onCancel={() => setDiscarding(false)}
+            onConfirm={onClose}
+          />
+        )}
+      </AnimatePresence>
     </Dialog>
   );
 }

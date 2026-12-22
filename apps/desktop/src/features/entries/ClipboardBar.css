@@ -1,0 +1,4 @@
+.clipboard-bar { position: relative; flex: none; display: flex; align-items: center; gap: var(--space-3); padding: var(--space-3) var(--space-5); background: var(--sunken); }
+.clipboard-bar > .icon { color: var(--green); }
+.clipboard-bar strong { font-weight: 600; font-variant-numeric: tabular-nums; }
+.clipboard-left { position: absolute; inset: 0 0 auto; height: 2px; background: var(--green); transform-origin: left; }

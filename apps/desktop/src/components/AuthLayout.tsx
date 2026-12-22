@@ -1,21 +1,25 @@
+import { motion } from "motion/react";
 import type { ReactNode } from "react";
-import { Icon } from "./Icon";
+import { rise } from "../lib/motion";
+import { Dial } from "./Dial";
 import "./AuthLayout.css";
 
+type Props = { title: string; opening?: boolean; children: ReactNode };
+
 /** Marco de las pantallas sin bóveda abierta: crear y desbloquear. */
-export function AuthLayout({ title, children }: { title: string; children: ReactNode }) {
+export function AuthLayout({ title, opening = false, children }: Props) {
   return (
     <main className="auth">
-      <div className="auth-card">
-        <div className="auth-brand">
-          <span className="brand-mark">
-            <Icon name="vault" size={24} />
-          </span>
-          <span>Contraseñas</span>
-        </div>
-        <h1>{title}</h1>
+      <motion.div className="auth-card glass" {...rise}>
+        <header className="auth-header">
+          <Dial size={64} turned={opening} />
+          <div>
+            <p className="muted">Contraseñas</p>
+            <h1>{title}</h1>
+          </div>
+        </header>
         {children}
-      </div>
+      </motion.div>
     </main>
   );
 }

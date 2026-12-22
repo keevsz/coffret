@@ -1,3 +1,4 @@
+import { AnimatePresence } from "motion/react";
 import { useState } from "react";
 import { Button } from "../../components/Button";
 import { ConfirmDialog } from "../../components/ConfirmDialog";
@@ -8,7 +9,8 @@ import { useTask } from "../../lib/hooks";
 type Props = {
   warning: string | null;
   stalePreviousVersion: boolean;
-  hasBackupFolder: boolean; onDone: () => void;
+  hasBackupFolder: boolean;
+  onDone: () => void;
 };
 
 export function MasterChanged({ warning, stalePreviousVersion, hasBackupFolder, onDone }: Props) {
@@ -68,18 +70,20 @@ export function MasterChanged({ warning, stalePreviousVersion, hasBackupFolder, 
       <div className="actions actions-start">
         <Button onClick={onDone}>Hecho</Button>
       </div>
-      {confirming && (
-        <ConfirmDialog
-          title="¿Borrar las copias antiguas?"
-          message="Se borrarán todas las copias de la carpeta menos la última. No se puede deshacer desde aquí."
-          confirmLabel="Borrar copias"
-          onCancel={() => setConfirming(false)}
-          onConfirm={async () => {
-            setDeleted(await api.deleteOldBackups());
-            setConfirming(false);
-          }}
-        />
-      )}
+      <AnimatePresence propagate>
+        {confirming && (
+          <ConfirmDialog
+            title="¿Borrar las copias antiguas?"
+            message="Se borrarán todas las copias de la carpeta menos la última. No se puede deshacer desde aquí."
+            confirmLabel="Borrar copias"
+            onCancel={() => setConfirming(false)}
+            onConfirm={async () => {
+              setDeleted(await api.deleteOldBackups());
+              setConfirming(false);
+            }}
+          />
+        )}
+      </AnimatePresence>
     </>
   );
 }

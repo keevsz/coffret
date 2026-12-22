@@ -1,4 +1,5 @@
-import { useId, useState } from "react";
+import { Slider } from "@base-ui/react/slider";
+import { useState } from "react";
 import { Button } from "../../components/Button";
 import { ErrorMessage } from "../../components/Notice";
 import * as api from "../../lib/api";
@@ -6,39 +7,35 @@ import { useTask } from "../../lib/hooks";
 import "./PasswordGenerator.css";
 
 const MIN = 12;
-const MAX = 128;
+const MAX = 64;
 
 type Props = { disabled: boolean; onGenerated: (password: string) => void };
 
 export function PasswordGenerator({ disabled, onGenerated }: Props) {
-  const id = useId();
-  const [length, setLength] = useState("20");
-  const { busy, error, setError, run } = useTask();
+  const [length, setLength] = useState(20);
+  const { busy, error, run } = useTask();
 
-  function generate() {
-    const value = Number(length);
-    if (!Number.isInteger(value) || value < MIN || value > MAX) {
-      return setError(`Elige una longitud entre ${MIN} y ${MAX}.`);
-    }
-    void run(async () => onGenerated(await api.generatePassword(value)));
-  }
+  const generate = () => run(async () => onGenerated(await api.generatePassword(length)));
 
   return (
     <div className="generator">
-      <label htmlFor={id}>Longitud</label>
-      <input
-        id={id}
-        type="number"
+      <Slider.Root
+        className="slider"
         min={MIN}
         max={MAX}
         value={length}
-        onChange={(event) => setLength(event.target.value)}
-        onKeyDown={(event) => {
-          if (event.key !== "Enter") return;
-          event.preventDefault();
-          generate();
-        }}
-      />
+        onValueChange={setLength}
+        disabled={disabled}
+      >
+        <Slider.Label>Longitud</Slider.Label>
+        <Slider.Value />
+        <Slider.Control className="slider-control">
+          <Slider.Track className="slider-track">
+            <Slider.Indicator className="slider-fill" />
+            <Slider.Thumb className="slider-thumb" />
+          </Slider.Track>
+        </Slider.Control>
+      </Slider.Root>
       <Button disabled={disabled || busy} onClick={generate}>
         Generar contraseña
       </Button>

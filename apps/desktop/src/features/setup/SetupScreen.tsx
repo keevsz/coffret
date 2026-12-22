@@ -1,3 +1,4 @@
+import { AnimatePresence } from "motion/react";
 import { useState, type FormEvent } from "react";
 import { AuthLayout } from "../../components/AuthLayout";
 import { Button } from "../../components/Button";
@@ -32,7 +33,7 @@ export function SetupScreen({ orphanBackup, refresh, onRestored }: Props) {
   }
 
   return (
-    <AuthLayout title="Crea tu contraseña maestra">
+    <AuthLayout title="Crea tu contraseña maestra" opening={busy}>
       {orphanBackup && (
         <Notice tone="warning">
           Falta tu bóveda, pero queda su versión anterior. Antes de crear otra, pulsa «Recuperar desde
@@ -42,8 +43,10 @@ export function SetupScreen({ orphanBackup, refresh, onRestored }: Props) {
       <p className="muted">
         Un buen truco: una frase de cinco o más palabras al azar, fácil de recordar para ti.
       </p>
-      <Notice tone="warning">Si la olvidas, no hay ninguna forma de recuperar tus contraseñas.</Notice>
-      <Notice>Usa solo datos de prueba hasta que hayas probado a recuperar una copia.</Notice>
+      <Notice tone="warning">
+        <p>Si la olvidas, no hay ninguna forma de recuperar tus contraseñas.</p>
+        <p>Usa solo datos de prueba hasta que hayas probado a recuperar una copia.</p>
+      </Notice>
       <form onSubmit={submit}>
         <PasswordField
           label="Contraseña maestra"
@@ -70,13 +73,15 @@ export function SetupScreen({ orphanBackup, refresh, onRestored }: Props) {
       <Button variant="link" disabled={busy} onClick={() => setRestoring(true)}>
         Recuperar desde una copia
       </Button>
-      {restoring && (
-        <RestoreDialog
-          hasVault={false}
-          onClose={() => setRestoring(false)}
-          onRestored={onRestored}
-        />
-      )}
+      <AnimatePresence propagate>
+        {restoring && (
+          <RestoreDialog
+            hasVault={false}
+            onClose={() => setRestoring(false)}
+            onRestored={onRestored}
+          />
+        )}
+      </AnimatePresence>
     </AuthLayout>
   );
 }

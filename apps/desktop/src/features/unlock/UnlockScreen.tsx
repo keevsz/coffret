@@ -1,3 +1,4 @@
+import { AnimatePresence } from "motion/react";
 import { useState, type FormEvent } from "react";
 import { AuthLayout } from "../../components/AuthLayout";
 import { Button } from "../../components/Button";
@@ -37,7 +38,7 @@ export function UnlockScreen({ state, refresh, onRestored }: Props) {
   }
 
   return (
-    <AuthLayout title="Bóveda bloqueada">
+    <AuthLayout title="Bóveda bloqueada" opening={busy}>
       {enabled && masterDue && (
         <Notice>
           Hoy toca escribir la contraseña maestra, para que no se te olvide. Después podrás volver a
@@ -71,17 +72,19 @@ export function UnlockScreen({ state, refresh, onRestored }: Props) {
       <Button variant="link" disabled={busy} onClick={() => setRestoring(true)}>
         Recuperar desde una copia
       </Button>
-      {restoring && (
-        <RestoreDialog
-          hasVault
-          onClose={() => setRestoring(false)}
-          onRestored={() => {
-            setRestoring(false);
-            clearMaster();
-            onRestored();
-          }}
-        />
-      )}
+      <AnimatePresence propagate>
+        {restoring && (
+          <RestoreDialog
+            hasVault
+            onClose={() => setRestoring(false)}
+            onRestored={() => {
+              setRestoring(false);
+              clearMaster();
+              onRestored();
+            }}
+          />
+        )}
+      </AnimatePresence>
     </AuthLayout>
   );
 }

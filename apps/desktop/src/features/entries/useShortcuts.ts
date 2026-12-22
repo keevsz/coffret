@@ -15,7 +15,7 @@ export function useShortcuts(shortcuts: Shortcuts) {
 
   useEffect(() => {
     function handle(event: KeyboardEvent) {
-      const dialogOpen = document.querySelector("dialog[open]") !== null;
+      const dialogOpen = document.querySelector("[role=dialog][data-open]") !== null;
       if (event.key === "Escape" && !dialogOpen) return latest.current.onEscape();
       // AltGr llega como Ctrl+Alt y no debe disparar atajos.
       if (!event.ctrlKey || event.altKey || event.shiftKey) return;

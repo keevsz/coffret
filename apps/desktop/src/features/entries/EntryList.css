@@ -1,0 +1,44 @@
+.entry-count { padding: var(--space-1) var(--space-1) var(--space-2); color: var(--muted); font-size: var(--text-small); }
+.entry-count strong { color: var(--text); font-weight: 600; }
+.entry-list ul { list-style: none; }
+.entry-list li { position: relative; }
+.entry-item {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  width: 100%;
+  padding: 7px var(--space-2);
+  border: 0;
+  border-radius: 12px;
+  background: none;
+  color: var(--text);
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 140ms var(--ease);
+}
+.entry-item:hover:not([aria-current]) { background: var(--raised); }
+.entry-item:focus-visible { outline-offset: -2px; }
+.entry-selection { position: absolute; inset: 0; border-radius: 12px; background: var(--raised-hover); }
+.entry-selection::before {
+  content: "";
+  position: absolute;
+  top: 12px;
+  bottom: 12px;
+  left: calc(-1 * var(--space-4));
+  width: 5px;
+  border-radius: 0 4px 4px 0;
+  background: var(--green);
+}
+.monogram { flex: none; display: grid; place-items: center; width: 34px; height: 34px; border-radius: 9px; color: #fff; font-weight: 600; }
+/* Siempre el mismo color para el mismo nombre: ayuda a encontrarla de un vistazo. */
+.monogram-0 { background: #2f66d8; }
+.monogram-1 { background: #7a55d6; }
+.monogram-2 { background: #b8472f; }
+.monogram-3 { background: #1f7a56; }
+.monogram-4 { background: #b23f72; }
+.monogram-5 { background: #87611a; }
+.entry-text { display: flex; flex-direction: column; min-width: 0; line-height: 1.35; }
+.entry-text > * { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.entry-text strong { font-weight: 500; }
+.entry-text .muted { font-size: var(--text-small); }

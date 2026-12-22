@@ -1,6 +1,6 @@
 import { useId, useState, type InputHTMLAttributes, type ReactNode } from "react";
 import { Button } from "./Button";
-import { Icon } from "./Icon";
+import { SwapIcon } from "./SwapIcon";
 import { privateInput } from "./TextField";
 
 type Props = Omit<InputHTMLAttributes<HTMLInputElement>, "onChange" | "value" | "type"> & {
@@ -28,12 +28,13 @@ export function PasswordField({ label, value, onChange, hint, autoComplete = "of
           {...rest}
         />
         <Button
+          variant="ghost"
           aria-label={visible ? `Ocultar: ${label}` : `Mostrar: ${label}`}
           aria-pressed={visible}
           disabled={rest.disabled}
           onClick={() => setVisible(!visible)}
         >
-          <Icon name={visible ? "eyeOff" : "eye"} />
+          <SwapIcon name={visible ? "eyeOff" : "eye"} />
         </Button>
       </div>
       {hint && <p id={`${id}-hint`} className="field-hint">{hint}</p>}

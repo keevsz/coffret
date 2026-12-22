@@ -1,7 +1,14 @@
+import { motion } from "motion/react";
 import type { KeyboardEvent } from "react";
 import { Button } from "../../components/Button";
 import { ErrorMessage } from "../../components/Notice";
 import type { EntrySummary } from "../../lib/api";
+import { slide } from "../../lib/motion";
+import "./EntryList.css";
+
+const COLORS = 6;
+const colorOf = (name: string) =>
+  [...name].reduce((sum, char) => (sum * 31 + (char.codePointAt(0) ?? 0)) % 997, 7) % COLORS;
 
 type Props = {
   entries: EntrySummary[] | null;
@@ -39,14 +46,18 @@ export function EntryList({ entries, query, error, selectedId, onSelect, onAdd }
       <p className="visually-hidden" role="status">
         {entries && query ? `${entries.length} resultados` : ""}
       </p>
-      {entries === null && !error && <p className="placeholder">Cargando…</p>}
+      {!!entries?.length && (
+        <p className="entry-count">
+          {query ? "Resultados" : "Entradas"}: <strong>{entries.length}</strong>
+        </p>
+      )}
       {entries?.length === 0 &&
         (query ? (
           <p className="placeholder">Sin resultados. Prueba con otro nombre, usuario o web.</p>
         ) : (
           <div className="placeholder">
             <p>Todavía no hay entradas.</p>
-            <Button icon="plus" onClick={onAdd}>
+            <Button onClick={onAdd}>
               Añadir la primera
             </Button>
           </div>
@@ -54,6 +65,9 @@ export function EntryList({ entries, query, error, selectedId, onSelect, onAdd }
       <ul onKeyDown={move}>
         {entries?.map((entry) => (
           <li key={entry.id}>
+            {entry.id === selectedId && (
+              <motion.span className="entry-selection" layoutId="entry-selection" transition={slide} />
+            )}
             <button
               type="button"
               className="entry-item"
@@ -61,7 +75,7 @@ export function EntryList({ entries, query, error, selectedId, onSelect, onAdd }
               aria-current={entry.id === selectedId || undefined}
               onClick={() => onSelect(entry.id)}
             >
-              <span className="monogram" aria-hidden="true">
+              <span className={`monogram monogram-${colorOf(entry.name)}`} aria-hidden="true">
                 {[...entry.name.trim()][0]?.toLocaleUpperCase("es")}
               </span>
               <span className="entry-text">

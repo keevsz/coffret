@@ -195,6 +195,14 @@ La bóveda principal sigue en el disco local. A una carpeta que tú eliges, por 
 
 El aspecto visual se decidirá con bocetos al llegar a la fase 5.
 
+**Aspecto:** dos paneles de cristal gris violáceo sobre un fondo rosa, siempre iguales; con Windows en oscuro el fondo solo se apaga un poco. A la izquierda, buscador, lista, ajustes, bloqueo y añadir. A la derecha, la entrada o los ajustes. El símbolo es la rueda de una caja fuerte, que gira al abrir. Los colores y medidas están en `styles/tokens.css`.
+
+**Librerías:** Base UI (diálogos y deslizador accesibles, sin estilo), Motion (animaciones), Lucide (iconos) y Geist (letra, incluida en la aplicación: no se descarga nada). Se descartaron shadcn/ui y HeroUI porque obligan a usar Tailwind.
+
+**Animaciones:** todas usan los tiempos de `lib/motion.ts` y se desactivan si Windows tiene reducido el movimiento. Dos reglas de seguridad:
+- Lo secreto puede aparecer con animación, pero al ocultarlo o bloquear **desaparece en el acto**.
+- No se usan `popLayout` ni `AnimateView` de Motion, porque insertan estilos que la CSP bloquea. La CSP no se rebaja por el diseño.
+
 ## 9. Pruebas
 
 | Prueba | Debe ocurrir |
