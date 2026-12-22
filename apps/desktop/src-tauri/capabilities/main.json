@@ -1,7 +1,16 @@
 {
   "$schema": "../gen/schemas/desktop-schema.json",
   "identifier": "main",
-  "description": "Lo único que la ventana necesita de Tauri: escuchar el aviso de bloqueo. Los diálogos de archivos se abren desde Rust.",
+  "description": "Lo único que la ventana necesita de Tauri: escuchar el aviso de bloqueo y los botones de la barra, que dibujamos nosotros. Los diálogos de archivos se abren desde Rust.",
   "windows": ["main"],
-  "permissions": ["core:event:allow-listen", "core:event:allow-unlisten"]
+  "permissions": [
+    "core:event:allow-listen",
+    "core:event:allow-unlisten",
+    "core:window:allow-start-dragging",
+    "core:window:allow-internal-toggle-maximize",
+    "core:window:allow-minimize",
+    "core:window:allow-toggle-maximize",
+    "core:window:allow-is-maximized",
+    "core:window:allow-close"
+  ]
 }

@@ -3,6 +3,7 @@ import { MotionConfig } from "motion/react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Button } from "../components/Button";
 import { ToastProvider, useToast } from "../components/Toast";
+import { WindowBar } from "../components/WindowBar";
 import { SetupScreen } from "../features/setup/SetupScreen";
 import { UnlockScreen } from "../features/unlock/UnlockScreen";
 import { VaultScreen } from "../features/entries/VaultScreen";
@@ -14,6 +15,7 @@ export function App() {
       <MotionConfig reducedMotion="user">
         <ToastProvider>
           <Screens />
+          <WindowBar />
         </ToastProvider>
       </MotionConfig>
     </CSPProvider>
@@ -73,7 +75,7 @@ function Screens() {
   if (!state) {
     return (
       <main className="auth" aria-live="polite">
-        <div className="auth-card glass">
+        <div className="auth-card">
           <p>{loadError ?? "Cargando…"}</p>
           {loadError && <Button onClick={() => void refresh()}>Reintentar</Button>}
         </div>

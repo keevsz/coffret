@@ -1,6 +1,7 @@
 // Único punto de contacto con Rust. El contrato está en docs/desktop-api.md.
 import { invoke } from "@tauri-apps/api/core";
 import { listen } from "@tauri-apps/api/event";
+import { getCurrentWindow } from "@tauri-apps/api/window";
 
 export type HelloDays = 7 | 14 | 30;
 
@@ -136,3 +137,6 @@ export const restoreBackup = (source: string, master: string) =>
 export const deleteOldBackups = () => call<number>("delete_old_backups");
 
 export const reportActivity = () => call<void>("report_activity");
+
+/** La ventana en sí. Fuera de Tauri (al diseñar en el navegador) no hay ninguna. */
+export const appWindow = "__TAURI_INTERNALS__" in window ? getCurrentWindow() : null;

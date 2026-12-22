@@ -10,7 +10,7 @@ type Props = { title: string; opening?: boolean; children: ReactNode };
 export function AuthLayout({ title, opening = false, children }: Props) {
   return (
     <main className="auth">
-      <motion.div className="auth-card glass" {...rise}>
+      <motion.div className="auth-card" {...rise}>
         <header className="auth-header">
           <Dial size={64} turned={opening} />
           <div>

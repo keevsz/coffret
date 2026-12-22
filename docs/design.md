@@ -193,9 +193,9 @@ La bóveda principal sigue en el disco local. A una carpeta que tú eliges, por 
 - Una entrada tiene nombre, usuario, contraseña, web y notas. El nombre y la contraseña son obligatorios. Se busca en nombre, usuario y web, sin distinguir mayúsculas.
 - Se puede usar entera con el teclado. Los errores explican qué hacer después.
 
-El aspecto visual se decidirá con bocetos al llegar a la fase 5.
+**Aspecto:** una ventana de cristal sin la barra de Windows. El sistema desenfoca lo que hay detrás (acrílico) y la aplicación solo lo tiñe. A la izquierda, un panel con buscador, lista, ajustes, bloqueo y añadir. A la derecha, la entrada o los ajustes. El símbolo es la rueda de una caja fuerte, que gira al abrir. Los colores y medidas están en `styles/tokens.css`; el tinte está medido para que el texto se lea incluso sobre un fondo blanco (contraste de al menos 4,5).
 
-**Aspecto:** dos paneles de cristal gris violáceo sobre un fondo rosa, siempre iguales; con Windows en oscuro el fondo solo se apaga un poco. A la izquierda, buscador, lista, ajustes, bloqueo y añadir. A la derecha, la entrada o los ajustes. El símbolo es la rueda de una caja fuerte, que gira al abrir. Los colores y medidas están en `styles/tokens.css`.
+**Barra propia:** `WindowBar` dibuja minimizar, maximizar y cerrar, y permite arrastrar. Por eso la ventana tiene seis permisos más, todos sobre sí misma y ninguno sobre archivos o datos.
 
 **Librerías:** Base UI (diálogos y deslizador accesibles, sin estilo), Motion (animaciones), Lucide (iconos) y Geist (letra, incluida en la aplicación: no se descarga nada). Se descartaron shadcn/ui y HeroUI porque obligan a usar Tailwind.
 

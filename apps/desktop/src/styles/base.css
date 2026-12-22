@@ -3,9 +3,7 @@
 html, body, #root { height: 100%; }
 
 body {
-  background:
-    linear-gradient(152deg, transparent 54%, var(--backdrop-deep) 62%, transparent 96%),
-    linear-gradient(24deg, var(--backdrop-base) 40%, var(--backdrop-light) 49%, var(--backdrop-base) 90%);
+  background: var(--window);
   color: var(--text);
   font-family: var(--font);
   font-size: 14px;
@@ -22,7 +20,7 @@ button, input, textarea { font: inherit; }
 
 .icon { flex: none; }
 .muted { color: var(--muted); }
-.glass { border: 1px solid var(--line); border-radius: var(--radius-panel); background: var(--glass); box-shadow: var(--shadow); }
+.glass { border: 1px solid var(--line); border-radius: var(--radius-panel); background: var(--glass); }
 .actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: var(--space-2); }
 .columns { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-4); }
 .actions-start { justify-content: flex-start; }

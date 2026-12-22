@@ -1,26 +1,23 @@
-/* Cristal gris violáceo sobre un fondo rosa. El cristal es igual en claro y en
-   oscuro; con Windows en oscuro solo se apaga un poco el fondo. */
+/* La ventana es de cristal: Windows desenfoca lo que hay detrás y aquí solo se
+   tiñe. El tinte no puede bajar mucho: el texto debe leerse sobre cualquier fondo. */
 :root {
   color-scheme: dark;
 
-  --backdrop-base: #e6bfc6;
-  --backdrop-light: #f1d9dc;
-  --backdrop-deep: #d99fab;
-
-  --glass: rgb(70 68 81 / 95%);
+  --window: rgb(54 48 66 / 62%);
+  --glass: rgb(255 255 255 / 5%);
   --glass-solid: #474552;
-  --raised: rgb(255 255 255 / 9%);
+  --raised: rgb(255 255 255 / 8%);
   --raised-hover: rgb(255 255 255 / 15%);
   --sunken: rgb(20 18 28 / 28%);
   --line: rgb(255 255 255 / 13%);
   --line-strong: rgb(255 255 255 / 48%);
 
   --text: #ffffff;
-  --muted: #cbc9d4;
+  --muted: #dedce5;
   --blue: #1f69f0;
   --blue-hover: #1a5cd6;
   --green: #45dc8b;
-  --orange: #ffbd73;
+  --orange: #ffcb91;
   --danger: #ffaca2;
   --focus: #a9c7ff;
 
@@ -39,14 +36,7 @@
   --space-6: 32px;
   --radius: 10px;
   --radius-tray: 16px;
-  --radius-panel: 24px;
+  --radius-panel: 20px;
+  --bar: 44px; /* franja superior: mover la ventana y sus botones */
   --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --backdrop-base: #bd919b;
-    --backdrop-light: #cda7ae;
-    --backdrop-deep: #a57985;
-  }
 }

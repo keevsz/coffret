@@ -1,0 +1,17 @@
+.window-bar { position: fixed; inset: 0 0 auto; z-index: 20; display: flex; justify-content: flex-end; height: var(--bar); }
+.window-buttons { display: flex; gap: 2px; padding: 8px 8px 0 0; }
+.window-buttons button {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 30px;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: var(--muted);
+  cursor: default;
+  transition: background-color 140ms var(--ease), color 140ms var(--ease);
+}
+.window-buttons button:hover { background: var(--raised-hover); color: var(--text); }
+.window-buttons .window-close:hover { background: #c93a2e; }
+.window-restore { transform: scaleX(-1); }

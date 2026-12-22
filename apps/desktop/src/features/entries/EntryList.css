@@ -42,3 +42,6 @@
 .entry-text > * { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 .entry-text strong { font-weight: 500; }
 .entry-text .muted { font-size: var(--text-small); }
+/* El gris no contrasta bastante sobre una fila resaltada. */
+.entry-item:hover .muted,
+.entry-item[aria-current] .muted { color: var(--text); }

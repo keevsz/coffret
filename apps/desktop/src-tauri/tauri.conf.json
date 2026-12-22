@@ -17,6 +17,10 @@
         "height": 680,
         "minWidth": 760,
         "minHeight": 520,
+        "decorations": false,
+        "transparent": true,
+        "theme": "Dark",
+        "windowEffects": { "effects": ["acrylic"] },
         "incognito": true,
         "generalAutofillEnabled": false,
         "dragDropEnabled": false

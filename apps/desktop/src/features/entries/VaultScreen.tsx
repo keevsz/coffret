@@ -88,7 +88,7 @@ export function VaultScreen({ state, refresh, onLock, onRestored }: Props) {
         />
       </Sidebar>
 
-      <main className="vault-pane glass">
+      <main className="vault-pane">
         <div className="vault-detail" key={settings ? "ajustes" : "entrada"}>
           {settings ? (
             <SettingsView state={state} refresh={refresh} onBack={() => setSettings(false)} onRestored={onRestored} />
