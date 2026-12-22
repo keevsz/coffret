@@ -12,7 +12,7 @@
   transition: border-color 140ms var(--ease), background-color 140ms var(--ease);
 }
 .field input:focus,
-.field textarea:focus { outline: 2px solid var(--focus); outline-offset: -1px; border-color: transparent; background: rgb(20 18 28 / 42%); }
+.field textarea:focus { outline: 2px solid var(--accent); outline-offset: -1px; border-color: transparent; background: var(--sunken-deep); }
 .field ::placeholder { color: var(--muted); opacity: 1; }
 .field textarea { resize: vertical; min-height: 76px; }
 .field-hint { color: var(--muted); font-size: var(--text-small); }

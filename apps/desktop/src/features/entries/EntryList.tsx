@@ -6,10 +6,6 @@ import type { EntrySummary } from "../../lib/api";
 import { slide } from "../../lib/motion";
 import "./EntryList.css";
 
-const COLORS = 6;
-const colorOf = (name: string) =>
-  [...name].reduce((sum, char) => (sum * 31 + (char.codePointAt(0) ?? 0)) % 997, 7) % COLORS;
-
 type Props = {
   entries: EntrySummary[] | null;
   query: string;
@@ -75,7 +71,7 @@ export function EntryList({ entries, query, error, selectedId, onSelect, onAdd }
               aria-current={entry.id === selectedId || undefined}
               onClick={() => onSelect(entry.id)}
             >
-              <span className={`monogram monogram-${colorOf(entry.name)}`} aria-hidden="true">
+              <span className="monogram" aria-hidden="true">
                 {[...entry.name.trim()][0]?.toLocaleUpperCase("es")}
               </span>
               <span className="entry-text">

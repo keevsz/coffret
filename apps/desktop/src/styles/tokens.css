@@ -3,26 +3,29 @@
 :root {
   color-scheme: dark;
 
-  --window: rgb(54 48 66 / 62%);
+  --window: rgb(22 22 24 / 66%);
   --glass: rgb(255 255 255 / 5%);
-  --glass-solid: #474552;
+  --solid: #252528; /* diálogos y avisos: no dejan ver lo que tapan */
   --raised: rgb(255 255 255 / 8%);
-  --raised-hover: rgb(255 255 255 / 15%);
-  --sunken: rgb(20 18 28 / 28%);
-  --line: rgb(255 255 255 / 13%);
-  --line-strong: rgb(255 255 255 / 48%);
+  --raised-hover: rgb(255 255 255 / 14%);
+  --sunken: rgb(0 0 0 / 30%);
+  --sunken-deep: rgb(0 0 0 / 45%);
+  --line: rgb(255 255 255 / 11%);
+  --line-strong: rgb(255 255 255 / 45%);
 
-  --text: #ffffff;
-  --muted: #dedce5;
-  --blue: #1f69f0;
-  --blue-hover: #1a5cd6;
-  --green: #45dc8b;
-  --orange: #ffcb91;
-  --danger: #ffaca2;
-  --focus: #a9c7ff;
+  --text: #f5f5f6;
+  --muted: #c6c6cc;
 
-  --scrim: rgb(38 28 36 / 52%);
-  --shadow: 0 18px 50px rgb(58 30 42 / 32%);
+  /* Un solo acento. El color de verdad queda para avisos y errores. */
+  --accent: #f5f5f6;
+  --accent-hover: #dcdce0;
+  --on-accent: #161618;
+  --warning: #f2c06b;
+  --danger: #ffa196;
+  --danger-soft: rgb(255 110 95 / 20%);
+
+  --scrim: rgb(0 0 0 / 52%);
+  --shadow: 0 18px 50px rgb(0 0 0 / 38%);
 
   --font: "Geist Variable", "Segoe UI Variable", system-ui, sans-serif;
   --font-mono: "Geist Mono Variable", "Cascadia Mono", monospace;

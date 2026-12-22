@@ -1,6 +1,6 @@
 .dial { display: inline-grid; flex: none; }
-.dial-rim { fill: #25232d; stroke: rgb(255 255 255 / 75%); stroke-width: 2; }
-.dial-face { fill: #35333f; }
+.dial-rim { fill: #161618; stroke: rgb(255 255 255 / 75%); stroke-width: 2; }
+.dial-face { fill: #2c2c30; }
 .dial-tick { stroke: rgb(255 255 255 / 45%); stroke-width: 1.5; }
-.dial-hub { stroke: #fff; stroke-width: 2.5; }
-.dial-mark { stroke: var(--green); stroke-width: 2.5; }
+.dial-hub { stroke: #a4a4ab; stroke-width: 2.5; }
+.dial-mark { stroke: var(--accent); stroke-width: 2.5; }

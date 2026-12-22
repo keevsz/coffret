@@ -8,8 +8,10 @@
 .secret-label { color: var(--muted); font-size: var(--text-small); }
 .secret-value { min-height: 34px; font-family: var(--font-mono); font-size: 1.375rem; line-height: 34px; overflow-wrap: anywhere; user-select: text; }
 .secret-value span span { display: inline-block; white-space: pre; }
-.secret-digit { color: var(--orange); }
-.secret-symbol { color: var(--green); }
+/* Se distinguen por brillo y grosor, no por color. */
+.secret-letter { color: var(--muted); }
+.secret-digit { color: var(--accent); font-weight: 700; }
+.secret-symbol { color: #9d9da5; }
 .secret-dots { letter-spacing: 0.12em; color: var(--muted); user-select: none; }
 
 .detail-row { display: flex; align-items: center; gap: var(--space-3); min-height: 60px; padding: var(--space-2) 0; }

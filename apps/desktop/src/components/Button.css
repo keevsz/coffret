@@ -15,13 +15,14 @@
 }
 .button:active:not(:disabled) { scale: 0.97; }
 .button:disabled { opacity: 0.55; cursor: default; }
-.button-primary { background: var(--blue); }
-.button-primary:hover:not(:disabled) { background: var(--blue-hover); }
+.button-primary { background: var(--accent); color: var(--on-accent); }
+.button-primary:hover:not(:disabled) { background: var(--accent-hover); }
+.button-primary:disabled { background: var(--raised-hover); color: var(--text); }
 .button-secondary { background: var(--raised); }
 .button-ghost { background: transparent; }
 .button-secondary:hover:not(:disabled),
 .button-ghost:hover:not(:disabled) { background: var(--raised-hover); }
 .button-danger { background: var(--raised); color: var(--danger); }
-.button-danger:hover:not(:disabled) { background: rgb(255 120 105 / 22%); }
-.button-link { min-height: 28px; padding: 0; background: none; color: var(--orange); }
-.button-link:hover:not(:disabled) { text-decoration: underline; text-underline-offset: 3px; }
+.button-danger:hover:not(:disabled) { background: var(--danger-soft); }
+.button-link { min-height: 28px; padding: 0; background: none; text-decoration: underline; text-decoration-color: var(--line-strong); text-underline-offset: 4px; }
+.button-link:hover:not(:disabled) { text-decoration-color: currentColor; }

@@ -28,16 +28,9 @@
   left: calc(-1 * var(--space-4));
   width: 5px;
   border-radius: 0 4px 4px 0;
-  background: var(--green);
+  background: var(--accent);
 }
-.monogram { flex: none; display: grid; place-items: center; width: 34px; height: 34px; border-radius: 9px; color: #fff; font-weight: 600; }
-/* Siempre el mismo color para el mismo nombre: ayuda a encontrarla de un vistazo. */
-.monogram-0 { background: #2f66d8; }
-.monogram-1 { background: #7a55d6; }
-.monogram-2 { background: #b8472f; }
-.monogram-3 { background: #1f7a56; }
-.monogram-4 { background: #b23f72; }
-.monogram-5 { background: #87611a; }
+.monogram { flex: none; display: grid; place-items: center; width: 34px; height: 34px; border-radius: 9px; background: var(--raised-hover); font-weight: 600; }
 .entry-text { display: flex; flex-direction: column; min-width: 0; line-height: 1.35; }
 .entry-text > * { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 .entry-text strong { font-weight: 500; }
