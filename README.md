@@ -1,4 +1,4 @@
-# Vault (en pantalla, «Contraseñas»)
+# Contraseñas
 
 Gestor de contraseñas local para Windows, hecho para aprender cómo funciona uno por dentro.
 Sin nube, sin cuentas y sin conexión a internet.
@@ -14,7 +14,7 @@ bun install
 bun run tauri build --no-bundle
 ```
 
-El programa queda en `target/release/vault-desktop.exe`. Tus datos, en `%USERPROFILE%\Vault`:
+El programa queda en `target/release/Contraseñas.exe`. No tiene marca: `vault` («bóveda») solo es el nombre interno del código y de la carpeta de datos. Tus datos, en `%USERPROFILE%\Vault`:
 
 | Archivo | Qué es |
 |---|---|

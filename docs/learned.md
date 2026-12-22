@@ -1,4 +1,4 @@
-# Cómo funciona Vault por dentro
+# Cómo funciona la aplicación por dentro
 
 Una guía para entender el proyecto sin saber criptografía ni Rust. Cada apartado indica qué archivo abrir.
 
@@ -41,7 +41,7 @@ Escribir encima del archivo es peligroso: un corte de luz a mitad lo dejaría ro
 → `crates/core/src/storage.rs`
 
 ### 6. Preguntar «¿eres tú?» no es proteger
-Si Windows Hello solo respondiera «sí», bastaría con modificar el programa para saltarse la pregunta. Aquí Windows **firma** un dato con una llave que Vault nunca ve, y de esa firma sale la llave que protege la de la bóveda. Sin PIN no hay firma, y sin firma no hay nada que abrir.
+Si Windows Hello solo respondiera «sí», bastaría con modificar el programa para saltarse la pregunta. Aquí Windows **firma** un dato con una llave que la aplicación nunca ve, y de esa firma sale la llave que protege la de la bóveda. Sin PIN no hay firma, y sin firma no hay nada que abrir.
 
 → `crates/core/src/quick_unlock.rs`
 
@@ -73,7 +73,7 @@ Hazlo con una bóveda de prueba (`cargo run --release -p vault-cli -- create pru
 
 Para deshacer los cambios de los ejercicios 2 a 5, si no tienes otros sin guardar: `git restore crates`.
 
-## Lo que Vault no puede hacer
+## Lo que la aplicación no puede hacer
 
 - Protegerte de un malware en tu sesión de Windows.
 - Recuperar una contraseña maestra olvidada.
