@@ -240,7 +240,7 @@ export const es = {
     hello_unavailable: "Windows Hello no ha funcionado. Usa la contraseña maestra.",
     hello_expired: "Toca escribir la contraseña maestra.",
     shortcut_taken: "Otro programa ya usa ese atajo. Elige uno distinto.",
-    shortcut_invalid: "Usa al menos dos de Ctrl, Alt y Mayús, y una letra, un número, F1 a F12 o Espacio.",
+    shortcut_invalid: "Usa al menos dos de Ctrl, Alt, Mayús y Windows, y una letra, un número, F1 a F12 o Espacio.",
     other: "Algo ha fallado. Vuelve a intentarlo.",
 
     name_required: "Ponle un nombre a la entrada.",

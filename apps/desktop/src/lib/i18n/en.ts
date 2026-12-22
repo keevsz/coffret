@@ -238,7 +238,7 @@ export const en: Texts = {
     hello_unavailable: "Windows Hello didn't work. Use your master password.",
     hello_expired: "It's time to enter your master password.",
     shortcut_taken: "Another program already uses that shortcut. Choose a different one.",
-    shortcut_invalid: "Use at least two of Ctrl, Alt and Shift, plus a letter, a number, F1 to F12 or Space.",
+    shortcut_invalid: "Use at least two of Ctrl, Alt, Shift and Windows, plus a letter, a number, F1 to F12 or Space.",
     other: "Something went wrong. Try again.",
 
     name_required: "Give the entry a name.",

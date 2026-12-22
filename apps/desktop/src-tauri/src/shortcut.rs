@@ -6,15 +6,21 @@ use tauri_plugin_global_shortcut::{GlobalShortcutExt, Modifiers, Shortcut};
 use crate::error::{CommandError, CommandResult};
 
 /// Exige dos teclas como Ctrl y Alt: un atajo como Ctrl+C dejaría de funcionar
-/// en todos los demás programas.
+/// en todos los demás programas. Windows (`Super`) cuenta como una más, porque
+/// casi todas sus combinaciones con una sola letra ya son del sistema.
 pub fn parse(text: &str) -> CommandResult<Shortcut> {
     let shortcut: Shortcut = text
         .parse()
         .map_err(|_| CommandError::new("shortcut_invalid"))?;
-    let held = [Modifiers::CONTROL, Modifiers::ALT, Modifiers::SHIFT]
-        .into_iter()
-        .filter(|key| shortcut.mods.contains(*key))
-        .count();
+    let held = [
+        Modifiers::CONTROL,
+        Modifiers::ALT,
+        Modifiers::SHIFT,
+        Modifiers::SUPER,
+    ]
+    .into_iter()
+    .filter(|key| shortcut.mods.contains(*key))
+    .count();
     if held < 2 {
         return Err(CommandError::new("shortcut_invalid"));
     }
@@ -54,6 +60,8 @@ mod tests {
             "Ctrl+Alt+KeyC",
             "Alt+Shift+Digit1",
             "Ctrl+Alt+F5",
+            "Ctrl+Super+KeyK",
+            "Shift+Super+Space",
         ] {
             assert!(parse(good).is_ok(), "{good}");
         }
@@ -63,6 +71,7 @@ mod tests {
             "Ctrl+KeyC",
             "Shift+KeyA",
             "Alt+F4",
+            "Super+KeyC",
             "Ctrl+Shift",
             "Ctrl+Alt+Nada",
         ] {

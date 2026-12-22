@@ -220,7 +220,7 @@ Las dos opciones vienen desactivadas y se activan en Ajustes.
 - **Búsqueda rápida:** una segunda ventana (`quick`) que se abre con un atajo desde cualquier programa. Si está bloqueada pide Windows Hello o la contraseña maestra; si no, va directa a buscar. Copiar la cierra y devuelve el foco al programa anterior, listo para pegar.
 - **No ve contraseñas:** solo pide copiar una, y Rust la lleva al portapapeles. Al ocultarse vacía la búsqueda y los resultados.
 - **Se quita al perder el foco,** salvo mientras Windows Hello está preguntando.
-- **El atajo exige dos teclas de Ctrl, Alt y Mayús,** porque Windows se lo quita a los demás programas: uno como Ctrl+C dejaría de copiar en todos.
+- **El atajo exige dos teclas de Ctrl, Alt, Mayús y Windows,** porque Windows se lo quita a los demás programas: uno como Ctrl+C dejaría de copiar en todos.
 
 **Límite:** con la bóveda abierta, cualquiera que use tu sesión de Windows puede buscar y copiar sin que se le pida nada. Es lo mismo que con la ventana principal abierta. Para evitarlo, bloquea antes de levantarte.
 
