@@ -138,7 +138,7 @@ Los números se guardan en little-endian. Los primeros 78 bytes van a la vista p
 
 **Logs:** no se registran contraseñas, llaves, entradas, búsquedas ni contenido del archivo. Los errores dicen qué falló, no con qué datos.
 
-**Bloqueo:** manual y automático tras 5 minutos sin actividad.
+**Bloqueo:** manual y automático tras un rato sin actividad: 5 minutos, o entre 1 y 60 si se cambia en Ajustes. No existe «nunca», y un valor raro en `settings.json` cuenta como 5.
 
 ### Windows Hello (PIN, huella o cara)
 
@@ -214,9 +214,10 @@ La bóveda principal sigue en el disco local. A una carpeta que tú eliges, por 
 
 ### Segundo plano y búsqueda rápida
 
-Las dos opciones vienen desactivadas y se activan en Ajustes.
+Las tres opciones vienen desactivadas y se activan en Ajustes.
 
-- **Segundo plano:** cerrar oculta la ventana y deja un icono junto al reloj. La bóveda se bloquea igual a los 5 minutos sin usarla: estar oculta no la mantiene abierta.
+- **Segundo plano:** cerrar oculta la ventana y deja un icono junto al reloj. La bóveda se bloquea igual: estar oculta no la mantiene abierta.
+- **Arrancar con Windows:** se apunta en el registro del usuario (`Run`), no en nuestros ajustes, porque también se puede quitar desde el Administrador de tareas. Con el segundo plano activado arranca oculta y bloqueada. Si se mueve el programa de carpeta, hay que activarlo de nuevo.
 - **Búsqueda rápida:** una segunda ventana (`quick`) que se abre con un atajo desde cualquier programa. Si está bloqueada pide Windows Hello o la contraseña maestra; si no, va directa a buscar. Copiar la cierra y devuelve el foco al programa anterior, listo para pegar.
 - **No ve contraseñas:** solo pide copiar una, y Rust la lleva al portapapeles. Al ocultarse vacía la búsqueda y los resultados.
 - **Se quita al perder el foco,** salvo mientras Windows Hello está preguntando.

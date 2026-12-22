@@ -4,6 +4,7 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
 mod auto_lock;
+mod autostart;
 mod clipboard;
 mod commands;
 mod error;
@@ -54,6 +55,11 @@ fn main() {
             app.manage(state);
             tray::refresh(app.handle());
             auto_lock::start(app.handle().clone());
+            // Sin icono junto al reloj no habría forma de llegar a la ventana.
+            let hidden = std::env::args().any(|arg| arg == autostart::HIDDEN);
+            if !(hidden && preferences.background) {
+                windows::show_main(app.handle());
+            }
             Ok(())
         })
         .invoke_handler(tauri::generate_handler![
@@ -64,6 +70,7 @@ fn main() {
             commands::session::lock,
             commands::session::report_activity,
             commands::session::set_preferences,
+            commands::session::set_autostart,
             commands::session::set_tray_texts,
             commands::session::close_quick_search,
             commands::entries::list_entries,

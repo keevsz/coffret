@@ -3,6 +3,7 @@
 use std::fs;
 use std::io::ErrorKind;
 use std::path::{Path, PathBuf};
+use std::time::Duration;
 
 use serde::{Deserialize, Serialize};
 use vault_core::VaultError;
@@ -28,7 +29,10 @@ impl Theme {
     }
 }
 
-/// Aspecto, idioma y segundo plano. Qué idiomas existen lo sabe la ventana: aquí solo se guarda
+/// Minutos sin usarla que se pueden elegir. No hay «nunca»: quedaría abierta.
+const AUTOLOCK_MINUTES: [u32; 5] = [1, 5, 15, 30, 60];
+
+/// Aspecto, idioma, bloqueo y segundo plano. Qué idiomas existen lo sabe la ventana: aquí solo se guarda
 /// el elegido, y así añadir uno no obliga a tocar Rust.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(default)]
@@ -41,6 +45,8 @@ pub struct Preferences {
     pub background: bool,
     /// Atajo de la búsqueda rápida, como `Ctrl+Shift+Space`. Sin él, desactivada.
     pub shortcut: Option<String>,
+    /// Minutos sin usarla hasta que se bloquea.
+    pub autolock: u32,
 }
 
 impl Default for Preferences {
@@ -51,11 +57,21 @@ impl Default for Preferences {
             accent: None,
             background: false,
             shortcut: None,
+            autolock: 5,
         }
     }
 }
 
 impl Preferences {
+    /// Un valor escrito a mano en el archivo no puede alargar el plazo.
+    pub fn idle_limit(&self) -> Duration {
+        let minutes = match AUTOLOCK_MINUTES.contains(&self.autolock) {
+            true => self.autolock,
+            false => Self::default().autolock,
+        };
+        Duration::from_secs(u64::from(minutes) * 60)
+    }
+
     pub fn is_valid(&self) -> bool {
         let language = (2..=16).contains(&self.language.len())
             && (self.language.bytes()).all(|b| b.is_ascii_alphanumeric() || b == b'-');
@@ -64,7 +80,7 @@ impl Preferences {
                 digits.len() == 6 && digits.bytes().all(|b| b.is_ascii_hexdigit())
             })
         });
-        language && accent
+        language && accent && AUTOLOCK_MINUTES.contains(&self.autolock)
     }
 }
 
@@ -114,6 +130,7 @@ mod tests {
                 accent: Some("#5b8def".into()),
                 background: true,
                 shortcut: Some("Ctrl+Shift+Space".into()),
+                autolock: 30,
             },
         };
         settings.save(&path).unwrap();
@@ -142,6 +159,16 @@ mod tests {
         assert!(with("es", None).is_valid());
         assert!(!with("", None).is_valid());
         assert!(!with("../es", None).is_valid());
+        let minutes = |autolock| Preferences {
+            autolock,
+            ..Preferences::default()
+        };
+        assert!(minutes(60).is_valid());
+        assert_eq!(minutes(60).idle_limit(), Duration::from_secs(3600));
+        for odd in [0, 7, u32::MAX] {
+            assert!(!minutes(odd).is_valid(), "{odd}");
+            assert_eq!(minutes(odd).idle_limit(), Duration::from_secs(300));
+        }
         for accent in ["red", "#fff", "#12345g", "12345678", "#ñññ"] {
             assert!(!with("es", Some(accent)).is_valid(), "{accent}");
         }

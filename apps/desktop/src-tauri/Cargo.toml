@@ -24,6 +24,7 @@ vault-core.workspace = true
 windows = { version = "0.62", features = ["Security_Credentials", "Security_Cryptography", "Storage_Streams", "UI"] }
 hello-window = { path = "../../../crates/hello-window" }
 zeroize.workspace = true
+windows-registry = "0.101.0"
 
 [dev-dependencies]
 tempfile.workspace = true

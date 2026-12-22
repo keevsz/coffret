@@ -9,7 +9,6 @@ use tauri::{AppHandle, Emitter, Manager};
 
 use crate::state::AppState;
 
-const IDLE_LIMIT: Duration = Duration::from_secs(5 * 60);
 const CHECK_EVERY: Duration = Duration::from_secs(5);
 
 #[derive(Clone, Copy, Serialize)]
@@ -38,7 +37,8 @@ pub fn start(app: AppHandle) {
     thread::spawn(move || {
         loop {
             thread::sleep(CHECK_EVERY);
-            if app.state::<AppState>().close_if_idle(IDLE_LIMIT) {
+            let state = app.state::<AppState>();
+            if state.close_if_idle(state.preferences().idle_limit()) {
                 notify(&app, LockReason::Idle);
             }
         }

@@ -144,7 +144,10 @@ export const es = {
   background: {
     title: "Segundo plano y búsqueda rápida",
     keep: "Seguir en segundo plano al cerrar",
-    keepHint: "Se queda junto al reloj de Windows. Se bloquea igual a los 5 minutos sin usarla.",
+    keepHint: "Se queda junto al reloj de Windows y se bloquea igual cuando no la usas.",
+    autostart: "Arrancar con Windows",
+    autostartHidden: "Al encender el PC queda lista junto al reloj, bloqueada y sin abrir la ventana.",
+    autostartVisible: "Al encender el PC se abre la ventana. Para que arranque oculta, activa el segundo plano.",
     quick: "Búsqueda rápida",
     quickHint: "Un atajo para buscar y copiar desde cualquier programa, mientras Coffret siga en marcha.",
     enable: "Activar",
@@ -152,6 +155,11 @@ export const es = {
     change: "Cambiar atajo",
     recording: "Pulsa las teclas…",
     space: "Espacio",
+  },
+  autolock: {
+    title: "Bloquear cuando no la uses",
+    hint: "Pasado ese tiempo vuelve a pedir Windows Hello o la contraseña. Cuanto menos, más segura.",
+    after: (minutes: number) => (minutes === 60 ? "1 hora" : minutes === 1 ? "1 minuto" : `${minutes} minutos`),
   },
   quick: {
     label: "Buscar una entrada para copiarla",
@@ -238,6 +246,7 @@ export const es = {
     hello_cancelled: "Has cancelado Windows Hello.",
     hello_unavailable: "Windows Hello no ha funcionado. Usa la contraseña maestra.",
     hello_expired: "Toca escribir la contraseña maestra.",
+    autostart_failed: "Windows no ha dejado cambiar el arranque.",
     shortcut_taken: "Otro programa ya usa ese atajo. Elige uno distinto.",
     shortcut_invalid: "Usa al menos dos de Ctrl, Alt, Mayús y Windows, y una letra, un número, F1 a F12 o Espacio.",
     other: "Algo ha fallado. Vuelve a intentarlo.",

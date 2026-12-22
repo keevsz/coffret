@@ -15,6 +15,8 @@ export type Preferences = {
   background: boolean;
   /** Atajo de la búsqueda rápida; `null` si no se usa. */
   shortcut: string | null;
+  /** Minutos sin usarla hasta que se bloquea. */
+  autolock: number;
 };
 
 export type AppState = {
@@ -27,6 +29,8 @@ export type AppState = {
   preferences: Preferences;
   /** El atajo guardado no se pudo activar: lo usa otro programa. */
   shortcutFailed: boolean;
+  /** Arranca con Windows. Lo dice Windows, no nuestros ajustes. */
+  autostart: boolean;
 };
 export type EntrySummary = { id: number; name: string; username: string; website: string };
 export type EntryDetail = EntrySummary & { notes: string };
@@ -171,6 +175,7 @@ export const restoreBackup = (source: string, master: string) =>
 export const deleteOldBackups = () => call<number>("delete_old_backups");
 
 export const setPreferences = (preferences: Preferences) => call<void>("set_preferences", { preferences });
+export const setAutostart = (enabled: boolean) => call<void>("set_autostart", { enabled });
 export const setTrayTexts = (texts: TrayTexts) => call<void>("set_tray_texts", { texts });
 export const closeQuickSearch = () => call<void>("close_quick_search");
 export const reportActivity = () => call<void>("report_activity");

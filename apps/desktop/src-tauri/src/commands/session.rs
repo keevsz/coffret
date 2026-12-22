@@ -13,7 +13,7 @@ use crate::settings::Preferences;
 use crate::state::{AppState, now_ms};
 use crate::tray::{self, TrayTexts};
 use crate::windows::{self, MAIN, QUICK};
-use crate::{hello, hello_file, shortcut};
+use crate::{autostart, hello, hello_file, shortcut};
 
 const DEFAULT_DAYS: u32 = 14;
 
@@ -29,6 +29,7 @@ pub struct StateView {
     backup: BackupView,
     preferences: Preferences,
     shortcut_failed: bool,
+    autostart: bool,
 }
 
 #[derive(Serialize)]
@@ -85,6 +86,7 @@ pub fn get_state(state: State<AppState>) -> CommandResult<StateView> {
         },
         preferences: state.preferences(),
         shortcut_failed: state.shortcut_failed.load(Ordering::SeqCst),
+        autostart: autostart::is_enabled(),
     })
 }
 
@@ -191,6 +193,11 @@ pub fn set_preferences(
     }
     tray::refresh(&app);
     Ok(())
+}
+
+#[tauri::command(async)]
+pub fn set_autostart(enabled: bool) -> CommandResult<()> {
+    autostart::set(enabled)
 }
 
 #[tauri::command(async)]

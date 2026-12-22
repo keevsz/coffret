@@ -7,12 +7,13 @@ import { useTexts } from "../../lib/i18n";
 import { DEFAULT_SHORTCUT } from "../../lib/shortcut";
 import { ShortcutField } from "./ShortcutField";
 
-type Props = { preferences: api.Preferences; shortcutFailed: boolean; refresh: () => Promise<void> };
+type Props = { state: api.AppState; refresh: () => Promise<void> };
 
-/** Seguir junto al reloj al cerrar, y el atajo de la búsqueda rápida. */
-export function BackgroundSection({ preferences, shortcutFailed, refresh }: Props) {
+/** Seguir junto al reloj al cerrar, arrancar con Windows y el atajo de la búsqueda rápida. */
+export function BackgroundSection({ state, refresh }: Props) {
   const t = useTexts().background;
   const { error, setError, run } = useTask();
+  const { preferences, shortcutFailed, autostart } = state;
   const { background, shortcut } = preferences;
 
   const change = (changed: Partial<api.Preferences>) =>
@@ -29,6 +30,22 @@ export function BackgroundSection({ preferences, shortcutFailed, refresh }: Prop
           <p className="muted">{t.keepHint}</p>
         </div>
         <Switch labelledBy="background-title" checked={background} onChange={(value) => change({ background: value })} />
+      </div>
+      <div className="settings-head">
+        <div>
+          <h2 id="autostart-title">{t.autostart}</h2>
+          <p className="muted">{background ? t.autostartHidden : t.autostartVisible}</p>
+        </div>
+        <Switch
+          labelledBy="autostart-title"
+          checked={autostart}
+          onChange={(value) =>
+            void run(async () => {
+              await api.setAutostart(value);
+              await refresh();
+            })
+          }
+        />
       </div>
       <div className="settings-head">
         <div>

@@ -15,12 +15,14 @@ type AppState = {
   backup: { folder: string | null; lastBackupMs: number | null; // solo las de esta bóveda
             settingsDamaged: boolean };
   preferences: Preferences;
+  autostart: boolean;           // arranca con Windows, según Windows
   shortcutFailed: boolean;      // otro programa tiene ya el atajo guardado
 };
 type Preferences = { theme: "dark" | "light" | "system"; language: string; // código, como "es"
                      accent: string | null;                    // "#rrggbb"; null = neutro
                      background: boolean;                      // seguir junto al reloj al cerrar
-                     shortcut: string | null };                // "Ctrl+Shift+Space"; null = sin búsqueda rápida
+                     shortcut: string | null;                 // "Ctrl+Shift+Space"; null = sin búsqueda rápida
+                     autolock: 1 | 5 | 15 | 30 | 60 };         // minutos sin usarla hasta bloquearse
 type EntrySummary = { id: number; name: string; username: string; website: string };
 type EntryDetail = EntrySummary & { notes: string };           // sin contraseña
 type EntryDraft = { name: string; username: string; website: string; notes: string;
@@ -60,9 +62,10 @@ type BackupPreview = { entries: number; createdMs: number | null };
 | `restore_backup` | `source, master` | la bóveda queda bloqueada |
 | `delete_old_backups` | | hace una copia nueva y borra las demás de esta bóveda; `number` de borradas |
 | `set_preferences` | `preferences` | también con la bóveda bloqueada; activa o quita el atajo y el icono junto al reloj. `shortcut_taken`, `shortcut_invalid` |
+| `set_autostart` | `enabled` | `autostart_failed` |
 | `set_tray_texts` | `texts: { open, quick, lock, quit }` | los textos del menú junto al reloj, en el idioma elegido |
 | `close_quick_search` | | oculta la búsqueda rápida |
-| `report_activity` | | reinicia el bloqueo automático de 5 minutos |
+| `report_activity` | | reinicia la cuenta del bloqueo automático |
 
 Los comandos de copias que restauran (`list_backups`, `choose_backup_file`, `preview_backup`, `restore_backup`) funcionan también sin bóveda o con ella bloqueada.
 

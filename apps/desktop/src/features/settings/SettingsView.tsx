@@ -5,6 +5,7 @@ import type { AppState } from "../../lib/api";
 import { useTexts } from "../../lib/i18n";
 import { rise } from "../../lib/motion";
 import { AppearanceSection } from "./AppearanceSection";
+import { AutoLockSection } from "./AutoLockSection";
 import { BackgroundSection } from "./BackgroundSection";
 import { BackupSection } from "./BackupSection";
 import { HelloSection } from "./HelloSection";
@@ -29,8 +30,9 @@ export function SettingsView({ state, refresh, onBack, onRestored }: Props) {
           <h1>{t.title}</h1>
         </header>
         <AppearanceSection preferences={state.preferences} refresh={refresh} />
-        <BackgroundSection preferences={state.preferences} shortcutFailed={state.shortcutFailed} refresh={refresh} />
+        <BackgroundSection state={state} refresh={refresh} />
         <HelloSection hello={state.hello} refresh={refresh} />
+        <AutoLockSection preferences={state.preferences} refresh={refresh} />
         <BackupSection backup={state.backup} refresh={refresh} onRestored={onRestored} />
         <MasterSection hasBackupFolder={state.backup.folder !== null} refresh={refresh} />
         <p className="muted settings-path">{t.location(state.vaultPath)}</p>

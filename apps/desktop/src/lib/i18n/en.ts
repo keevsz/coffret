@@ -145,7 +145,10 @@ export const en: Texts = {
   background: {
     title: "Background and quick search",
     keep: "Keep running when closed",
-    keepHint: "It stays next to the Windows clock. It still locks after 5 minutes without use.",
+    keepHint: "It stays next to the Windows clock and still locks when you're not using it.",
+    autostart: "Start with Windows",
+    autostartHidden: "When you turn on your PC it waits next to the clock, locked, without opening the window.",
+    autostartVisible: "The window opens when you turn on your PC. To start hidden, keep it running when closed.",
     quick: "Quick search",
     quickHint: "A shortcut to search and copy from any program, as long as Coffret is running.",
     enable: "Turn on",
@@ -153,6 +156,11 @@ export const en: Texts = {
     change: "Change shortcut",
     recording: "Press the keys…",
     space: "Space",
+  },
+  autolock: {
+    title: "Lock when not in use",
+    hint: "After that time it asks for Windows Hello or your password again. Shorter is safer.",
+    after: (minutes: number) => (minutes === 60 ? "1 hour" : minutes === 1 ? "1 minute" : `${minutes} minutes`),
   },
   quick: {
     label: "Find an entry to copy",
@@ -236,6 +244,7 @@ export const en: Texts = {
     hello_cancelled: "You cancelled Windows Hello.",
     hello_unavailable: "Windows Hello didn't work. Use your master password.",
     hello_expired: "It's time to enter your master password.",
+    autostart_failed: "Windows didn't allow the startup change.",
     shortcut_taken: "Another program already uses that shortcut. Choose a different one.",
     shortcut_invalid: "Use at least two of Ctrl, Alt, Shift and Windows, plus a letter, a number, F1 to F12 or Space.",
     other: "Something went wrong. Try again.",

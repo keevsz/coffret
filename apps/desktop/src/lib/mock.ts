@@ -4,7 +4,6 @@ import type { Problem } from "./i18n";
 
 type MockEntry = EntryDraft & { id: number; password: string };
 
-const IDLE_MS = 5 * 60 * 1000;
 const DAY_MS = 24 * 60 * 60 * 1000;
 
 let master = "demo-demo-demo";
@@ -23,8 +22,9 @@ const state: AppState = {
   vaultPath: "C:\\Users\\demo\\Vault\\personal.vault",
   hello: { supported: true, enabled: false, masterDue: false, maxDays: 14 },
   backup: { folder: null, lastBackupMs: null, settingsDamaged: false },
-  preferences: { theme: "dark", language: "es", accent: null, background: false, shortcut: null },
+  preferences: { theme: "dark", language: "es", accent: null, background: false, shortcut: null, autolock: 5 },
   shortcutFailed: false,
+  autostart: false,
 };
 let backups = [1, 3].map((days) => backupAt(Date.now() - days * DAY_MS));
 
@@ -49,7 +49,7 @@ function lockNow(reason: "idle" | "manual") {
 
 function touch() {
   window.clearTimeout(idleTimer);
-  idleTimer = window.setTimeout(() => lockNow("idle"), IDLE_MS);
+  idleTimer = window.setTimeout(() => lockNow("idle"), state.preferences.autolock * 60_000);
 }
 
 function open() {
@@ -200,6 +200,9 @@ const commands: Record<string, (args: any) => unknown> = {
   // El tema lo cambia la ventana de Windows, que aquí no hay.
   set_preferences: ({ preferences }) => {
     state.preferences = preferences;
+  },
+  set_autostart: ({ enabled }) => {
+    state.autostart = enabled;
   },
   set_tray_texts: () => {},
   close_quick_search: () => {},
