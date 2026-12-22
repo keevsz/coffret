@@ -25,6 +25,7 @@ Sin nube, sin cuentas y sin peticiones a internet.
 - **Se bloquea sola** si no la usas, entre 1 minuto y 1 hora (5 minutos si no lo cambias), y oculta todo lo que había en pantalla.
 - **Borra el portapapeles** 30 segundos después de copiar una contraseña y la deja fuera del historial de Windows.
 - **Hace copias cifradas** después de cada cambio, en la carpeta que elijas. Conserva las 10 últimas.
+- **Importa tus contraseñas** desde un CSV exportado de Chrome, Edge, Firefox, Bitwarden, 1Password o Apple.
 - **Genera contraseñas** de 12 a 64 caracteres.
 - **Tiene el aspecto que quieras:** oscuro o claro, de cualquier color, en español o en inglés.
 
@@ -33,6 +34,16 @@ Sin nube, sin cuentas y sin peticiones a internet.
   <img src="docs/images/green.png" width="32%" alt="Tema oscuro en verde">
   <img src="docs/images/locked.png" width="32%" alt="Pantalla de bloqueo en violeta">
 </p>
+
+<p align="center">
+  <img src="docs/images/quick.png" width="480" alt="Búsqueda rápida con tres resultados y sus atajos de teclado">
+</p>
+
+## Descargarlo
+
+Baja `Coffret.exe` de la [última versión](https://github.com/keevsz/coffret/releases/latest) y ábrelo. No hay instalador. Necesitas Windows 11.
+
+Windows avisará de que el editor es desconocido, porque no está firmado con un certificado de pago. Lo compila GitHub a partir de este código, y cada versión incluye su SHA-256 para comprobar la descarga. También puedes compilarlo tú.
 
 ## Seguridad
 
@@ -118,6 +129,16 @@ Pruebas y comprobaciones:
 cargo test --workspace
 cargo clippy --workspace --all-targets -- -D warnings
 ```
+
+La interfaz tiene sus propias pruebas. Abren la aplicación de verdad con una bóveda vacía y temporal. Tardan unos tres minutos y pulsan teclas reales, así que no toques el equipo mientras tanto:
+
+```powershell
+cd apps/desktop
+bun run test:build
+bun run test:app
+```
+
+**Publicar una versión:** escribe `docs/releases/v0.2.0.md`, cambia la versión en `Cargo.toml`, `package.json` y `tauri.conf.json`, y sube la etiqueta `v0.2.0`. GitHub la compila y la publica.
 
 Antes de actualizar librerías, busca fallos conocidos con `bun audit` y [`cargo audit`](https://crates.io/crates/cargo-audit).
 

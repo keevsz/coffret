@@ -25,6 +25,7 @@ No cloud, no accounts, no network requests.
 - **Locks itself** after 1 minute to 1 hour without use (5 minutes by default), and hides everything on screen.
 - **Clears the clipboard** 30 seconds after you copy a password, and keeps it out of the Windows clipboard history.
 - **Makes encrypted backups** after every change, in a folder you choose. It keeps the last 10.
+- **Imports your passwords** from a CSV exported by Chrome, Edge, Firefox, Bitwarden, 1Password or Apple.
 - **Generates passwords** of 12 to 64 characters.
 - **Looks the way you want:** dark or light, any color, in English or Spanish.
 
@@ -33,6 +34,16 @@ No cloud, no accounts, no network requests.
   <img src="docs/images/green.png" width="32%" alt="Dark theme in green">
   <img src="docs/images/locked.png" width="32%" alt="Lock screen in violet">
 </p>
+
+<p align="center">
+  <img src="docs/images/quick.png" width="480" alt="Quick search with three results and its keyboard shortcuts">
+</p>
+
+## Download
+
+Get `Coffret.exe` from the [latest release](https://github.com/keevsz/coffret/releases/latest) and open it. There is no installer. You need Windows 11.
+
+Windows will warn you that it comes from an unknown publisher, because it isn't signed with a paid certificate. GitHub builds it from this code, and each release includes its SHA-256 so you can check your download. You can also build it yourself.
 
 ## Security
 
@@ -118,6 +129,16 @@ Tests and checks:
 cargo test --workspace
 cargo clippy --workspace --all-targets -- -D warnings
 ```
+
+The interface has its own tests. They open the real app with an empty, temporary vault. They take about three minutes and press real keys, so leave the computer alone while they run:
+
+```powershell
+cd apps/desktop
+bun run test:build
+bun run test:app
+```
+
+**Publishing a version:** write `docs/releases/v0.2.0.md`, change the version in `Cargo.toml`, `package.json` and `tauri.conf.json`, and push a `v0.2.0` tag. GitHub builds and publishes it.
 
 Before updating dependencies, look for known vulnerabilities with `bun audit` and [`cargo audit`](https://crates.io/crates/cargo-audit).
 
