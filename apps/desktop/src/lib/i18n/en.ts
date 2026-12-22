@@ -157,7 +157,6 @@ export const en: Texts = {
   quick: {
     label: "Find an entry to copy",
     placeholder: "Search by name, username or website",
-    clears: (seconds: number) => `Clears in ${seconds} s.`,
   },
   tray: { open: "Open Coffret", quick: "Quick search", lock: "Lock", quit: "Quit" },
   hello: {

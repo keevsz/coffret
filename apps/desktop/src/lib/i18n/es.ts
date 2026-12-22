@@ -156,7 +156,6 @@ export const es = {
   quick: {
     label: "Buscar una entrada para copiarla",
     placeholder: "Busca por nombre, usuario o web",
-    clears: (seconds: number) => `Se borrará en ${seconds} s.`,
   },
   tray: { open: "Abrir Coffret", quick: "Búsqueda rápida", lock: "Bloquear", quit: "Salir" },
   hello: {

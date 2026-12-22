@@ -10,15 +10,11 @@ import { useEntries } from "../entries/useEntries";
 import "../entries/EntryList.css";
 import "./QuickSearch.css";
 
-/** Lo justo para leer que se ha copiado antes de quitarse de en medio. */
-const CLOSE_AFTER_MS = 900;
-
 /** Escribir, Intro y pegar. El foco no sale nunca del buscador. */
 export function QuickSearch({ onDone }: { onDone: () => void }) {
   const t = useTexts();
   const [query, setQuery] = useState("");
   const [active, setActive] = useState(0);
-  const [copied, setCopied] = useState<{ id: number; field: api.CopyField; seconds: number } | null>(null);
   const { result, error: searchError } = useEntries(query, 0);
   const { error, run } = useTask();
   const list = useRef<HTMLUListElement>(null);
@@ -33,21 +29,12 @@ export function QuickSearch({ onDone }: { onDone: () => void }) {
     list.current?.querySelector("[aria-selected=true]")?.scrollIntoView({ block: "nearest" });
   }, [active, result]);
 
-  const latest = useRef(onDone);
-  useEffect(() => {
-    latest.current = onDone;
-  });
-  useEffect(() => {
-    if (!copied) return;
-    const timer = window.setTimeout(() => latest.current(), CLOSE_AFTER_MS);
-    return () => window.clearTimeout(timer);
-  }, [copied]);
-
   function copy(entry: api.EntrySummary | undefined, field: api.CopyField) {
     if (!entry || !upToDate || (field === "username" && !entry.username)) return;
     void run(async () => {
-      const { clearsInSeconds } = await api.copyField(entry.id, field);
-      setCopied({ id: entry.id, field, seconds: clearsInSeconds });
+      await api.copyField(entry.id, field);
+      // Sin esperas: desaparecer ya dice que se ha copiado. Si falla, se queda con el error.
+      onDone();
     });
   }
 
@@ -107,16 +94,15 @@ export function QuickSearch({ onDone }: { onDone: () => void }) {
               <strong>{entry.name}</strong>
               <span className="muted">{entry.username || entry.website || t.entries.noUsername}</span>
             </span>
-            {copied?.id === entry.id && <Icon name="check" />}
           </li>
         ))}
       </ul>
 
       <footer className="quick-footer">
-        {copied || error ? (
-          <p role="status" className={error ? "quick-error" : undefined}>
-            <Icon name={error ? "warning" : "check"} size={16} />
-            {error ? t.errors[error] : copied && `${t.clipboard[copied.field]}. ${t.quick.clears(copied.seconds)}`}
+        {error ? (
+          <p role="alert">
+            <Icon name="warning" size={16} />
+            {t.errors[error]}
           </p>
         ) : (
           <>
