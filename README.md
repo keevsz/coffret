@@ -41,7 +41,9 @@ No cloud, no accounts, no network requests.
 
 ## Download
 
-Get `Coffret.exe` from the [latest release](https://github.com/keevsz/coffret/releases/latest) and open it. There is no installer. You need Windows 11.
+Get `Coffret-setup.exe` from the [latest release](https://github.com/keevsz/coffret/releases/latest) and open it. It installs Coffret for your user, without administrator rights, and adds it to the Start menu. To update, open the new installer. Uninstalling never touches your vault. You need Windows 11.
+
+If you prefer not to install anything, `Coffret.exe` is the same app in a single file.
 
 Windows will warn you that it comes from an unknown publisher, because it isn't signed with a paid certificate. GitHub builds it from this code, and each release includes its SHA-256 so you can check your download. You can also build it yourself.
 
@@ -76,7 +78,7 @@ bun install
 bun run tauri build --no-bundle
 ```
 
-The app ends up in `target/release/Coffret.exe`. There is no installer: just open it.
+The app ends up in `target/release/Coffret.exe`. Without `--no-bundle`, it also makes the installer, in `target/release/bundle/nsis`.
 
 ## Your files
 
@@ -138,7 +140,7 @@ bun run test:build
 bun run test:app
 ```
 
-**Publishing a version:** write `docs/releases/v0.2.0.md`, change the version in `Cargo.toml`, `package.json` and `tauri.conf.json`, and push a `v0.2.0` tag. GitHub builds and publishes it.
+**Publishing a version:** write `docs/releases/v0.2.0.md`, change the version in `Cargo.toml` and `package.json`, and push a `v0.2.0` tag. GitHub builds it, tries the installer and publishes it. Push a `release/0.2.0` branch first to rehearse without publishing.
 
 Before updating dependencies, look for known vulnerabilities with `bun audit` and [`cargo audit`](https://crates.io/crates/cargo-audit).
 

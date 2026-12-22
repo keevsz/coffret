@@ -19,7 +19,7 @@ Gestor de contraseñas local con dos fines: **entender cómo funciona uno por de
 - Una ventana clara y fácil de usar.
 - Un esqueleto de código legible, en el que se pueda añadir sin reescribir.
 
-**Fuera de alcance:** autocompletado, sincronización, móvil, instalador y conexión con Contraseñas de iCloud.
+**Fuera de alcance:** autocompletado, sincronización, móvil y conexión con Contraseñas de iCloud.
 
 **Sería un fracaso** que funcionara pero no pudieras explicar por qué es seguro, que guardara claves reales antes de cumplir la condición de entrada, o que perder el PC significara perder la bóveda.
 
@@ -217,6 +217,10 @@ La bóveda principal sigue en el disco local. A una carpeta que tú eliges, por 
 - **Importar:** `import.rs` reconoce las columnas por su nombre, así que sirve el CSV de varios programas. Primero se ve cuántas entradas hay y luego se confirma. Entran todas o ninguna, y repetir la importación no duplica nada.
 - **El CSV no va cifrado.** La aplicación recuerda borrarlo, pero no lo borra: es un archivo del usuario. Rust lo lee entero y la ventana solo recibe números.
 - **Abrir la web:** solo `http` y `https`. Windows abriría cualquier otra cosa, incluidos programas, y una entrada importada puede traer lo que sea. La ventana pide abrir la entrada por su número, no una dirección.
+
+### Instalador
+
+Lo crea Tauri con NSIS, solo para el usuario actual, así que no pide permisos de administrador. Desinstalar quita el programa, sus accesos y el arranque con Windows. La bóveda está en `Vault`, fuera de las carpetas que toca. `.github/test-installer.ps1` lo comprueba antes de publicar cada versión.
 
 ### Segundo plano y búsqueda rápida
 

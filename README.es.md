@@ -41,7 +41,9 @@ Sin nube, sin cuentas y sin peticiones a internet.
 
 ## Descargarlo
 
-Baja `Coffret.exe` de la [última versión](https://github.com/keevsz/coffret/releases/latest) y ábrelo. No hay instalador. Necesitas Windows 11.
+Baja `Coffret-setup.exe` de la [última versión](https://github.com/keevsz/coffret/releases/latest) y ábrelo. Instala Coffret para tu usuario, sin permisos de administrador, y la añade al menú Inicio. Para actualizar, abre el instalador nuevo. Desinstalar nunca toca tu bóveda. Necesitas Windows 11.
+
+Si prefieres no instalar nada, `Coffret.exe` es la misma aplicación en un solo archivo.
 
 Windows avisará de que el editor es desconocido, porque no está firmado con un certificado de pago. Lo compila GitHub a partir de este código, y cada versión incluye su SHA-256 para comprobar la descarga. También puedes compilarlo tú.
 
@@ -76,7 +78,7 @@ bun install
 bun run tauri build --no-bundle
 ```
 
-La aplicación queda en `target/release/Coffret.exe`. No hay instalador: basta con abrirla.
+La aplicación queda en `target/release/Coffret.exe`. Sin `--no-bundle` también crea el instalador, en `target/release/bundle/nsis`.
 
 ## Tus archivos
 
@@ -138,7 +140,7 @@ bun run test:build
 bun run test:app
 ```
 
-**Publicar una versión:** escribe `docs/releases/v0.2.0.md`, cambia la versión en `Cargo.toml`, `package.json` y `tauri.conf.json`, y sube la etiqueta `v0.2.0`. GitHub la compila y la publica.
+**Publicar una versión:** escribe `docs/releases/v0.2.0.md`, cambia la versión en `Cargo.toml` y `package.json`, y sube la etiqueta `v0.2.0`. GitHub la compila, prueba el instalador y la publica. Para ensayar sin publicar, sube antes una rama `release/0.2.0`.
 
 Antes de actualizar librerías, busca fallos conocidos con `bun audit` y [`cargo audit`](https://crates.io/crates/cargo-audit).
 
