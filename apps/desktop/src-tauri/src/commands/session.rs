@@ -1,7 +1,7 @@
 //! Crear, abrir y bloquear.
 
 use serde::Serialize;
-use tauri::{AppHandle, State};
+use tauri::{AppHandle, State, WebviewWindow};
 use vault_core::{SecretString, Vault, VaultError};
 
 use super::SaveResult;
@@ -104,7 +104,7 @@ pub fn unlock(state: State<AppState>, master: String) -> CommandResult<()> {
 }
 
 #[tauri::command(async)]
-pub fn unlock_with_hello(state: State<AppState>) -> CommandResult<()> {
+pub fn unlock_with_hello(window: WebviewWindow, state: State<AppState>) -> CommandResult<()> {
     let quick = hello_file::load(&state.hello_path()).ok_or_else(hello::not_working)?;
     if quick.master_due(now_ms())? {
         return Err(CommandError::new(
@@ -112,7 +112,7 @@ pub fn unlock_with_hello(state: State<AppState>) -> CommandResult<()> {
             "Toca escribir la contraseña maestra",
         ));
     }
-    let signature = hello::sign(&quick.challenge()?)?;
+    let signature = hello::sign(hello::window_id(&window)?, &quick.challenge()?)?;
     // Aquí «contraseña incorrecta» confundiría: nadie ha escrito ninguna.
     let key = quick.unlock(&signature).map_err(|_| hello::not_working())?;
     state.open_vault(

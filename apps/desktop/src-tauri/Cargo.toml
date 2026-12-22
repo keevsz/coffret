@@ -20,7 +20,8 @@ tauri = { version = "2", features = [] }
 tauri-plugin-dialog = "2"
 tauri-plugin-single-instance = "2"
 vault-core.workspace = true
-windows = { version = "0.62", features = ["Security_Credentials", "Security_Cryptography", "Storage_Streams"] }
+windows = { version = "0.62", features = ["Security_Credentials", "Security_Cryptography", "Storage_Streams", "UI"] }
+hello-window = { path = "../../../crates/hello-window" }
 zeroize.workspace = true
 
 [dev-dependencies]

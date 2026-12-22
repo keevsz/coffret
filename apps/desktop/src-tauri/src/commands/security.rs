@@ -1,7 +1,7 @@
 //! Contraseña maestra y Windows Hello.
 
 use serde::Serialize;
-use tauri::State;
+use tauri::{State, WebviewWindow};
 use vault_core::{QuickUnlock, SecretString, VaultError, new_challenge};
 
 use super::SaveResult;
@@ -37,7 +37,12 @@ pub fn change_master(
 }
 
 #[tauri::command(async)]
-pub fn enable_hello(state: State<AppState>, master: String, max_days: u32) -> CommandResult<()> {
+pub fn enable_hello(
+    window: WebviewWindow,
+    state: State<AppState>,
+    master: String,
+    max_days: u32,
+) -> CommandResult<()> {
     check_days(max_days)?;
     let master = SecretString::new(master);
     let key = state.with_vault(|vault| {
@@ -46,7 +51,7 @@ pub fn enable_hello(state: State<AppState>, master: String, max_days: u32) -> Co
     })?;
     let challenge = new_challenge()?;
     // El diálogo puede tardar: la bóveda no se queda ocupada mientras tanto.
-    let signature = hello::create_and_sign(&challenge)?;
+    let signature = hello::create_and_sign(hello::window_id(&window)?, &challenge)?;
     let quick = QuickUnlock::create(&challenge, &signature, &key, now_ms(), max_days)?;
     // Mientras el diálogo estaba abierto pudo bloquearse la bóveda o cambiar la
     // contraseña maestra. Se guarda solo si la llave sigue siendo la misma.
