@@ -1,12 +1,62 @@
-# Passwords
+<div align="center">
 
-Gestor de contraseñas local para Windows, hecho para aprender cómo funciona uno por dentro.
-Sin nube, sin cuentas y sin conexión a internet.
+<img src="apps/desktop/src-tauri/icons/icon.svg" width="88" alt="">
 
-> Nadie externo ha auditado este código. Empieza con datos de prueba y completa
-> [estas comprobaciones](#antes-de-guardar-claves-reales) antes de guardar claves reales.
+# Coffret
 
-## Usarlo
+A small, local password manager for Windows.<br>
+No cloud, no accounts, no network requests.
+
+**English** · [Español](README.es.md)
+
+<img src="docs/images/dark.png" width="820" alt="Coffret showing a list of entries and the details of one of them">
+
+</div>
+
+> [!WARNING]
+> This is a learning project and nobody has audited it. Try it with made-up data first, and go through
+> [the checklist](#before-you-store-real-passwords) before trusting it with anything real.
+
+## What it does
+
+- **Keeps everything in one encrypted file** on your computer.
+- **Opens with Windows Hello** (PIN, fingerprint or face). It still asks for your master password every 7, 14 or 30 days, so you don't forget it.
+- **Locks itself** after 5 minutes without use, and hides everything on screen.
+- **Clears the clipboard** 30 seconds after you copy a password, and keeps it out of the Windows clipboard history.
+- **Makes encrypted backups** after every change, in a folder you choose. It keeps the last 10.
+- **Generates passwords** of 12 to 64 characters.
+- **Looks the way you want:** dark or light, any color, in English or Spanish.
+
+<p align="center">
+  <img src="docs/images/light.png" width="32%" alt="Light theme in blue">
+  <img src="docs/images/green.png" width="32%" alt="Dark theme in green">
+  <img src="docs/images/locked.png" width="32%" alt="Lock screen in violet">
+</p>
+
+## Security
+
+| | |
+|---|---|
+| **Master password → key** | Argon2id with 256 MiB of memory, 3 passes and 4 lanes |
+| **Encryption** | XChaCha20-Poly1305, with a new random nonce on every save |
+| **Tampering** | Changing any byte of the file, header included, makes it fail to open |
+| **Saving** | A power cut leaves the old version or the new one, never a mix |
+| **Memory** | Keys and entries live in Rust and are wiped when the vault locks |
+
+The cryptography comes from the [RustCrypto](https://github.com/RustCrypto) libraries; none of it is homemade.
+
+**What it can't protect you from:**
+
+- Malware running under your Windows user, which can read the keyboard, the screen or the memory.
+- A weak master password.
+- Forgetting your master password. There is no way to recover it.
+- Someone swapping the file for an older valid copy: it opens without a warning.
+
+The full threat model and the file format are in the [design document](docs/design.md) (in Spanish).
+
+## Build it
+
+You need Windows 11, [Rust](https://rustup.rs) 1.90 or later with the Visual Studio C++ build tools, and [Bun](https://bun.sh).
 
 ```powershell
 cd apps/desktop
@@ -14,48 +64,60 @@ bun install
 bun run tauri build --no-bundle
 ```
 
-El programa queda en `target/release/Passwords.exe`. No tiene marca: `vault` («bóveda») solo es el nombre interno del código y de la carpeta de datos. Tus datos, en `%USERPROFILE%\Vault`:
+The app ends up in `target/release/Coffret.exe`. There is no installer: just open it.
 
-| Archivo | Qué es |
+## Your files
+
+Everything is in `%USERPROFILE%\Vault`. `vault` is the project's internal name.
+
+| File | What it is |
 |---|---|
-| `personal.vault` | La bóveda, cifrada |
-| `personal.vault.bak` | La versión anterior, también cifrada |
-| `personal.hello` | El acceso con Windows Hello; solo sirve en este PC |
-| `settings.json` | La carpeta de copias |
-| `before-restore-*.vault` | La bóveda que había antes de recuperar una copia |
+| `personal.vault` | The encrypted vault |
+| `personal.vault.bak` | The previous version, also encrypted |
+| `personal.hello` | Windows Hello access; only works on this PC |
+| `settings.json` | Backup folder, theme, color and language |
+| `before-restore-*.vault` | The vault you had before restoring a backup |
 
-Si `personal.vault` se daña, elige «Recuperar desde una copia» y abre `personal.vault.bak`.
+If `personal.vault` gets damaged, choose **Restore from a backup** and open `personal.vault.bak`.
 
-## Antes de guardar claves reales
+### Before you store real passwords
 
-- [ ] Crear una bóveda con datos ficticios y usarla unos días.
-- [ ] Activar Windows Hello, cerrar la aplicación y volver a entrar.
-- [ ] Elegir una carpeta de copias y comprobar en iCloud que la copia ha llegado.
-- [ ] Recuperar esa copia de verdad.
-- [ ] Guardar la contraseña maestra en papel, en un sitio seguro.
+- [ ] Create a vault with made-up data and use it for a few days.
+- [ ] Turn on Windows Hello, close the app and get back in.
+- [ ] Choose a backup folder and check that a backup shows up there.
+- [ ] Actually restore that backup.
+- [ ] Write your master password on paper and keep it somewhere safe.
 
-## Estructura
+## How it's organized
 
-| Carpeta | Qué contiene |
+The engine knows nothing about windows, so it can be read and tested on its own.
+
+| Folder | What's inside |
 |---|---|
-| `crates/core` | El motor, con toda la seguridad |
-| `crates/cli` | Banco de pruebas de terminal |
-| `apps/desktop/src` | La ventana, en React |
-| `apps/desktop/src-tauri` | Lo que une la ventana con el motor y con Windows |
-| `docs` | [Diseño](docs/design.md), [cómo funciona](docs/learned.md) y [contrato de la ventana](docs/desktop-api.md) |
+| `crates/core` | The engine: encryption, file format, saving and backups |
+| `crates/hello-window` | Attaches the Windows Hello dialog to the app window |
+| `crates/cli` | A small terminal test bench |
+| `apps/desktop/src` | The interface: React and TypeScript |
+| `apps/desktop/src-tauri` | Connects the interface with the engine and Windows, using Tauri |
+| `docs` | [Design](docs/design.md), [how it works](docs/learned.md) and [window API](docs/desktop-api.md), in Spanish |
 
-## Desarrollo
+## Development
+
+Run the app without touching your real vault:
+
+```powershell
+$env:VAULT_DEV_DIR = "$env:TEMP\vault-dev"
+cd apps/desktop
+bun run tauri dev
+```
+
+Tests and checks:
 
 ```powershell
 cargo test --workspace
 cargo clippy --workspace --all-targets -- -D warnings
 ```
 
-Para abrir la aplicación en modo desarrollo sin tocar tu bóveda:
+Before updating dependencies, look for known vulnerabilities with `bun audit` and [`cargo audit`](https://crates.io/crates/cargo-audit).
 
-```powershell
-$env:VAULT_DEV_DIR = "$env:TEMP\vault-dev"; cd apps/desktop; bun run tauri dev
-```
-
-Antes de actualizar librerías, busca fallos conocidos con `bun audit` y `cargo audit`
-(se instala con `cargo install cargo-audit`).
+**Adding a language:** copy `apps/desktop/src/lib/i18n/en.ts`, translate it and register it in `languages.ts`. The project won't compile if a text is missing.

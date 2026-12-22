@@ -1,7 +1,7 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
-  "productName": "Passwords",
-  "mainBinaryName": "Passwords",
+  "productName": "Coffret",
+  "mainBinaryName": "Coffret",
   "identifier": "local.vault.desktop",
   "build": {
     "beforeDevCommand": "bun run dev",
@@ -13,7 +13,7 @@
     "withGlobalTauri": false,
     "windows": [
       {
-        "title": "Passwords",
+        "title": "Coffret",
         "width": 1000,
         "height": 680,
         "minWidth": 760,

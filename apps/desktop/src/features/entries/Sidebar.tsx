@@ -31,7 +31,7 @@ export function Sidebar({ search, query, onQuery, settingsOpen, onSettings, onLo
         <Dial />
         <div>
           <p className="muted">{greeting(t)}</p>
-          <p className="sidebar-title">Passwords</p>
+          <p className="sidebar-title">Coffret</p>
         </div>
       </header>
 

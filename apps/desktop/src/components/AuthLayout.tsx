@@ -14,7 +14,7 @@ export function AuthLayout({ title, opening = false, children }: Props) {
         <header className="auth-header">
           <Dial size={64} turned={opening} />
           <div>
-            <p className="muted">Passwords</p>
+            <p className="muted">Coffret</p>
             <h1>{title}</h1>
           </div>
         </header>
