@@ -26,7 +26,7 @@ export function PasswordPanel({ id, onCopy }: { id: number; onCopy: () => Promis
 
   return (
     <section className="secret" aria-label="Contraseña">
-      <div>
+      <div className="secret-text">
         <p className="secret-label">Contraseña</p>
         {/* Al ocultarla desaparece en el acto, sin animación de salida. */}
         <p className="secret-value">
@@ -42,7 +42,7 @@ export function PasswordPanel({ id, onCopy }: { id: number; onCopy: () => Promis
           )}
         </p>
       </div>
-      <div className="actions actions-start">
+      <div className="actions">
         <CopyButton primary label="Copiar contraseña" onCopy={onCopy} />
         <Button
           aria-label={password ? "Ocultar contraseña" : "Mostrar contraseña"}

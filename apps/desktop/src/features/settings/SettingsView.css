@@ -1,7 +1,10 @@
 .settings { display: flex; flex-direction: column; max-width: 620px; margin: 0 auto; }
 .settings-header { display: flex; align-items: center; gap: var(--space-2); margin-left: calc(-1 * var(--space-3)); }
 .settings-header .button { width: 38px; padding: 0; }
-.settings > section { display: flex; flex-direction: column; gap: var(--space-4); padding: var(--space-5) 0; border-bottom: 1px solid var(--line); }
+.settings > section { display: flex; flex-direction: column; gap: var(--space-3); padding: 20px 0; border-bottom: 1px solid var(--line); }
 .settings form { display: flex; flex-direction: column; gap: var(--space-4); }
+.settings-head { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-4); }
+.settings-head > div:first-child { flex: 1 1 240px; min-width: 0; }
+.settings h2 { margin-bottom: 2px; font-size: 1rem; }
 .settings-path { overflow-wrap: anywhere; font-size: var(--text-small); user-select: text; }
 .settings > .settings-path { padding-top: var(--space-4); }

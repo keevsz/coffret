@@ -1,6 +1,5 @@
 import { motion } from "motion/react";
 import type { KeyboardEvent } from "react";
-import { Button } from "../../components/Button";
 import { ErrorMessage } from "../../components/Notice";
 import type { EntrySummary } from "../../lib/api";
 import { slide } from "../../lib/motion";
@@ -12,10 +11,9 @@ type Props = {
   error: string | null;
   selectedId: number | null;
   onSelect: (id: number) => void;
-  onAdd: () => void;
 };
 
-export function EntryList({ entries, query, error, selectedId, onSelect, onAdd }: Props) {
+export function EntryList({ entries, query, error, selectedId, onSelect }: Props) {
   // Solo un elemento entra con Tab; dentro se navega con las flechas.
   const tabbableId = entries?.some((e) => e.id === selectedId) ? selectedId : entries?.[0]?.id;
 
@@ -47,17 +45,11 @@ export function EntryList({ entries, query, error, selectedId, onSelect, onAdd }
           {query ? "Resultados" : "Entradas"}: <strong>{entries.length}</strong>
         </p>
       )}
-      {entries?.length === 0 &&
-        (query ? (
-          <p className="placeholder">Sin resultados. Prueba con otro nombre, usuario o web.</p>
-        ) : (
-          <div className="placeholder">
-            <p>Todavía no hay entradas.</p>
-            <Button onClick={onAdd}>
-              Añadir la primera
-            </Button>
-          </div>
-        ))}
+      {entries?.length === 0 && (
+        <p className="placeholder">
+          {query ? "Sin resultados. Prueba con otro nombre, usuario o web." : "Todavía no hay entradas."}
+        </p>
+      )}
       <ul onKeyDown={move}>
         {entries?.map((entry) => (
           <li key={entry.id}>

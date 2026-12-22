@@ -1,12 +1,14 @@
-.detail { max-width: 620px; margin: 0 auto; display: flex; flex-direction: column; gap: var(--space-5); }
+.detail { max-width: 620px; margin: 0 auto; display: flex; flex-direction: column; gap: var(--space-4); }
 .detail-header { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
 .detail-actions { display: flex; margin-right: calc(-1 * var(--space-3)); }
 .detail-actions .button { padding: 0 var(--space-3); }
-.detail-header h1 { flex: 1 1 150px; min-width: 0; font-size: 1.75rem; overflow-wrap: anywhere; user-select: text; }
+.detail-header h1 { flex: 1 1 150px; min-width: 0; font-size: 1.5rem; overflow-wrap: anywhere; user-select: text; }
 
-.secret { display: flex; flex-direction: column; gap: var(--space-4); padding: var(--space-5); border: 1px solid var(--line); border-radius: var(--radius-tray); background: var(--sunken); }
+/* Los botones bajan a otra línea si la contraseña es larga. */
+.secret { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3) var(--space-4); padding: var(--space-4); border: 1px solid var(--line); border-radius: var(--radius-tray); background: var(--sunken); }
+.secret-text { flex: 1 1 260px; min-width: 0; }
 .secret-label { color: var(--muted); font-size: var(--text-small); }
-.secret-value { min-height: 34px; font-family: var(--font-mono); font-size: 1.375rem; line-height: 34px; overflow-wrap: anywhere; user-select: text; }
+.secret-value { min-height: 34px; font-family: var(--font-mono); font-size: 1.25rem; line-height: 34px; overflow-wrap: anywhere; user-select: text; }
 .secret-value span span { display: inline-block; white-space: pre; }
 /* Se distinguen por brillo y grosor, no por color. */
 .secret-letter { color: var(--muted); }
@@ -14,7 +16,7 @@
 .secret-symbol { color: #9d9da5; }
 .secret-dots { letter-spacing: 0.12em; color: var(--muted); user-select: none; }
 
-.detail-row { display: flex; align-items: center; gap: var(--space-3); min-height: 60px; padding: var(--space-2) 0; }
+.detail-row { display: flex; align-items: center; gap: var(--space-3); min-height: 54px; padding: var(--space-2) 0; }
 .detail-row + .detail-row { border-top: 1px solid var(--line); }
 .detail-row > div { flex: 1; min-width: 0; }
 .detail-row dt { color: var(--muted); font-size: var(--text-small); }

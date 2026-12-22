@@ -1,5 +1,6 @@
 import { AnimatePresence } from "motion/react";
 import { useRef, useState } from "react";
+import { Button } from "../../components/Button";
 import { ConfirmDialog } from "../../components/ConfirmDialog";
 import { useToast } from "../../components/Toast";
 import * as api from "../../lib/api";
@@ -34,6 +35,8 @@ export function VaultScreen({ state, refresh, onLock, onRestored }: Props) {
   const search = useRef<HTMLInputElement>(null);
   const { result, error } = useEntries(query, revision);
   const { clipboard, copy, expire } = useClipboard();
+
+  const isEmpty = result?.query === "" && result.entries.length === 0;
 
   const add = () => setForm({ entry: null });
   useActivityReport();
@@ -84,7 +87,6 @@ export function VaultScreen({ state, refresh, onLock, onRestored }: Props) {
             setSelectedId(id);
             setSettings(false);
           }}
-          onAdd={add}
         />
       </Sidebar>
 
@@ -93,7 +95,18 @@ export function VaultScreen({ state, refresh, onLock, onRestored }: Props) {
           {settings ? (
             <SettingsView state={state} refresh={refresh} onBack={() => setSettings(false)} onRestored={onRestored} />
           ) : selectedId === null ? (
-            <p className="placeholder vault-empty">Elige una entrada para ver sus datos.</p>
+            <div className="placeholder vault-empty">
+              {isEmpty ? (
+                <>
+                  <p>Guarda aquí tu primera contraseña.</p>
+                  <Button variant="primary" icon="plus" onClick={add}>
+                    Añadir la primera
+                  </Button>
+                </>
+              ) : (
+                <p>Elige una entrada para ver sus datos.</p>
+              )}
+            </div>
           ) : (
             <EntryDetailPane
               key={`${selectedId}-${revision}`}

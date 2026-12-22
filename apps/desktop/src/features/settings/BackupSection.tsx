@@ -37,41 +37,41 @@ export function BackupSection({ backup, refresh, onRestored }: Props) {
 
   return (
     <section aria-labelledby="backup-title">
-      <h2 id="backup-title">Copias de seguridad</h2>
-      {backup.folder ? (
-        <>
-          <p className="settings-path">Carpeta: {backup.folder}</p>
+      <div className="settings-head">
+        <div>
+          <h2 id="backup-title">Copias de seguridad</h2>
           <p className="muted">
-            Última copia: {backup.lastBackupMs === null ? "todavía no hay ninguna" : formatDate(backup.lastBackupMs)}
+            {!backup.folder
+              ? "Sin carpeta. Elige una y se guardará una copia cifrada después de cada cambio."
+              : backup.lastBackupMs === null
+                ? "Todavía no hay ninguna copia."
+                : `Última copia: ${formatDate(backup.lastBackupMs)}`}
           </p>
-        </>
-      ) : (
-        <p className="muted">
-          Sin carpeta de copias. Elige una y se guardará una copia cifrada después de cada cambio.
-        </p>
-      )}
+          {backup.folder && <p className="muted settings-path">{backup.folder}</p>}
+        </div>
+        <Button disabled={busy} onClick={choose}>
+          {backup.folder ? "Cambiar carpeta" : "Elegir carpeta"}
+        </Button>
+      </div>
       <Notice tone="warning">
         Si subes las copias a la nube, usa una contraseña maestra larga y que no uses en ningún otro
         sitio: quien consiga el archivo podrá probar contraseñas sin límite.
       </Notice>
       <ErrorMessage error={error} />
       <div className="actions actions-start">
-        <Button disabled={busy} onClick={choose}>
-          {backup.folder ? "Cambiar carpeta" : "Elegir carpeta"}
-        </Button>
         {backup.folder && (
-          <>
-            <Button variant="primary" disabled={busy} onClick={copyNow}>
-              Copiar ahora
-            </Button>
-            <Button variant="ghost" disabled={busy} onClick={stop}>
-              Dejar de usar
-            </Button>
-          </>
+          <Button variant="primary" disabled={busy} onClick={copyNow}>
+            Copiar ahora
+          </Button>
         )}
         <Button disabled={busy} onClick={() => setRestoring(true)}>
           Recuperar una copia
         </Button>
+        {backup.folder && (
+          <Button variant="ghost" disabled={busy} onClick={stop}>
+            Dejar de usar
+          </Button>
+        )}
       </div>
       <AnimatePresence propagate>
         {restoring && <RestoreDialog hasVault onClose={() => setRestoring(false)} onRestored={onRestored} />}

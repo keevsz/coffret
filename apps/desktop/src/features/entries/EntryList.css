@@ -8,7 +8,7 @@
   align-items: center;
   gap: var(--space-3);
   width: 100%;
-  padding: 7px var(--space-2);
+  padding: 6px var(--space-2);
   border: 0;
   border-radius: 12px;
   background: none;
@@ -30,7 +30,7 @@
   border-radius: 0 4px 4px 0;
   background: var(--accent);
 }
-.monogram { flex: none; display: grid; place-items: center; width: 34px; height: 34px; border-radius: 9px; background: var(--raised-hover); font-weight: 600; }
+.monogram { flex: none; display: grid; place-items: center; width: 32px; height: 32px; border-radius: 9px; background: var(--raised-hover); font-weight: 600; }
 .entry-text { display: flex; flex-direction: column; min-width: 0; line-height: 1.35; }
 .entry-text > * { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 .entry-text strong { font-weight: 500; }

@@ -15,6 +15,16 @@ export function MasterSection({ hasBackupFolder, refresh }: Props) {
   const [repeat, setRepeat, clearRepeat] = useSecret();
   const [changed, setChanged] = useState<api.ChangeResult | null>(null);
   const { busy, error, setError, run } = useTask();
+  // null: aún no se ha abierto. Al cerrarlo, el foco vuelve al botón.
+  const [editing, setEditing] = useState<boolean | null>(null);
+
+  function close() {
+    clearCurrent();
+    clearNext();
+    clearRepeat();
+    setError(null);
+    setEditing(false);
+  }
 
   function submit(event: FormEvent) {
     event.preventDefault();
@@ -22,9 +32,7 @@ export function MasterSection({ hasBackupFolder, refresh }: Props) {
     if (problem) return setError(problem);
     void run(async () => {
       const result = await api.changeMaster(current, next);
-      clearCurrent();
-      clearNext();
-      clearRepeat();
+      close();
       setChanged(result);
       await refresh();
     });
@@ -32,7 +40,17 @@ export function MasterSection({ hasBackupFolder, refresh }: Props) {
 
   return (
     <section aria-labelledby="master-title">
-      <h2 id="master-title">Contraseña maestra</h2>
+      <div className="settings-head">
+        <div>
+          <h2 id="master-title">Contraseña maestra</h2>
+          <p className="muted">Es la llave de todo. Si la olvidas, no se puede recuperar.</p>
+        </div>
+        {!editing && !changed && (
+          <Button autoFocus={editing === false} onClick={() => setEditing(true)}>
+            Cambiar
+          </Button>
+        )}
+      </div>
       {changed ? (
         <MasterChanged
           warning={changed.backupWarning}
@@ -40,9 +58,9 @@ export function MasterSection({ hasBackupFolder, refresh }: Props) {
           hasBackupFolder={hasBackupFolder}
           onDone={() => setChanged(null)}
         />
-      ) : (
+      ) : editing ? (
         <form onSubmit={submit}>
-          <PasswordField label="Contraseña actual" value={current} onChange={setCurrent} readOnly={busy} />
+          <PasswordField label="Contraseña actual" value={current} onChange={setCurrent} autoFocus readOnly={busy} />
           <PasswordField
             label="Contraseña nueva"
             value={next}
@@ -63,9 +81,12 @@ export function MasterSection({ hasBackupFolder, refresh }: Props) {
             <Button type="submit" variant="primary" disabled={busy || !current || !next || !repeat}>
               {busy ? "Cambiando…" : "Cambiar contraseña"}
             </Button>
+            <Button variant="ghost" disabled={busy} onClick={close}>
+              Cancelar
+            </Button>
           </div>
         </form>
-      )}
+      ) : null}
     </section>
   );
 }

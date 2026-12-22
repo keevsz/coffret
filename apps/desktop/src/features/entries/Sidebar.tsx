@@ -15,22 +15,13 @@ type Props = {
   children: ReactNode; // la lista
 };
 
-function greeting() {
-  const hour = new Date().getHours();
-  if (hour >= 6 && hour < 12) return "Buenos días";
-  return hour >= 12 && hour < 20 ? "Buenas tardes" : "Buenas noches";
-}
-
 export function Sidebar({ search, query, onQuery, settingsOpen, onSettings, onLock, onAdd, children }: Props) {
   const list = useRef<HTMLDivElement>(null);
   return (
     <aside className="sidebar glass">
       <header className="sidebar-header">
-        <Dial />
-        <div>
-          <p className="muted">{greeting()}</p>
-          <p className="sidebar-title">Contraseñas</p>
-        </div>
+        <Dial size={32} />
+        <p className="sidebar-title">Contraseñas</p>
       </header>
 
       <div className="search">
@@ -67,16 +58,12 @@ export function Sidebar({ search, query, onQuery, settingsOpen, onSettings, onLo
         </button>
       </div>
 
-      <button type="button" className="add-card" aria-label="Añadir entrada" aria-keyshortcuts="Control+N" onClick={onAdd}>
+      <button type="button" className="add" aria-label="Añadir entrada" aria-keyshortcuts="Control+N" onClick={onAdd}>
         <span className="add-plus">
-          <Icon name="plus" size={22} />
+          <Icon name="plus" />
         </span>
-        <span>
-          <strong>Añadir entrada</strong>
-          <span className="muted">
-            o pulsa <span className="add-keys">Ctrl + N</span>
-          </span>
-        </span>
+        Añadir entrada
+        <kbd className="muted">Ctrl+N</kbd>
       </button>
     </aside>
   );

@@ -28,16 +28,16 @@ export function PasswordGenerator({ disabled, onGenerated }: Props) {
         disabled={disabled}
       >
         <Slider.Label>Longitud</Slider.Label>
-        <Slider.Value />
         <Slider.Control className="slider-control">
           <Slider.Track className="slider-track">
             <Slider.Indicator className="slider-fill" />
             <Slider.Thumb className="slider-thumb" />
           </Slider.Track>
         </Slider.Control>
+        <Slider.Value />
       </Slider.Root>
-      <Button disabled={disabled || busy} onClick={generate}>
-        Generar contraseña
+      <Button aria-label="Generar contraseña" disabled={disabled || busy} onClick={generate}>
+        Generar
       </Button>
       <ErrorMessage error={error} />
     </div>
