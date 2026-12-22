@@ -2,11 +2,11 @@ import { useCallback } from "react";
 import { Choice } from "../../components/Choice";
 import { ColorChoice } from "../../components/ColorChoice";
 import { ErrorMessage } from "../../components/Notice";
+import { Select } from "../../components/Select";
 import { ACCENTS, applyAccent } from "../../lib/accent";
 import * as api from "../../lib/api";
 import { useTask } from "../../lib/hooks";
 import { LANGUAGES, useTexts } from "../../lib/i18n";
-import "../../components/Select.css";
 
 const THEMES: api.Theme[] = ["dark", "light", "system"];
 const COLORS = Object.keys(ACCENTS) as (keyof typeof ACCENTS)[];
@@ -66,18 +66,12 @@ export function AppearanceSection({ preferences, refresh }: Props) {
           <h2 id="language-title">{t.language}</h2>
           <p className="muted">{t.languageHint}</p>
         </div>
-        <select
-          className="select"
-          aria-labelledby="language-title"
+        <Select
+          labelledBy="language-title"
+          options={Object.entries(LANGUAGES).map(([value, { name }]) => ({ value, label: name }))}
           value={preferences.language}
-          onChange={(event) => change({ language: event.target.value })}
-        >
-          {Object.entries(LANGUAGES).map(([code, { name }]) => (
-            <option key={code} value={code} lang={code}>
-              {name}
-            </option>
-          ))}
-        </select>
+          onChange={(language) => change({ language })}
+        />
       </div>
       <ErrorMessage error={error} />
     </section>

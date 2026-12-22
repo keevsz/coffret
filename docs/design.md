@@ -201,7 +201,7 @@ La bóveda principal sigue en el disco local. A una carpeta que tú eliges, por 
 **Preferencias:** tema (oscuro, claro o el de Windows), color de acento e idioma. Se guardan en `settings.json`, porque no son secretas.
 
 - **Añadir un idioma:** copiar `lib/i18n/en.ts`, traducirlo y apuntarlo en `lib/i18n/languages.ts`. TypeScript no compila si falta algún texto. Rust solo envía códigos de error, así que no hay que tocarlo.
-- **Añadir un color preparado:** `lib/accent.ts` y su nombre en cada idioma. Del color elegido se usan el tono y la viveza; la claridad se limita en `tokens.css` para que siempre se lea.
+- **Añadir un color preparado:** `lib/accent.ts` y su nombre en cada idioma. Del color elegido se usan el tono y la viveza; la claridad se fija en `tokens.css` para que siempre se lea. Tiñe toda la ventana, no solo los botones.
 - **Añadir un tema:** otro bloque `[data-theme]` en `tokens.css`, mostrarlo desde `lib/theme.ts` y sumarlo a `Theme` en `settings.rs`, que decide si el cristal de Windows es claro u oscuro.
 
 **Barra propia:** `WindowBar` dibuja minimizar, maximizar y cerrar, y permite arrastrar. Por eso la ventana tiene seis permisos más, todos sobre sí misma y ninguno sobre archivos o datos.

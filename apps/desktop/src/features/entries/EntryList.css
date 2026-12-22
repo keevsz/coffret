@@ -37,4 +37,6 @@
 .entry-text .muted { font-size: var(--text-small); }
 /* El gris no contrasta bastante sobre una fila resaltada. */
 .entry-item:hover .muted,
-.entry-item[aria-current] .muted { color: var(--text); }
+.entry-item:is([aria-current], :hover) .muted { color: var(--text); }
+/* Sobre la fila elegida o bajo el ratón, el gris suave no contrasta lo bastante. */
+.entry-item:is([aria-current], :hover) .muted { color: var(--text); }

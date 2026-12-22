@@ -32,7 +32,6 @@
 
   --close: #c93a2e;
   --symbol: #9d9da5;
-  --clear-filter: invert(1);
 
   --dial-rim: #161618;
   --dial-edge: rgb(255 255 255 / 75%);
@@ -60,9 +59,19 @@
   --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
-/* Color elegido en Ajustes. Solo se usan su tono y su viveza: la claridad se limita
-   para que se lea y para que el texto de los botones siga contrastando. */
+/* Color elegido en Ajustes: tiñe toda la ventana. Solo se usan su tono y su viveza;
+   la claridad es fija o tiene un límite, para que siempre se lea. Lo que no está
+   aquí es blanco o negro translúcido y ya toma el color de debajo. */
 :root[data-accent] {
+  --window: oklch(from var(--picked) 0.235 min(c * 0.42, 0.065) h / 74%);
+  --solid: oklch(from var(--picked) 0.28 min(c * 0.36, 0.055) h);
+  --muted: oklch(from var(--picked) 0.84 min(c * 0.2, 0.03) h);
+  --symbol: oklch(from var(--picked) 0.72 min(c * 0.3, 0.045) h);
+  --on-accent: oklch(from var(--picked) 0.2 min(c * 0.3, 0.04) h);
+  --dial-rim: oklch(from var(--picked) 0.2 min(c * 0.36, 0.05) h);
+  --dial-face: oklch(from var(--picked) 0.31 min(c * 0.4, 0.06) h);
+  --dial-hub: oklch(from var(--picked) 0.72 min(c * 0.3, 0.045) h);
+
   --accent: oklch(from var(--picked) max(l, 0.79) c h);
   --accent-hover: oklch(from var(--picked) calc(max(l, 0.79) - 0.07) c h);
 }
@@ -94,7 +103,6 @@
   --danger: #a3210f;
   --danger-soft: rgb(190 40 20 / 14%);
   --symbol: #5c5c64;
-  --clear-filter: none;
 
   --dial-rim: #fbfbfc;
   --dial-edge: rgb(20 20 24 / 70%);
@@ -107,6 +115,15 @@
 }
 
 :root[data-theme="light"][data-accent] {
-  --accent: oklch(from var(--picked) min(l, 0.45) c h);
-  --accent-hover: oklch(from var(--picked) calc(min(l, 0.45) + 0.07) c h);
+  --window: oklch(from var(--picked) 0.93 min(c * 0.32, 0.05) h / 84%);
+  --solid: oklch(from var(--picked) 0.975 min(c * 0.1, 0.015) h);
+  --muted: oklch(from var(--picked) 0.39 min(c * 0.3, 0.04) h);
+  --symbol: oklch(from var(--picked) 0.47 min(c * 0.3, 0.045) h);
+  --on-accent: oklch(from var(--picked) 0.985 min(c * 0.05, 0.01) h);
+  --dial-rim: oklch(from var(--picked) 0.985 min(c * 0.08, 0.012) h);
+  --dial-face: oklch(from var(--picked) 0.9 min(c * 0.3, 0.045) h);
+  --dial-hub: oklch(from var(--picked) 0.5 min(c * 0.3, 0.045) h);
+
+  --accent: oklch(from var(--picked) min(l, 0.4) c h);
+  --accent-hover: oklch(from var(--picked) calc(min(l, 0.4) + 0.07) c h);
 }

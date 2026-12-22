@@ -1,6 +1,7 @@
 import {
   ArrowLeft,
   Check,
+  ChevronDown,
   Copy,
   Eye,
   EyeOff,
@@ -24,6 +25,7 @@ const icons = {
   eyeOff: EyeOff,
   copy: Copy,
   check: Check,
+  down: ChevronDown,
   edit: Pencil,
   trash: Trash2,
   back: ArrowLeft,

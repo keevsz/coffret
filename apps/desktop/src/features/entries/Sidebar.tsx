@@ -52,6 +52,20 @@ export function Sidebar({ search, query, onQuery, settingsOpen, onSettings, onLo
             list.current?.querySelector<HTMLElement>('.entry-item[tabindex="0"]')?.focus();
           }}
         />
+        {query && (
+          <button
+            type="button"
+            className="search-clear"
+            aria-label={t.clearSearch}
+            title={t.clearSearch}
+            onClick={() => {
+              onQuery("");
+              search.current?.focus();
+            }}
+          >
+            <Icon name="close" size={16} />
+          </button>
+        )}
       </div>
 
       <div className="sidebar-list" ref={list}>
