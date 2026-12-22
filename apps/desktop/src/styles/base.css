@@ -16,7 +16,9 @@ h1 { font-size: 1.5rem; font-weight: 600; line-height: 1.25; letter-spacing: -0.
 h2 { font-size: 1.125rem; font-weight: 600; line-height: 1.3; overflow-wrap: anywhere; }
 button, input, textarea { font: inherit; }
 
-:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+/* El contorno solo sale al moverse con el teclado (`lib/focusRing.ts`). */
+:focus-visible { outline: none; }
+[data-keyboard] :focus-visible { outline: 1.5px solid var(--ring); outline-offset: 2px; }
 
 .icon { flex: none; }
 .muted { color: var(--muted); }

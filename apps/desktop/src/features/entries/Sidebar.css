@@ -13,10 +13,11 @@
   border-radius: 12px;
   background: var(--sunken);
   color: var(--text);
-  transition: background-color 140ms var(--ease);
+  transition: border-color 140ms var(--ease), box-shadow 140ms var(--ease);
 }
 .search input::placeholder { color: var(--muted); opacity: 1; }
-.search input:focus { outline: 2px solid var(--accent); outline-offset: -1px; }
+[data-keyboard] .search input:focus,
+.search input:focus { outline: none; border-color: var(--ring); box-shadow: var(--halo); }
 .search input::-webkit-search-cancel-button { filter: invert(1); }
 
 /* Llega hasta el borde del panel para que la marca asome en él. El hueco de la

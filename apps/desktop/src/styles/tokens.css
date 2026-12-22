@@ -19,6 +19,8 @@
   /* Un solo acento. El color de verdad queda para avisos y errores. */
   --accent: #f5f5f6;
   --accent-hover: #dcdce0;
+  --ring: rgb(255 255 255 / 62%);
+  --halo: 0 0 0 3px rgb(255 255 255 / 10%);
   --on-accent: #161618;
   --warning: #f2c06b;
   --danger: #ffa196;

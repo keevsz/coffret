@@ -18,7 +18,7 @@
   transition: background-color 140ms var(--ease);
 }
 .entry-item:hover:not([aria-current]) { background: var(--raised); }
-.entry-item:focus-visible { outline-offset: -2px; }
+[data-keyboard] .entry-item:focus-visible { outline-offset: -2px; }
 .entry-selection { position: absolute; inset: 0; border-radius: 12px; background: var(--raised-hover); }
 .entry-selection::before {
   content: "";

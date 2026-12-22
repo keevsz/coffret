@@ -9,10 +9,10 @@
   border-radius: var(--radius);
   background: var(--sunken);
   color: var(--text);
-  transition: border-color 140ms var(--ease), background-color 140ms var(--ease);
+  transition: border-color 140ms var(--ease), background-color 140ms var(--ease), box-shadow 140ms var(--ease);
 }
-.field input:focus,
-.field textarea:focus { outline: 2px solid var(--accent); outline-offset: -1px; border-color: transparent; background: var(--sunken-deep); }
+[data-keyboard] .field :is(input, textarea):focus,
+.field :is(input, textarea):focus { outline: none; border-color: var(--accent); box-shadow: var(--halo); background: var(--sunken-deep); }
 .field ::placeholder { color: var(--muted); opacity: 1; }
 .field textarea { resize: vertical; min-height: 64px; }
 .field-hint { color: var(--muted); font-size: var(--text-small); }
