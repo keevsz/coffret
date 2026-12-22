@@ -91,9 +91,6 @@ fn check_days(days: u32) -> CommandResult<()> {
     if [7, 14, 30].contains(&days) {
         Ok(())
     } else {
-        Err(CommandError::new(
-            "other",
-            "El plazo debe ser 7, 14 o 30 días",
-        ))
+        Err(CommandError::new("other"))
     }
 }

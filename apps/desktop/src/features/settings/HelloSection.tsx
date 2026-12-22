@@ -6,12 +6,14 @@ import { PasswordField } from "../../components/PasswordField";
 import { useToast } from "../../components/Toast";
 import * as api from "../../lib/api";
 import { useSecret, useTask } from "../../lib/hooks";
+import { useTexts } from "../../lib/i18n";
 
 const DAYS: api.HelloDays[] = [7, 14, 30];
 
 type Props = { hello: api.AppState["hello"]; refresh: () => Promise<void> };
 
 export function HelloSection({ hello, refresh }: Props) {
+  const t = useTexts();
   const toast = useToast();
   const [master, setMaster, clearMaster] = useSecret();
   const [days, setDays] = useState<api.HelloDays>(hello.maxDays);
@@ -39,25 +41,25 @@ export function HelloSection({ hello, refresh }: Props) {
   function submit(event: FormEvent) {
     event.preventDefault();
     if (!master) return;
-    if (hello.enabled) apply(() => api.setHelloDays(master, days), "Plazo cambiado.");
-    else apply(() => api.enableHello(master, days), "Windows Hello activado.");
+    if (hello.enabled) apply(() => api.setHelloDays(master, days), t.hello.daysChanged);
+    else apply(() => api.enableHello(master, days), t.hello.enabledNow);
   }
 
   const disable = (
     <Button
       variant="danger"
       disabled={busy}
-      onClick={() => apply(api.disableHello, "Windows Hello desactivado.")}
+      onClick={() => apply(api.disableHello, t.hello.disabledNow)}
     >
-      Desactivar
+      {t.hello.disable}
     </Button>
   );
 
   const description = !hello.supported
-    ? "Este equipo no permite usar Windows Hello aquí. Comprueba que tienes un PIN, huella o cara configurados en Windows. Puedes seguir abriendo la aplicación con tu contraseña maestra."
+    ? t.hello.unsupported
     : hello.enabled
-      ? `Activado. Te pediremos la contraseña maestra cada ${hello.maxDays} días.`
-      : "Abre la aplicación con tu PIN, huella o cara. Se mostrará el diálogo de Windows, quizá dos veces.";
+      ? t.hello.enabled(hello.maxDays)
+      : t.hello.disabled;
 
   return (
     <section aria-labelledby="hello-title">
@@ -70,7 +72,7 @@ export function HelloSection({ hello, refresh }: Props) {
           <div className="actions">
             {hello.supported && (
               <Button autoFocus={editing === false} disabled={busy} onClick={() => setEditing(true)}>
-                {hello.enabled ? "Cambiar plazo" : "Activar"}
+                {hello.enabled ? t.hello.changeDays : t.hello.enable}
               </Button>
             )}
             {hello.enabled && disable}
@@ -80,20 +82,20 @@ export function HelloSection({ hello, refresh }: Props) {
       {editing && (
         <form onSubmit={submit}>
           <Choice
-            legend="Pedir la contraseña maestra cada"
+            legend={t.hello.askEvery}
             options={DAYS}
             value={days}
-            label={(value) => `${value} días`}
+            label={t.hello.days}
             disabled={busy}
             onChange={setDays}
           />
-          <PasswordField label="Contraseña maestra" value={master} onChange={setMaster} autoFocus readOnly={busy} />
+          <PasswordField label={t.common.masterPassword} value={master} onChange={setMaster} autoFocus readOnly={busy} />
           <div className="actions actions-start">
             <Button type="submit" variant="primary" disabled={busy || !master || (hello.enabled && days === hello.maxDays)}>
-              {busy ? "Comprobando…" : hello.enabled ? "Guardar plazo" : "Activar Windows Hello"}
+              {busy ? t.hello.checking : hello.enabled ? t.hello.saveDays : t.hello.enableHello}
             </Button>
             <Button variant="ghost" disabled={busy} onClick={close}>
-              Cancelar
+              {t.common.cancel}
             </Button>
           </div>
         </form>

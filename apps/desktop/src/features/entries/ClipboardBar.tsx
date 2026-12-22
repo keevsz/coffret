@@ -3,9 +3,11 @@ import { useEffect, useState } from "react";
 import { Icon } from "../../components/Icon";
 import { rise } from "../../lib/motion";
 import type { Clipboard } from "./useClipboard";
+import { useTexts } from "../../lib/i18n";
 import "./ClipboardBar.css";
 
 export function ClipboardBar({ clipboard, onExpire }: { clipboard: Clipboard; onExpire: () => void }) {
+  const t = useTexts();
   const remaining = () => Math.max(0, Math.ceil((clipboard.endsAt - Date.now()) / 1000));
   const [left, setLeft] = useState(remaining);
 
@@ -18,16 +20,16 @@ export function ClipboardBar({ clipboard, onExpire }: { clipboard: Clipboard; on
     return () => window.clearInterval(timer);
   }, [clipboard.endsAt, onExpire]);
 
-  const what = clipboard.field === "password" ? "Contraseña copiada" : "Usuario copiado";
+  const what = t.clipboard[clipboard.field];
   return (
     <motion.footer className="clipboard-bar" {...rise}>
       <Icon name="check" />
       {/* Los lectores de pantalla lo oyen una vez, no cada segundo. */}
       <p className="visually-hidden" role="status">
-        {what}. El portapapeles se borrará en {clipboard.seconds} segundos.
+        {what}. {t.clipboard.clears(clipboard.seconds)}
       </p>
       <p aria-hidden="true">
-        {what}. El portapapeles se borra en <strong>{left} s</strong>
+        {what}. {t.clipboard.clearsIn} <strong>{left} s</strong>
       </p>
       {/* Se vacía a la vez que corre el tiempo de verdad. */}
       <motion.span

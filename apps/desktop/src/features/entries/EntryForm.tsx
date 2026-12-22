@@ -9,6 +9,7 @@ import { TextArea, TextField } from "../../components/TextField";
 import * as api from "../../lib/api";
 import { useSecret, useTask } from "../../lib/hooks";
 import { PasswordGenerator } from "./PasswordGenerator";
+import { useTexts } from "../../lib/i18n";
 
 type Props = {
   entry: api.EntryDetail | null; // null = entrada nueva
@@ -17,6 +18,7 @@ type Props = {
 };
 
 export function EntryForm({ entry, onSaved, onClose }: Props) {
+  const t = useTexts();
   const initial = {
     name: entry?.name ?? "",
     username: entry?.username ?? "",
@@ -43,8 +45,8 @@ export function EntryForm({ entry, onSaved, onClose }: Props) {
 
   function submit(event: FormEvent) {
     event.preventDefault();
-    if (!fields.name.trim()) return setError("Ponle un nombre a la entrada.");
-    if (!entry && !password) return setError("Escribe una contraseña o genera una.");
+    if (!fields.name.trim()) return setError("name_required");
+    if (!entry && !password) return setError("password_required");
     void run(async () => {
       const draft = { ...fields, password: password || null };
       const result = entry
@@ -56,41 +58,41 @@ export function EntryForm({ entry, onSaved, onClose }: Props) {
   }
 
   return (
-    <Dialog title={entry ? "Editar entrada" : "Añadir entrada"} onClose={close} wide>
+    <Dialog title={entry ? t.form.edit : t.form.add} onClose={close} wide>
       <form onSubmit={submit} noValidate>
         <div className="columns">
-          <TextField label="Nombre" required value={fields.name} onChange={set("name")} data-autofocus readOnly={busy} />
-          <TextField label="Usuario" value={fields.username} onChange={set("username")} readOnly={busy} />
+          <TextField label={t.entry.name} required value={fields.name} onChange={set("name")} data-autofocus readOnly={busy} />
+          <TextField label={t.entry.username} value={fields.username} onChange={set("username")} readOnly={busy} />
         </div>
         <PasswordField
-          label="Contraseña"
+          label={t.entry.password}
           required={!entry}
           value={password}
           onChange={setPassword}
           autoComplete="new-password"
           readOnly={busy}
-          placeholder={entry ? "Vacía para conservar la actual" : undefined}
+          placeholder={entry ? t.form.keepPassword : undefined}
         />
         <PasswordGenerator disabled={busy} onGenerated={setPassword} />
-        <TextField label="Web" value={fields.website} onChange={set("website")} readOnly={busy} />
-        <TextArea label="Notas" rows={2} value={fields.notes} onChange={set("notes")} readOnly={busy} />
+        <TextField label={t.entry.website} value={fields.website} onChange={set("website")} readOnly={busy} />
+        <TextArea label={t.entry.notes} rows={2} value={fields.notes} onChange={set("notes")} readOnly={busy} />
         <ErrorMessage error={error} />
         <div className="actions">
           <Button onClick={close} disabled={busy}>
-            Cancelar
+            {t.common.cancel}
           </Button>
           <Button type="submit" variant="primary" disabled={busy}>
-            {busy ? "Guardando…" : "Guardar"}
+            {busy ? t.form.saving : t.form.save}
           </Button>
         </div>
       </form>
       <AnimatePresence propagate>
         {discarding && (
           <ConfirmDialog
-            title="¿Descartar los cambios?"
-            message="Lo que has escrito no se ha guardado."
-            confirmLabel="Descartar"
-            cancelLabel="Seguir editando"
+            title={t.form.discardTitle}
+            message={t.form.discardMessage}
+            confirmLabel={t.form.discard}
+            cancelLabel={t.form.keepEditing}
             onCancel={() => setDiscarding(false)}
             onConfirm={onClose}
           />

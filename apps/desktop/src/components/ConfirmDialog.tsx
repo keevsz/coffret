@@ -2,6 +2,7 @@ import { useTask } from "../lib/hooks";
 import { Button } from "./Button";
 import { Dialog } from "./Dialog";
 import { ErrorMessage } from "./Notice";
+import { useTexts } from "../lib/i18n";
 
 type Props = {
   title: string;
@@ -12,7 +13,8 @@ type Props = {
   onCancel: () => void;
 };
 
-export function ConfirmDialog({ title, message, confirmLabel, cancelLabel = "Cancelar", onConfirm, onCancel }: Props) {
+export function ConfirmDialog({ title, message, confirmLabel, cancelLabel, onConfirm, onCancel }: Props) {
+  const t = useTexts();
   const { busy, error, run } = useTask();
   const cancel = () => {
     if (!busy) onCancel();
@@ -23,7 +25,7 @@ export function ConfirmDialog({ title, message, confirmLabel, cancelLabel = "Can
       <ErrorMessage error={error} />
       <div className="actions">
         <Button data-autofocus onClick={cancel} disabled={busy}>
-          {cancelLabel}
+          {cancelLabel ?? t.common.cancel}
         </Button>
         <Button variant="danger" disabled={busy} onClick={() => run(async () => onConfirm())}>
           {confirmLabel}

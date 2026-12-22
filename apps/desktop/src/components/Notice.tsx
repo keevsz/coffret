@@ -2,6 +2,7 @@ import { motion } from "motion/react";
 import type { ReactNode } from "react";
 import { enter } from "../lib/motion";
 import { Icon } from "./Icon";
+import { useTexts, type Problem } from "../lib/i18n";
 import "./Notice.css";
 
 type Props = { tone?: "info" | "warning" | "error"; children: ReactNode };
@@ -16,7 +17,8 @@ export function Notice({ tone = "info", children }: Props) {
 }
 
 /** El rol "alert" hace que los lectores de pantalla lo anuncien. */
-export function ErrorMessage({ error }: { error: string | null }) {
+export function ErrorMessage({ error }: { error: Problem | null }) {
+  const t = useTexts();
   return (
     <>
       {error && (
@@ -25,7 +27,7 @@ export function ErrorMessage({ error }: { error: string | null }) {
           initial={{ opacity: 0, x: -10 }}
           animate={{ opacity: 1, x: 0, transition: enter }}
         >
-          <Notice tone="error">{error}</Notice>
+          <Notice tone="error">{t.errors[error]}</Notice>
         </motion.div>
       )}
     </>

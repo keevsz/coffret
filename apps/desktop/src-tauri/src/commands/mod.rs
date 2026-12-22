@@ -16,7 +16,8 @@ use crate::state::AppState;
 #[derive(Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct SaveResult {
-    backup_warning: Option<String>,
+    /// El código del error, si lo hubo.
+    backup_warning: Option<&'static str>,
 }
 
 impl SaveResult {
@@ -26,12 +27,7 @@ impl SaveResult {
         let backup_warning = state.backup_folder().and_then(|folder| {
             vault_core::create_backup(&state.vault_path(), &folder)
                 .err()
-                .map(|error| {
-                    format!(
-                        "Se ha guardado, pero no se pudo hacer la copia de seguridad: {}",
-                        CommandError::from(error).into_message()
-                    )
-                })
+                .map(|error| CommandError::from(error).code())
         });
         Self { backup_warning }
     }

@@ -2,8 +2,12 @@
 import { invoke } from "@tauri-apps/api/core";
 import { listen } from "@tauri-apps/api/event";
 import { getCurrentWindow } from "@tauri-apps/api/window";
+import type { Problem } from "./i18n";
+import { es } from "./i18n/es";
 
 export type HelloDays = 7 | 14 | 30;
+export type Theme = "dark" | "light" | "system";
+export type Preferences = { theme: Theme; language: string; accent: string | null };
 
 export type AppState = {
   exists: boolean;
@@ -12,6 +16,7 @@ export type AppState = {
   vaultPath: string;
   hello: { supported: boolean; enabled: boolean; masterDue: boolean; maxDays: HelloDays };
   backup: { folder: string | null; lastBackupMs: number | null; settingsDamaged: boolean };
+  preferences: Preferences;
 };
 export type EntrySummary = { id: number; name: string; username: string; website: string };
 export type EntryDetail = EntrySummary & { notes: string };
@@ -22,24 +27,15 @@ export type EntryDraft = {
   notes: string;
   password: string | null;
 };
-export type SaveResult = { backupWarning: string | null };
+export type SaveResult = { backupWarning: Problem | null };
 export type ChangeResult = SaveResult & { stalePreviousVersion: boolean };
 export type BackupInfo = { path: string; fileName: string; createdMs: number };
 export type BackupPreview = { entries: number; createdMs: number | null };
 export type CopyField = "password" | "username";
 export type LockReason = "idle" | "manual";
 
-export type ErrorCode =
-  | "wrong_password"
-  | "locked"
-  | "password_too_short"
-  | "invalid_entry"
-  | "hello_cancelled"
-  | "hello_unavailable"
-  | "hello_expired"
-  | "in_use"
-  | "other";
-export type ApiError = { code: ErrorCode; message: string };
+/** Rust solo envía códigos; los textos están en `lib/i18n`. */
+export type ApiError = { code: Problem };
 
 export type Backend = {
   invoke: (command: string, args?: Record<string, unknown>) => Promise<unknown>;
@@ -83,10 +79,8 @@ export function onLocked(handler: LockHandler): () => void {
 }
 
 export function toApiError(error: unknown): ApiError {
-  if (typeof error === "object" && error !== null && "code" in error && "message" in error) {
-    return { code: error.code as ErrorCode, message: String(error.message) };
-  }
-  return { code: "other", message: "Algo ha fallado. Vuelve a intentarlo." };
+  const code = typeof error === "object" && error !== null && "code" in error ? error.code : null;
+  return { code: typeof code === "string" && code in es.errors ? (code as Problem) : "other" };
 }
 
 async function call<T>(command: string, args?: Record<string, unknown>): Promise<T> {
@@ -125,17 +119,19 @@ export const disableHello = () => call<void>("disable_hello");
 export const setHelloDays = (master: string, maxDays: HelloDays) =>
   call<void>("set_hello_days", { master, maxDays });
 
-export const chooseBackupFolder = () => call<string | null>("choose_backup_folder");
+export const chooseBackupFolder = (title: string) =>
+  call<string | null>("choose_backup_folder", { title });
 export const clearBackupFolder = () => call<void>("clear_backup_folder");
 export const backupNow = () => call<number>("backup_now");
 export const listBackups = () => call<BackupInfo[]>("list_backups");
-export const chooseBackupFile = () => call<string | null>("choose_backup_file");
+export const chooseBackupFile = (title: string) => call<string | null>("choose_backup_file", { title });
 export const previewBackup = (source: string, master: string) =>
   call<BackupPreview>("preview_backup", { source, master });
 export const restoreBackup = (source: string, master: string) =>
   call<void>("restore_backup", { source, master });
 export const deleteOldBackups = () => call<number>("delete_old_backups");
 
+export const setPreferences = (preferences: Preferences) => call<void>("set_preferences", { preferences });
 export const reportActivity = () => call<void>("report_activity");
 
 /** La ventana en sí. Fuera de Tauri (al diseñar en el navegador) no hay ninguna. */

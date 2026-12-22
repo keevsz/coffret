@@ -126,12 +126,10 @@ pub fn copy_field(state: State<AppState>, id: u64, field: Field) -> CommandResul
             Field::Username => SecretString::new(entry.username.clone()),
         })
     })?;
-    state.clipboard.copy(text).map_err(|_| {
-        CommandError::new(
-            "other",
-            "No se pudo copiar: otro programa usa el portapapeles",
-        )
-    })?;
+    state
+        .clipboard
+        .copy(text)
+        .map_err(|_| CommandError::new("clipboard_busy"))?;
     Ok(Copied {
         clears_in_seconds: CLEAR_AFTER.as_secs(),
     })

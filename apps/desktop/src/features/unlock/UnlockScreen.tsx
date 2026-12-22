@@ -8,6 +8,7 @@ import * as api from "../../lib/api";
 import { useSecret, useTask } from "../../lib/hooks";
 import { RestoreDialog } from "../restore/RestoreDialog";
 import { useAutoHello } from "./useAutoHello";
+import { useTexts } from "../../lib/i18n";
 
 type Props = {
   state: api.AppState;
@@ -17,6 +18,7 @@ type Props = {
 };
 
 export function UnlockScreen({ state, afterLock, refresh, onRestored }: Props) {
+  const t = useTexts();
   const [master, setMaster, clearMaster] = useSecret();
   const [restoring, setRestoring] = useState(false);
   const { busy, error, run } = useTask();
@@ -54,28 +56,25 @@ export function UnlockScreen({ state, afterLock, refresh, onRestored }: Props) {
   }
 
   return (
-    <AuthLayout title="Bóveda bloqueada" opening={busy}>
+    <AuthLayout title={t.unlock.title} opening={busy}>
       {enabled && masterDue && (
-        <Notice>
-          Hoy toca escribir la contraseña maestra, para que no se te olvide. Después podrás volver a
-          usar Windows Hello.
-        </Notice>
+        <Notice>{t.unlock.masterDue}</Notice>
       )}
       {useHello ? (
         <Button variant="primary" autoFocus disabled={busy} onClick={askHello}>
-          {busy ? "Esperando a Windows Hello…" : "Abrir con Windows Hello"}
+          {busy ? t.unlock.waitingHello : t.unlock.openWithHello}
         </Button>
       ) : (
         <form onSubmit={submit}>
-          <PasswordField label="Contraseña maestra" value={master} onChange={setMaster} autoFocus readOnly={busy} />
+          <PasswordField label={t.common.masterPassword} value={master} onChange={setMaster} autoFocus readOnly={busy} />
           <Button type="submit" variant="primary" disabled={busy || !master}>
-            {busy ? "Abriendo…" : "Abrir"}
+            {busy ? t.unlock.opening : t.unlock.open}
           </Button>
         </form>
       )}
       <ErrorMessage error={error} />
       <p className="visually-hidden" aria-live="polite">
-        {busy ? "Abriendo…" : ""}
+        {busy ? t.unlock.opening : ""}
       </p>
       {canUseHello && (
         <Button
@@ -86,11 +85,11 @@ export function UnlockScreen({ state, afterLock, refresh, onRestored }: Props) {
             setPreferMaster(!preferMaster);
           }}
         >
-          {preferMaster ? "Usar Windows Hello" : "Usar la contraseña maestra"}
+          {preferMaster ? t.unlock.useHello : t.unlock.useMaster}
         </Button>
       )}
       <Button variant="link" disabled={busy} onClick={() => setRestoring(true)}>
-        Recuperar desde una copia
+        {t.common.restoreFromBackup}
       </Button>
       <AnimatePresence propagate>
         {restoring && (

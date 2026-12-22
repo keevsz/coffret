@@ -3,8 +3,10 @@ import { useId } from "react";
 import { slide } from "../lib/motion";
 import "./Choice.css";
 
-type Props<T extends number> = {
+type Props<T extends string | number> = {
   legend: string;
+  /** Cuando el título ya está escrito al lado. */
+  hideLegend?: boolean;
   options: readonly T[];
   value: T;
   label: (option: T) => string;
@@ -13,11 +15,11 @@ type Props<T extends number> = {
 };
 
 /** Pocas opciones excluyentes. Son botones de radio de verdad: funcionan con las flechas. */
-export function Choice<T extends number>({ legend, options, value, label, disabled, onChange }: Props<T>) {
+export function Choice<T extends string | number>({ legend, hideLegend, options, value, label, disabled, onChange }: Props<T>) {
   const id = useId();
   return (
     <fieldset className="choice" disabled={disabled}>
-      <legend>{legend}</legend>
+      <legend className={hideLegend ? "visually-hidden" : undefined}>{legend}</legend>
       <div>
         {options.map((option) => (
           <label key={option}>

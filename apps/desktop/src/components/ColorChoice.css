@@ -1,0 +1,8 @@
+.colors { display: flex; gap: 2px; border: 0; min-width: 0; }
+.color { position: relative; display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; cursor: pointer; }
+.color input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
+.color-dot { display: grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; background: var(--dot); pointer-events: none; }
+.color:hover { background: var(--raised); }
+.color:is(:has(:checked), [data-active]) { box-shadow: inset 0 0 0 2px var(--text); }
+.color-custom:not([data-active]) .color-dot { border: 1px solid var(--line-strong); }
+[data-keyboard] .color:has(:focus-visible) { outline: 1.5px solid var(--ring); outline-offset: 2px; }

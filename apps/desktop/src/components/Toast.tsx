@@ -3,6 +3,7 @@ import { createContext, useCallback, useContext, useRef, useState, type ReactNod
 import { enter, leave, slide } from "../lib/motion";
 import { Button } from "./Button";
 import { Icon } from "./Icon";
+import { useTexts } from "../lib/i18n";
 import "./Toast.css";
 
 type Tone = "info" | "warning" | "error";
@@ -17,6 +18,7 @@ export const useToast = () => useContext(ToastContext);
 export function ToastProvider({ children }: { children: ReactNode }) {
   const [toasts, setToasts] = useState<Toast[]>([]);
   const nextId = useRef(0);
+  const t = useTexts();
 
   const remove = useCallback((id: number) => setToasts((all) => all.filter((t) => t.id !== id)), []);
 
@@ -46,7 +48,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
           >
             <Icon name={toast.tone === "info" ? "info" : "warning"} />
             <span>{toast.text}</span>
-            <Button variant="ghost" aria-label="Cerrar aviso" onClick={() => remove(toast.id)}>
+            <Button variant="ghost" aria-label={t.common.closeNotice} onClick={() => remove(toast.id)}>
               <Icon name="close" size={16} />
             </Button>
           </motion.div>

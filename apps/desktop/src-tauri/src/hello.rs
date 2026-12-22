@@ -88,9 +88,9 @@ fn sign_with(
 fn check(status: KeyCredentialStatus) -> CommandResult<()> {
     match status {
         KeyCredentialStatus::Success => Ok(()),
-        KeyCredentialStatus::UserCanceled | KeyCredentialStatus::UserPrefersPassword => Err(
-            CommandError::new("hello_cancelled", "Has cancelado Windows Hello"),
-        ),
+        KeyCredentialStatus::UserCanceled | KeyCredentialStatus::UserPrefersPassword => {
+            Err(CommandError::new("hello_cancelled"))
+        }
         _ => Err(not_working()),
     }
 }
@@ -100,8 +100,5 @@ fn unavailable(_: windows::core::Error) -> CommandError {
 }
 
 pub fn not_working() -> CommandError {
-    CommandError::new(
-        "hello_unavailable",
-        "Windows Hello no ha funcionado. Usa la contraseña maestra",
-    )
+    CommandError::new("hello_unavailable")
 }

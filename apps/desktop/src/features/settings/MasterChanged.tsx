@@ -5,15 +5,17 @@ import { ConfirmDialog } from "../../components/ConfirmDialog";
 import { ErrorMessage, Notice } from "../../components/Notice";
 import * as api from "../../lib/api";
 import { useTask } from "../../lib/hooks";
+import { useTexts, type Problem } from "../../lib/i18n";
 
 type Props = {
-  warning: string | null;
+  warning: Problem | null;
   stalePreviousVersion: boolean;
   hasBackupFolder: boolean;
   onDone: () => void;
 };
 
 export function MasterChanged({ warning, stalePreviousVersion, hasBackupFolder, onDone }: Props) {
+  const t = useTexts();
   // Sin una copia nueva correcta, borrar las antiguas dejaría solo copias con la clave anterior.
   const [pendingCopy, setPendingCopy] = useState(warning);
   const [confirming, setConfirming] = useState(false);
@@ -29,24 +31,18 @@ export function MasterChanged({ warning, stalePreviousVersion, hasBackupFolder, 
   return (
     <>
       <div role="status">
-        <Notice>
-          Contraseña maestra cambiada. Windows Hello se ha desactivado; si quieres usarlo, actívalo de
-          nuevo.
-        </Notice>
+        <Notice>{t.master.changed}</Notice>
       </div>
       {stalePreviousVersion && (
-        <Notice tone="warning">
-          No se pudo borrar personal.vault.bak, que aún se abre con la contraseña anterior. Bórralo a
-          mano desde la carpeta «Vault» de tu usuario.
-        </Notice>
+        <Notice tone="warning">{t.master.stale}</Notice>
       )}
       {pendingCopy && (
         <>
-          <Notice tone="warning">{pendingCopy}</Notice>
+          <Notice tone="warning">{t.app.backupFailed(t.errors[pendingCopy])}</Notice>
           {hasBackupFolder && (
             <div className="actions actions-start">
               <Button disabled={busy} onClick={retry}>
-                Volver a hacer la copia
+                {t.master.copyAgain}
               </Button>
             </div>
           )}
@@ -54,28 +50,25 @@ export function MasterChanged({ warning, stalePreviousVersion, hasBackupFolder, 
       )}
       {hasBackupFolder && !pendingCopy && deleted === null && (
         <>
-          <p>
-            Las copias antiguas siguen abriéndose con la contraseña anterior. Puedes borrarlas y
-            conservar solo la última. iCloud puede guardar lo borrado un tiempo.
-          </p>
+          <p>{t.master.oldCopies}</p>
           <div className="actions actions-start">
             <Button variant="danger" onClick={() => setConfirming(true)}>
-              Borrar copias antiguas
+              {t.master.deleteOld}
             </Button>
           </div>
         </>
       )}
-      <p role="status">{deleted === null ? "" : `Copias antiguas borradas: ${deleted}.`}</p>
+      <p role="status">{deleted === null ? "" : t.master.deletedOld(deleted)}</p>
       <ErrorMessage error={error} />
       <div className="actions actions-start">
-        <Button onClick={onDone}>Hecho</Button>
+        <Button onClick={onDone}>{t.master.done}</Button>
       </div>
       <AnimatePresence propagate>
         {confirming && (
           <ConfirmDialog
-            title="¿Borrar las copias antiguas?"
-            message="Se borrarán todas las copias de la carpeta menos la última. No se puede deshacer desde aquí."
-            confirmLabel="Borrar copias"
+            title={t.master.deleteTitle}
+            message={t.master.deleteMessage}
+            confirmLabel={t.master.deleteConfirm}
             onCancel={() => setConfirming(false)}
             onConfirm={async () => {
               setDeleted(await api.deleteOldBackups());

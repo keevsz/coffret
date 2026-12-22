@@ -7,6 +7,7 @@ use vault_core::{SecretString, Vault, VaultError};
 use super::SaveResult;
 use crate::auto_lock::{self, LockReason};
 use crate::error::{CommandError, CommandResult};
+use crate::settings::Preferences;
 use crate::state::{AppState, now_ms};
 use crate::{hello, hello_file};
 
@@ -22,6 +23,7 @@ pub struct StateView {
     vault_path: String,
     hello: HelloView,
     backup: BackupView,
+    preferences: Preferences,
 }
 
 #[derive(Serialize)]
@@ -76,6 +78,7 @@ pub fn get_state(state: State<AppState>) -> CommandResult<StateView> {
             settings_damaged: state.settings_damaged,
             folder: folder.map(|folder| folder.display().to_string()),
         },
+        preferences: state.preferences(),
     })
 }
 
@@ -107,10 +110,7 @@ pub fn unlock(state: State<AppState>, master: String) -> CommandResult<()> {
 pub fn unlock_with_hello(window: WebviewWindow, state: State<AppState>) -> CommandResult<()> {
     let quick = hello_file::load(&state.hello_path()).ok_or_else(hello::not_working)?;
     if quick.master_due(now_ms())? {
-        return Err(CommandError::new(
-            "hello_expired",
-            "Toca escribir la contraseña maestra",
-        ));
+        return Err(CommandError::new("hello_expired"));
     }
     let signature = hello::sign(hello::window_id(&window)?, &quick.challenge()?)?;
     // Aquí «contraseña incorrecta» confundiría: nadie ha escrito ninguna.
@@ -131,4 +131,21 @@ pub fn lock(app: AppHandle, state: State<AppState>) {
 #[tauri::command(async)]
 pub fn report_activity(state: State<AppState>) {
     state.touch();
+}
+
+/// No son secretas, así que también se pueden cambiar con la bóveda bloqueada.
+#[tauri::command(async)]
+pub fn set_preferences(
+    window: WebviewWindow,
+    state: State<AppState>,
+    preferences: Preferences,
+) -> CommandResult<()> {
+    if !preferences.is_valid() {
+        return Err(CommandError::new("other"));
+    }
+    let theme = preferences.theme;
+    state.set_preferences(preferences)?;
+    // La página copia el tema de su ventana (`lib/theme.ts`).
+    let _ = window.set_theme(theme.for_window());
+    Ok(())
 }

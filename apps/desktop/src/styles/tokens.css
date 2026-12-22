@@ -1,5 +1,7 @@
 /* La ventana es de cristal: Windows desenfoca lo que hay detrás y aquí solo se
-   tiñe. El tinte no puede bajar mucho: el texto debe leerse sobre cualquier fondo. */
+   tiñe. El tinte no puede bajar mucho: el texto debe leerse sobre cualquier fondo.
+   El tema lo decide la ventana y `lib/theme.ts` lo apunta en `data-theme`.
+   Para añadir uno, basta otro bloque como el claro del final. */
 :root {
   color-scheme: dark;
 
@@ -10,6 +12,8 @@
   --raised-hover: rgb(255 255 255 / 14%);
   --sunken: rgb(0 0 0 / 30%);
   --sunken-deep: rgb(0 0 0 / 45%);
+  --field: var(--sunken);
+  --thumb: var(--raised-hover); /* la opción elegida, sobre un fondo hundido */
   --line: rgb(255 255 255 / 11%);
   --line-strong: rgb(255 255 255 / 45%);
 
@@ -25,6 +29,16 @@
   --warning: #f2c06b;
   --danger: #ffa196;
   --danger-soft: rgb(255 110 95 / 20%);
+
+  --close: #c93a2e;
+  --symbol: #9d9da5;
+  --clear-filter: invert(1);
+
+  --dial-rim: #161618;
+  --dial-edge: rgb(255 255 255 / 75%);
+  --dial-face: #2c2c30;
+  --dial-tick: rgb(255 255 255 / 45%);
+  --dial-hub: #a4a4ab;
 
   --scrim: rgb(0 0 0 / 52%);
   --shadow: 0 18px 50px rgb(0 0 0 / 38%);
@@ -44,4 +58,55 @@
   --radius-panel: 20px;
   --bar: 44px; /* franja superior: mover la ventana y sus botones */
   --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+/* Color elegido en Ajustes. Solo se usan su tono y su viveza: la claridad se limita
+   para que se lea y para que el texto de los botones siga contrastando. */
+:root[data-accent] {
+  --accent: oklch(from var(--picked) max(l, 0.79) c h);
+  --accent-hover: oklch(from var(--picked) calc(max(l, 0.79) - 0.07) c h);
+}
+
+:root[data-theme="light"] {
+  color-scheme: light;
+
+  --window: rgb(245 245 247 / 82%);
+  --glass: rgb(255 255 255 / 45%);
+  --solid: #f9f9fa;
+  --raised: rgb(20 20 24 / 7%);
+  --raised-hover: rgb(20 20 24 / 12%);
+  --sunken: rgb(20 20 24 / 6%);
+  --sunken-deep: rgb(255 255 255 / 95%);
+  --field: rgb(255 255 255 / 60%);
+  --thumb: rgb(255 255 255 / 92%);
+  --line: rgb(20 20 24 / 12%);
+  --line-strong: rgb(20 20 24 / 50%);
+
+  --text: #1a1a1d;
+  --muted: #46464d;
+
+  --accent: #1d1d20;
+  --accent-hover: #37373c;
+  --ring: rgb(20 20 24 / 70%);
+  --halo: 0 0 0 3px rgb(20 20 24 / 10%);
+  --on-accent: #f7f7f8;
+  --warning: #7a4a00;
+  --danger: #a3210f;
+  --danger-soft: rgb(190 40 20 / 14%);
+  --symbol: #5c5c64;
+  --clear-filter: none;
+
+  --dial-rim: #fbfbfc;
+  --dial-edge: rgb(20 20 24 / 70%);
+  --dial-face: #e4e4e7;
+  --dial-tick: rgb(20 20 24 / 50%);
+  --dial-hub: #6a6a72;
+
+  --scrim: rgb(30 30 34 / 34%);
+  --shadow: 0 18px 50px rgb(0 0 0 / 20%);
+}
+
+:root[data-theme="light"][data-accent] {
+  --accent: oklch(from var(--picked) min(l, 0.45) c h);
+  --accent-hover: oklch(from var(--picked) calc(min(l, 0.45) + 0.07) c h);
 }

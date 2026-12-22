@@ -7,10 +7,67 @@ use std::path::{Path, PathBuf};
 use serde::{Deserialize, Serialize};
 use vault_core::VaultError;
 
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum Theme {
+    #[default]
+    Dark,
+    Light,
+    /// El que tenga Windows en cada momento.
+    System,
+}
+
+impl Theme {
+    /// `None` deja que decida Windows.
+    pub fn for_window(self) -> Option<tauri::Theme> {
+        match self {
+            Self::Dark => Some(tauri::Theme::Dark),
+            Self::Light => Some(tauri::Theme::Light),
+            Self::System => None,
+        }
+    }
+}
+
+/// Aspecto e idioma. Qué idiomas existen lo sabe la ventana: aquí solo se guarda
+/// el elegido, y así añadir uno no obliga a tocar Rust.
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(default)]
+pub struct Preferences {
+    pub theme: Theme,
+    pub language: String,
+    /// Color de acento, `#rrggbb`. Sin él se usa el neutro.
+    pub accent: Option<String>,
+}
+
+impl Default for Preferences {
+    fn default() -> Self {
+        Self {
+            theme: Theme::default(),
+            language: "es".into(),
+            accent: None,
+        }
+    }
+}
+
+impl Preferences {
+    pub fn is_valid(&self) -> bool {
+        let language = (2..=16).contains(&self.language.len())
+            && (self.language.bytes()).all(|b| b.is_ascii_alphanumeric() || b == b'-');
+        let accent = self.accent.as_deref().is_none_or(|accent| {
+            accent.strip_prefix('#').is_some_and(|digits| {
+                digits.len() == 6 && digits.bytes().all(|b| b.is_ascii_hexdigit())
+            })
+        });
+        language && accent
+    }
+}
+
 #[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(default)]
 pub struct Settings {
     pub backup_folder: Option<PathBuf>,
+    #[serde(flatten)]
+    pub preferences: Preferences,
 }
 
 impl Settings {
@@ -45,11 +102,39 @@ mod tests {
 
         let settings = Settings {
             backup_folder: Some("C:/copias".into()),
+            preferences: Preferences {
+                theme: Theme::Light,
+                language: "en".into(),
+                accent: Some("#5b8def".into()),
+            },
         };
         settings.save(&path).unwrap();
         assert_eq!(Settings::load(&path), (settings, false));
 
+        // Un archivo de antes de que existieran el tema y el idioma.
+        fs::write(&path, r#"{ "backup_folder": "C:/copias" }"#).unwrap();
+        let (old, damaged) = Settings::load(&path);
+        assert!(!damaged);
+        assert_eq!(old.backup_folder, Some("C:/copias".into()));
+        assert_eq!(old.preferences, Preferences::default());
+
         fs::write(&path, "{ roto").unwrap();
         assert_eq!(Settings::load(&path), (Settings::default(), true));
+    }
+
+    #[test]
+    fn rejects_odd_preferences() {
+        let with = |language: &str, accent: Option<&str>| Preferences {
+            theme: Theme::Dark,
+            language: language.into(),
+            accent: accent.map(Into::into),
+        };
+        assert!(with("pt-BR", Some("#12aBff")).is_valid());
+        assert!(with("es", None).is_valid());
+        assert!(!with("", None).is_valid());
+        assert!(!with("../es", None).is_valid());
+        for accent in ["red", "#fff", "#12345g", "12345678", "#ñññ"] {
+            assert!(!with("es", Some(accent)).is_valid(), "{accent}");
+        }
     }
 }

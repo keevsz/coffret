@@ -1,11 +1,13 @@
 import { useEffect, useState } from "react";
 import { Button } from "../../components/Button";
 import { SwapIcon } from "../../components/SwapIcon";
+import { useTexts } from "../../lib/i18n";
 
 type Props = { label: string; primary?: boolean; onCopy: () => Promise<boolean> };
 
 /** Confirma en el propio botón, justo donde se está mirando. */
 export function CopyButton({ label, primary, onCopy }: Props) {
+  const t = useTexts().entry;
   const [copied, setCopied] = useState(0);
 
   useEffect(() => {
@@ -23,7 +25,7 @@ export function CopyButton({ label, primary, onCopy }: Props) {
       }}
     >
       <SwapIcon name={copied ? "check" : "copy"} />
-      {copied ? "Copiado" : "Copiar"}
+      {copied ? t.copied : t.copy}
     </Button>
   );
 }

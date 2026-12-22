@@ -13,7 +13,7 @@
 /* Se distinguen por brillo y grosor, no por color. */
 .secret-letter { color: var(--muted); }
 .secret-digit { color: var(--accent); font-weight: 700; }
-.secret-symbol { color: #9d9da5; }
+.secret-symbol { color: var(--symbol); }
 .secret-dots { letter-spacing: 0.12em; color: var(--muted); user-select: none; }
 
 .detail-row { display: flex; align-items: center; gap: var(--space-3); min-height: 54px; padding: var(--space-2) 0; }

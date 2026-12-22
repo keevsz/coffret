@@ -6,4 +6,4 @@
 [data-keyboard] .choice label:has(:focus-visible) { outline: 1.5px solid var(--ring); }
 .choice input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
 .choice label > span { position: relative; pointer-events: none; }
-.choice .choice-thumb { position: absolute; inset: 0; border-radius: 8px; background: var(--raised-hover); }
+.choice .choice-thumb { position: absolute; inset: 0; border-radius: 8px; background: var(--thumb); }

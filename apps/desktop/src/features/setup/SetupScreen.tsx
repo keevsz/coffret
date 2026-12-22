@@ -7,12 +7,14 @@ import { PasswordField } from "../../components/PasswordField";
 import { useToast } from "../../components/Toast";
 import * as api from "../../lib/api";
 import { useSecret, useTask } from "../../lib/hooks";
-import { countChars, MIN_MASTER_LENGTH, newMasterProblem } from "../../lib/password";
+import { countChars, newMasterProblem } from "../../lib/password";
 import { RestoreDialog } from "../restore/RestoreDialog";
+import { useTexts } from "../../lib/i18n";
 
 type Props = { orphanBackup: string | null; refresh: () => Promise<void>; onRestored: () => void };
 
 export function SetupScreen({ orphanBackup, refresh, onRestored }: Props) {
+  const t = useTexts();
   const toast = useToast();
   const [master, setMaster, clearMaster] = useSecret();
   const [repeat, setRepeat, clearRepeat] = useSecret();
@@ -27,39 +29,34 @@ export function SetupScreen({ orphanBackup, refresh, onRestored }: Props) {
       const { backupWarning } = await api.createVault(master);
       clearMaster();
       clearRepeat();
-      if (backupWarning) toast(backupWarning, "warning");
+      if (backupWarning) toast(t.app.backupFailed(t.errors[backupWarning]), "warning");
       await refresh();
     });
   }
 
   return (
-    <AuthLayout title="Crea tu contraseña maestra" opening={busy}>
+    <AuthLayout title={t.setup.title} opening={busy}>
       {orphanBackup && (
-        <Notice tone="warning">
-          Falta tu bóveda, pero queda su versión anterior. Antes de crear otra, pulsa «Recuperar desde
-          una copia», después «Elegir otro archivo», y abre {orphanBackup}
-        </Notice>
+        <Notice tone="warning">{t.setup.orphan(orphanBackup)}</Notice>
       )}
-      <p className="muted">
-        Un buen truco: una frase de cinco o más palabras al azar, fácil de recordar para ti.
-      </p>
+      <p className="muted">{t.setup.tip}</p>
       <Notice tone="warning">
-        <p>Si la olvidas, no hay ninguna forma de recuperar tus contraseñas.</p>
-        <p>Usa solo datos de prueba hasta que hayas probado a recuperar una copia.</p>
+        <p>{t.setup.noRecovery}</p>
+        <p>{t.setup.testFirst}</p>
       </Notice>
       <form onSubmit={submit}>
         <PasswordField
-          label="Contraseña maestra"
+          label={t.common.masterPassword}
           value={master}
           onChange={setMaster}
           autoComplete="new-password"
           // Con el aviso de recuperación, el foco lo dejaría fuera de la vista.
           autoFocus={!orphanBackup}
           disabled={busy}
-          hint={`${countChars(master)} de ${MIN_MASTER_LENGTH} caracteres como mínimo`}
+          hint={t.setup.count(countChars(master))}
         />
         <PasswordField
-          label="Repite la contraseña maestra"
+          label={t.setup.repeat}
           value={repeat}
           onChange={setRepeat}
           autoComplete="new-password"
@@ -67,11 +64,11 @@ export function SetupScreen({ orphanBackup, refresh, onRestored }: Props) {
         />
         <ErrorMessage error={error} />
         <Button type="submit" variant="primary" disabled={busy || !master || !repeat}>
-          {busy ? "Creando…" : "Crear bóveda"}
+          {busy ? t.setup.creating : t.setup.create}
         </Button>
       </form>
       <Button variant="link" disabled={busy} onClick={() => setRestoring(true)}>
-        Recuperar desde una copia
+        {t.common.restoreFromBackup}
       </Button>
       <AnimatePresence propagate>
         {restoring && (

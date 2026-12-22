@@ -3,17 +3,19 @@ import type { KeyboardEvent } from "react";
 import { ErrorMessage } from "../../components/Notice";
 import type { EntrySummary } from "../../lib/api";
 import { slide } from "../../lib/motion";
+import { useTexts, type Problem } from "../../lib/i18n";
 import "./EntryList.css";
 
 type Props = {
   entries: EntrySummary[] | null;
   query: string;
-  error: string | null;
+  error: Problem | null;
   selectedId: number | null;
   onSelect: (id: number) => void;
 };
 
 export function EntryList({ entries, query, error, selectedId, onSelect }: Props) {
+  const t = useTexts().entries;
   // Solo un elemento entra con Tab; dentro se navega con las flechas.
   const tabbableId = entries?.some((e) => e.id === selectedId) ? selectedId : entries?.[0]?.id;
 
@@ -35,19 +37,19 @@ export function EntryList({ entries, query, error, selectedId, onSelect }: Props
   }
 
   return (
-    <nav className="entry-list" aria-label="Entradas">
+    <nav className="entry-list" aria-label={t.title}>
       <ErrorMessage error={error} />
       <p className="visually-hidden" role="status">
-        {entries && query ? `${entries.length} resultados` : ""}
+        {entries && query ? t.resultCount(entries.length) : ""}
       </p>
       {!!entries?.length && (
         <p className="entry-count">
-          {query ? "Resultados" : "Entradas"}: <strong>{entries.length}</strong>
+          {query ? t.results : t.title}: <strong>{entries.length}</strong>
         </p>
       )}
       {entries?.length === 0 && (
         <p className="placeholder">
-          {query ? "Sin resultados. Prueba con otro nombre, usuario o web." : "Todavía no hay entradas."}
+          {query ? t.noResults : t.none}
         </p>
       )}
       <ul onKeyDown={move}>
@@ -64,11 +66,11 @@ export function EntryList({ entries, query, error, selectedId, onSelect }: Props
               onClick={() => onSelect(entry.id)}
             >
               <span className="monogram" aria-hidden="true">
-                {[...entry.name.trim()][0]?.toLocaleUpperCase("es")}
+                {[...entry.name.trim()][0]?.toLocaleUpperCase()}
               </span>
               <span className="entry-text">
                 <strong>{entry.name}</strong>
-                <span className="muted">{entry.username || entry.website || "Sin usuario"}</span>
+                <span className="muted">{entry.username || entry.website || t.noUsername}</span>
               </span>
             </button>
           </li>

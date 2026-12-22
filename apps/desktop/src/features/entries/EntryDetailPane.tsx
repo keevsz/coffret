@@ -6,6 +6,7 @@ import * as api from "../../lib/api";
 import { rise } from "../../lib/motion";
 import { CopyButton } from "./CopyButton";
 import { PasswordPanel } from "./PasswordPanel";
+import { useTexts, type Problem } from "../../lib/i18n";
 import "./EntryDetailPane.css";
 
 type Props = {
@@ -17,14 +18,15 @@ type Props = {
 
 // Se monta de nuevo para cada entrada, así nada de la anterior sobrevive.
 export function EntryDetailPane({ id, onCopy, onEdit, onDelete }: Props) {
+  const t = useTexts().entry;
   const [entry, setEntry] = useState<api.EntryDetail | null>(null);
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<Problem | null>(null);
 
   useEffect(() => {
     let active = true;
     api.getEntry(id).then(
       (value) => active && setEntry(value),
-      (failure) => active && setError(api.toApiError(failure).message),
+      (failure) => active && setError(api.toApiError(failure).code),
     );
     return () => {
       active = false;
@@ -41,10 +43,10 @@ export function EntryDetailPane({ id, onCopy, onEdit, onDelete }: Props) {
         <h1>{entry.name}</h1>
         <div className="detail-actions">
           <Button variant="ghost" icon="edit" onClick={() => onEdit(entry)}>
-            Editar
+            {t.edit}
           </Button>
           <Button variant="ghost" icon="trash" onClick={() => onDelete(entry)}>
-            Borrar
+            {t.delete}
           </Button>
         </div>
       </header>
@@ -53,16 +55,16 @@ export function EntryDetailPane({ id, onCopy, onEdit, onDelete }: Props) {
         {entry.username && (
           <div className="detail-row">
             <div>
-              <dt>Usuario</dt>
+              <dt>{t.username}</dt>
               <dd>{entry.username}</dd>
             </div>
-            <CopyButton label="Copiar usuario" onCopy={() => onCopy("username")} />
+            <CopyButton label={t.copyUsername} onCopy={() => onCopy("username")} />
           </div>
         )}
         {entry.website && (
           <div className="detail-row">
             <div>
-              <dt>Web</dt>
+              <dt>{t.website}</dt>
               <dd>{entry.website}</dd>
             </div>
           </div>
@@ -70,7 +72,7 @@ export function EntryDetailPane({ id, onCopy, onEdit, onDelete }: Props) {
         {entry.notes && (
           <div className="detail-row">
             <div>
-              <dt>Notas</dt>
+              <dt>{t.notes}</dt>
               <dd className="detail-notes">{entry.notes}</dd>
             </div>
           </div>

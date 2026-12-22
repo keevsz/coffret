@@ -18,7 +18,7 @@
 .search input::placeholder { color: var(--muted); opacity: 1; }
 [data-keyboard] .search input:focus,
 .search input:focus { outline: none; border-color: var(--ring); box-shadow: var(--halo); }
-.search input::-webkit-search-cancel-button { filter: invert(1); }
+.search input::-webkit-search-cancel-button { filter: var(--clear-filter); }
 
 /* Llega hasta el borde del panel para que la marca asome en él. El hueco de la
    barra de desplazamiento se reserva siempre: así las filas no cambian de ancho. */
@@ -39,7 +39,7 @@
   transition: background-color 140ms var(--ease);
 }
 .dock button:hover { background: var(--raised); }
-.dock button[aria-pressed="true"] { background: var(--raised-hover); }
+.dock button[aria-pressed="true"] { background: var(--thumb); }
 
 .add {
   display: flex;

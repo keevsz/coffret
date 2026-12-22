@@ -13,5 +13,5 @@
   transition: background-color 140ms var(--ease), color 140ms var(--ease);
 }
 .window-buttons button:hover { background: var(--raised-hover); color: var(--text); }
-.window-buttons .window-close:hover { background: #c93a2e; }
+.window-buttons .window-close:hover { background: var(--close); color: #fff; }
 .window-restore { transform: scaleX(-1); }

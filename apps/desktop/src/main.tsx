@@ -3,6 +3,7 @@ import { createRoot } from "react-dom/client";
 import { App } from "./app/App";
 import { disableBrowserDefaults } from "./lib/browserDefaults";
 import { trackKeyboardFocus } from "./lib/focusRing";
+import { followWindowTheme } from "./lib/theme";
 import "@fontsource-variable/geist/index.css";
 import "@fontsource-variable/geist-mono/index.css";
 import "./styles/tokens.css";
@@ -13,9 +14,14 @@ trackKeyboardFocus();
 
 const root = document.getElementById("root");
 if (root) {
-  createRoot(root).render(
-    <StrictMode>
-      <App />
-    </StrictMode>,
-  );
+  // Primero el tema, para no enseñar un instante el que no es.
+  void followWindowTheme()
+    .catch(() => {})
+    .then(() =>
+      createRoot(root).render(
+        <StrictMode>
+          <App />
+        </StrictMode>,
+      ),
+    );
 }

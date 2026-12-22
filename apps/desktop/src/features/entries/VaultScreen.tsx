@@ -14,6 +14,7 @@ import { useActivityReport } from "./useActivityReport";
 import { useClipboard } from "./useClipboard";
 import { useEntries } from "./useEntries";
 import { useShortcuts } from "./useShortcuts";
+import { useTexts } from "../../lib/i18n";
 import "./VaultScreen.css";
 
 type Props = {
@@ -25,6 +26,7 @@ type Props = {
 
 /** Pantalla con la bóveda abierta. Al bloquear se desmonta entera y no queda nada a la vista. */
 export function VaultScreen({ state, refresh, onLock, onRestored }: Props) {
+  const t = useTexts();
   const toast = useToast();
   const [query, setQuery] = useState("");
   const [revision, setRevision] = useState(0);
@@ -53,7 +55,7 @@ export function VaultScreen({ state, refresh, onLock, onRestored }: Props) {
     setQuery("");
     setSelectedId(result.id);
     setRevision((value) => value + 1);
-    if (result.backupWarning) toast(result.backupWarning, "warning");
+    if (result.backupWarning) toast(t.app.backupFailed(t.errors[result.backupWarning]), "warning");
   }
 
   async function remove(id: number) {
@@ -61,7 +63,8 @@ export function VaultScreen({ state, refresh, onLock, onRestored }: Props) {
     setDeleting(null);
     setSelectedId(null);
     setRevision((value) => value + 1);
-    toast(backupWarning ?? "Entrada borrada.", backupWarning ? "warning" : "info");
+    if (backupWarning) toast(t.app.backupFailed(t.errors[backupWarning]), "warning");
+    else toast(t.entries.deleted);
   }
 
   return (
@@ -98,13 +101,13 @@ export function VaultScreen({ state, refresh, onLock, onRestored }: Props) {
             <div className="placeholder vault-empty">
               {isEmpty ? (
                 <>
-                  <p>Guarda aquí tu primera contraseña.</p>
+                  <p>{t.entries.saveFirst}</p>
                   <Button variant="primary" icon="plus" onClick={add}>
-                    Añadir la primera
+                    {t.entries.addFirst}
                   </Button>
                 </>
               ) : (
-                <p>Elige una entrada para ver sus datos.</p>
+                <p>{t.entries.choose}</p>
               )}
             </div>
           ) : (
@@ -125,9 +128,9 @@ export function VaultScreen({ state, refresh, onLock, onRestored }: Props) {
         {deleting && (
           <ConfirmDialog
             key="delete"
-            title={`¿Borrar «${deleting.name}»?`}
-            message="Se quitará de tu bóveda y no podrás deshacerlo desde aquí."
-            confirmLabel="Borrar entrada"
+            title={t.entries.deleteTitle(deleting.name)}
+            message={t.entries.deleteMessage}
+            confirmLabel={t.entries.deleteConfirm}
             onCancel={() => setDeleting(null)}
             onConfirm={() => remove(deleting.id)}
           />

@@ -5,13 +5,14 @@ import { ErrorMessage, Notice } from "../../components/Notice";
 import { PasswordField } from "../../components/PasswordField";
 import { useToast } from "../../components/Toast";
 import * as api from "../../lib/api";
-import { formatDate } from "../../lib/format";
 import { useSecret, useTask } from "../../lib/hooks";
+import { useTexts } from "../../lib/i18n";
 import "./RestoreDialog.css";
 
 type Props = { hasVault: boolean; onClose: () => void; onRestored: () => void };
 
 export function RestoreDialog({ hasVault, onClose, onRestored }: Props) {
+  const t = useTexts();
   const [backups, setBackups] = useState<api.BackupInfo[] | null>(null);
   const [otherFile, setOtherFile] = useState<string | null>(null);
   const [source, setSource] = useState<string | null>(null);
@@ -27,7 +28,7 @@ export function RestoreDialog({ hasVault, onClose, onRestored }: Props) {
       (failure) => {
         if (!active) return;
         setBackups([]);
-        setError(api.toApiError(failure).message);
+        setError(api.toApiError(failure).code);
       },
     );
     return () => {
@@ -47,7 +48,7 @@ export function RestoreDialog({ hasVault, onClose, onRestored }: Props) {
 
   const chooseFile = () =>
     run(async () => {
-      const path = await api.chooseBackupFile();
+      const path = await api.chooseBackupFile(t.restore.dialogTitle);
       if (!path) return;
       setOtherFile(path);
       select(path);
@@ -65,7 +66,7 @@ export function RestoreDialog({ hasVault, onClose, onRestored }: Props) {
         await api.restoreBackup(source, master);
       } catch (failure) {
         // Recuperar bloquea la bóveda y cierra este diálogo: el aviso va fuera de él.
-        toast(`No se pudo recuperar la copia. ${api.toApiError(failure).message}`, "error");
+        toast(t.restore.failed(t.errors[api.toApiError(failure).code]), "error");
         throw failure;
       }
       clearMaster();
@@ -83,24 +84,24 @@ export function RestoreDialog({ hasVault, onClose, onRestored }: Props) {
   );
 
   return (
-    <Dialog title="Recuperar desde una copia" onClose={close} wide>
+    <Dialog title={t.common.restoreFromBackup} onClose={close} wide>
       <form onSubmit={submit}>
         <fieldset className="backup-list">
-          <legend>Elige la copia</legend>
-          {backups === null && <p className="muted">Buscando copias…</p>}
+          <legend>{t.restore.choose}</legend>
+          {backups === null && <p className="muted">{t.restore.searching}</p>}
           {backups?.length === 0 && !otherFile && (
-            <p className="muted">No hay copias en la carpeta elegida. Puedes elegir un archivo.</p>
+            <p className="muted">{t.restore.none}</p>
           )}
           <ul>
-            {backups?.map((b) => option(b.path, formatDate(b.createdMs)))}
+            {backups?.map((b) => option(b.path, t.backup.date(b.createdMs)))}
             {otherFile && !backups?.some((b) => b.path === otherFile) && option(otherFile, otherFile)}
           </ul>
           <Button disabled={busy} onClick={chooseFile}>
-            Elegir otro archivo
+            {t.restore.otherFile}
           </Button>
         </fieldset>
         <PasswordField
-          label="Contraseña maestra de esa copia"
+          label={t.restore.master}
           value={master}
           onChange={(value) => {
             setMaster(value);
@@ -111,25 +112,18 @@ export function RestoreDialog({ hasVault, onClose, onRestored }: Props) {
         <div aria-live="polite">
           {preview && (
             <Notice tone="warning">
-              <p>
-                Copia {preview.createdMs === null ? "sin fecha conocida" : `del ${formatDate(preview.createdMs)}`}, con{" "}
-                {preview.entries} {preview.entries === 1 ? "entrada" : "entradas"}.
-              </p>
-              <p>
-                {hasVault
-                  ? "Al recuperarla sustituirá a tu bóveda actual, que se conserva aparte. Después tendrás que abrirla con la contraseña de la copia."
-                  : "Al recuperarla pasará a ser tu bóveda. Después tendrás que abrirla con esta contraseña."}
-              </p>
+              <p>{t.restore.found(preview.createdMs, preview.entries)}</p>
+              <p>{hasVault ? t.restore.replaces : t.restore.becomes}</p>
             </Notice>
           )}
         </div>
         <ErrorMessage error={error} />
         <div className="actions">
           <Button data-autofocus disabled={busy} onClick={close}>
-            Cancelar
+            {t.common.cancel}
           </Button>
           <Button type="submit" variant="primary" disabled={busy || !source || !master}>
-            {busy ? "Un momento…" : preview ? "Recuperar esta copia" : "Ver contenido"}
+            {busy ? t.common.moment : preview ? t.restore.confirm : t.restore.preview}
           </Button>
         </div>
       </form>

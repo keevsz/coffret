@@ -2,7 +2,9 @@ import { motion } from "motion/react";
 import { Button } from "../../components/Button";
 import { Icon } from "../../components/Icon";
 import type { AppState } from "../../lib/api";
+import { useTexts } from "../../lib/i18n";
 import { rise } from "../../lib/motion";
+import { AppearanceSection } from "./AppearanceSection";
 import { BackupSection } from "./BackupSection";
 import { HelloSection } from "./HelloSection";
 import { MasterSection } from "./MasterSection";
@@ -16,18 +18,20 @@ type Props = {
 };
 
 export function SettingsView({ state, refresh, onBack, onRestored }: Props) {
+  const t = useTexts().settings;
   return (
     <motion.div className="settings" {...rise}>
         <header className="settings-header">
-          <Button variant="ghost" aria-label="Volver" onClick={onBack} autoFocus>
+          <Button variant="ghost" aria-label={t.back} onClick={onBack} autoFocus>
             <Icon name="back" />
           </Button>
-          <h1>Ajustes</h1>
+          <h1>{t.title}</h1>
         </header>
+        <AppearanceSection preferences={state.preferences} refresh={refresh} />
         <HelloSection hello={state.hello} refresh={refresh} />
         <BackupSection backup={state.backup} refresh={refresh} onRestored={onRestored} />
         <MasterSection hasBackupFolder={state.backup.folder !== null} refresh={refresh} />
-        <p className="muted settings-path">Tu bóveda está en {state.vaultPath}</p>
+        <p className="muted settings-path">{t.location(state.vaultPath)}</p>
     </motion.div>
   );
 }

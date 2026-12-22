@@ -44,7 +44,7 @@ fn picked(path: Option<FilePath>) -> Option<PathBuf> {
 fn folder(state: &AppState) -> CommandResult<PathBuf> {
     state
         .backup_folder()
-        .ok_or_else(|| CommandError::new("other", "Elige antes una carpeta para las copias"))
+        .ok_or_else(|| CommandError::new("no_backup_folder"))
 }
 
 fn require_open(state: &AppState) -> CommandResult<()> {
@@ -59,9 +59,9 @@ fn require_open(state: &AppState) -> CommandResult<()> {
 pub fn choose_backup_folder(
     app: AppHandle,
     state: State<AppState>,
+    title: String,
 ) -> CommandResult<Option<String>> {
     require_open(&state)?;
-    let title = "Carpeta para las copias de seguridad";
     let Some(folder) = picked(app.dialog().file().set_title(title).blocking_pick_folder()) else {
         return Ok(None);
     };
@@ -95,8 +95,8 @@ pub fn list_backups(state: State<AppState>) -> CommandResult<Vec<BackupView>> {
 }
 
 #[tauri::command(async)]
-pub fn choose_backup_file(app: AppHandle) -> Option<String> {
-    let dialog = app.dialog().file().set_title("Copia que quieres recuperar");
+pub fn choose_backup_file(app: AppHandle, title: String) -> Option<String> {
+    let dialog = app.dialog().file().set_title(title);
     picked(dialog.blocking_pick_file()).map(|path| path.display().to_string())
 }
 

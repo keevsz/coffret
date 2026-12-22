@@ -196,7 +196,13 @@ La bóveda principal sigue en el disco local. A una carpeta que tú eliges, por 
 - Una entrada tiene nombre, usuario, contraseña, web y notas. El nombre y la contraseña son obligatorios. Se busca en nombre, usuario y web, sin distinguir mayúsculas.
 - Se puede usar entera con el teclado. Los errores explican qué hacer después.
 
-**Aspecto:** una ventana de cristal sin la barra de Windows. El sistema desenfoca lo que hay detrás (acrílico) y la aplicación solo lo tiñe. A la izquierda, un panel con buscador, lista, ajustes, bloqueo y añadir. A la derecha, la entrada o los ajustes. El símbolo es la rueda de una caja fuerte, que gira al abrir. La paleta es Grafito: neutros y blanco como único acento; el ámbar y el rojo quedan para avisos y errores. Los colores y medidas están en `styles/tokens.css`; el tinte está medido para que el texto se lea incluso sobre un fondo blanco (contraste de al menos 4,5).
+**Aspecto:** una ventana de cristal sin la barra de Windows. El sistema desenfoca lo que hay detrás (acrílico) y la aplicación solo lo tiñe. A la izquierda, un panel con buscador, lista, ajustes, bloqueo y añadir. A la derecha, la entrada o los ajustes. El símbolo es la rueda de una caja fuerte, que gira al abrir. La paleta es Grafito, en oscuro y en claro: neutros y un solo acento; el ámbar y el rojo quedan para avisos y errores. Los colores y medidas están en `styles/tokens.css`; el tinte está medido para que el texto se lea incluso sobre un fondo blanco (contraste de al menos 4,5).
+
+**Preferencias:** tema (oscuro, claro o el de Windows), color de acento e idioma. Se guardan en `settings.json`, porque no son secretas.
+
+- **Añadir un idioma:** copiar `lib/i18n/en.ts`, traducirlo y apuntarlo en `lib/i18n/languages.ts`. TypeScript no compila si falta algún texto. Rust solo envía códigos de error, así que no hay que tocarlo.
+- **Añadir un color preparado:** `lib/accent.ts` y su nombre en cada idioma. Del color elegido se usan el tono y la viveza; la claridad se limita en `tokens.css` para que siempre se lea.
+- **Añadir un tema:** otro bloque `[data-theme]` en `tokens.css`, mostrarlo desde `lib/theme.ts` y sumarlo a `Theme` en `settings.rs`, que decide si el cristal de Windows es claro u oscuro.
 
 **Barra propia:** `WindowBar` dibuja minimizar, maximizar y cerrar, y permite arrastrar. Por eso la ventana tiene seis permisos más, todos sobre sí misma y ninguno sobre archivos o datos.
 

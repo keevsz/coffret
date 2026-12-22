@@ -11,7 +11,7 @@ use vault_core::{Vault, VaultError};
 
 use crate::clipboard::ClipboardGuard;
 use crate::error::{CommandError, CommandResult};
-use crate::settings::Settings;
+use crate::settings::{Preferences, Settings};
 
 pub struct AppState {
     dir: PathBuf,
@@ -136,10 +136,34 @@ impl AppState {
         let mut settings = lock(&self.settings);
         let changed = Settings {
             backup_folder: folder,
+            ..settings.clone()
         };
-        changed.save(&self.dir.join("settings.json"))?;
+        changed.save(&self.settings_path())?;
         *settings = changed;
         Ok(())
+    }
+
+    pub fn preferences(&self) -> Preferences {
+        lock(&self.settings).preferences.clone()
+    }
+
+    pub fn set_preferences(&self, preferences: Preferences) -> CommandResult<()> {
+        let mut settings = lock(&self.settings);
+        let changed = Settings {
+            preferences,
+            ..settings.clone()
+        };
+        // Guardar sobre un archivo dañado taparía el aviso de que ya no hay
+        // copias. Hasta que se elija carpeta, el cambio dura esta sesión.
+        if !self.settings_damaged || changed.backup_folder.is_some() {
+            changed.save(&self.settings_path())?;
+        }
+        *settings = changed;
+        Ok(())
+    }
+
+    fn settings_path(&self) -> PathBuf {
+        self.dir.join("settings.json")
     }
 }
 
@@ -150,6 +174,28 @@ mod tests {
     use vault_core::SecretString;
 
     use super::*;
+    use crate::settings::Theme;
+
+    #[test]
+    fn preferences_keep_the_folder_and_the_damage_warning() {
+        let dir = tempfile::tempdir().unwrap();
+        let load = || AppState::load(dir.path().to_path_buf()).unwrap();
+
+        let state = load();
+        state.set_backup_folder(Some("C:/copias".into())).unwrap();
+        let light = Preferences {
+            theme: Theme::Light,
+            ..Preferences::default()
+        };
+        state.set_preferences(light.clone()).unwrap();
+        let state = load();
+        assert_eq!(state.backup_folder(), Some("C:/copias".into()));
+        assert_eq!(state.preferences(), light);
+
+        fs::write(dir.path().join("settings.json"), "{ roto").unwrap();
+        load().set_preferences(light).unwrap();
+        assert!(load().settings_damaged, "el aviso no debe perderse");
+    }
 
     #[test]
     fn locks_only_when_idle() {

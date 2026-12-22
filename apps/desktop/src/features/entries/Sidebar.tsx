@@ -2,6 +2,7 @@ import { useRef, type ReactNode, type RefObject } from "react";
 import { Dial } from "../../components/Dial";
 import { Icon } from "../../components/Icon";
 import { privateInput } from "../../components/TextField";
+import { useTexts, type Texts } from "../../lib/i18n";
 import "./Sidebar.css";
 
 type Props = {
@@ -15,21 +16,22 @@ type Props = {
   children: ReactNode; // la lista
 };
 
-function greeting() {
+function greeting(t: Texts["sidebar"]) {
   const hour = new Date().getHours();
-  if (hour >= 6 && hour < 12) return "Buenos días";
-  return hour >= 12 && hour < 20 ? "Buenas tardes" : "Buenas noches";
+  if (hour >= 6 && hour < 12) return t.morning;
+  return hour >= 12 && hour < 20 ? t.afternoon : t.night;
 }
 
 export function Sidebar({ search, query, onQuery, settingsOpen, onSettings, onLock, onAdd, children }: Props) {
+  const t = useTexts().sidebar;
   const list = useRef<HTMLDivElement>(null);
   return (
     <aside className="sidebar glass">
       <header className="sidebar-header">
         <Dial />
         <div>
-          <p className="muted">{greeting()}</p>
-          <p className="sidebar-title">Contraseñas</p>
+          <p className="muted">{greeting(t)}</p>
+          <p className="sidebar-title">Passwords</p>
         </div>
       </header>
 
@@ -38,8 +40,8 @@ export function Sidebar({ search, query, onQuery, settingsOpen, onSettings, onLo
         <input
           ref={search}
           type="search"
-          aria-label="Buscar por nombre, usuario o web (Ctrl+F)"
-          placeholder="Buscar"
+          aria-label={t.searchLabel}
+          placeholder={t.search}
           data-focus-fallback
           {...privateInput}
           value={query}
@@ -59,19 +61,19 @@ export function Sidebar({ search, query, onQuery, settingsOpen, onSettings, onLo
       <div className="dock">
         <button type="button" aria-pressed={settingsOpen} onClick={onSettings}>
           <Icon name="settings" />
-          Ajustes
+          {t.settings}
         </button>
         <button type="button" onClick={onLock} aria-keyshortcuts="Control+L" title="Ctrl+L">
           <Icon name="lock" />
-          Bloquear
+          {t.lock}
         </button>
       </div>
 
-      <button type="button" className="add" aria-label="Añadir entrada" aria-keyshortcuts="Control+N" onClick={onAdd}>
+      <button type="button" className="add" aria-label={t.add} aria-keyshortcuts="Control+N" onClick={onAdd}>
         <span className="add-plus">
           <Icon name="plus" />
         </span>
-        Añadir entrada
+        {t.add}
         <kbd className="muted">Ctrl+N</kbd>
       </button>
     </aside>

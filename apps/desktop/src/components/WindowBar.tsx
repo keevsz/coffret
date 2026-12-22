@@ -1,10 +1,12 @@
 import { Copy, Minus, Square, X } from "lucide-react";
 import { useEffect, useState } from "react";
 import { appWindow } from "../lib/api";
+import { useTexts } from "../lib/i18n";
 import "./WindowBar.css";
 
 /** Sustituye a la barra de Windows. Queda por encima de los diálogos, como la original. */
 export function WindowBar() {
+  const t = useTexts();
   const [maximized, setMaximized] = useState(false);
 
   useEffect(() => {
@@ -19,13 +21,13 @@ export function WindowBar() {
     <div className="window-bar" data-tauri-drag-region>
       {/* Sin robar el foco al campo en el que se está escribiendo. */}
       <div className="window-buttons" onMouseDown={(event) => event.preventDefault()}>
-        <button type="button" tabIndex={-1} aria-label="Minimizar" onClick={() => void appWindow?.minimize()}>
+        <button type="button" tabIndex={-1} aria-label={t.window.minimize} onClick={() => void appWindow?.minimize()}>
           <Minus size={16} strokeWidth={1.75} aria-hidden="true" />
         </button>
         <button
           type="button"
           tabIndex={-1}
-          aria-label={maximized ? "Restaurar" : "Maximizar"}
+          aria-label={maximized ? t.window.restore : t.window.maximize}
           onClick={() => void appWindow?.toggleMaximize()}
         >
           {maximized ? (
@@ -34,7 +36,7 @@ export function WindowBar() {
             <Square size={12} strokeWidth={2} aria-hidden="true" />
           )}
         </button>
-        <button type="button" tabIndex={-1} className="window-close" aria-label="Cerrar" onClick={() => void appWindow?.close()}>
+        <button type="button" tabIndex={-1} className="window-close" aria-label={t.window.close} onClick={() => void appWindow?.close()}>
           <X size={16} strokeWidth={1.75} aria-hidden="true" />
         </button>
       </div>

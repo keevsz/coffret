@@ -1,5 +1,6 @@
 // Backend falso para trabajar en el navegador. Solo datos inventados, nada se guarda.
-import type { AppState, Backend, EntryDraft, ErrorCode, HelloDays } from "./api";
+import type { AppState, Backend, EntryDraft, HelloDays } from "./api";
+import type { Problem } from "./i18n";
 
 type MockEntry = EntryDraft & { id: number; password: string };
 
@@ -22,6 +23,7 @@ const state: AppState = {
   vaultPath: "C:\\Users\\demo\\Vault\\personal.vault",
   hello: { supported: true, enabled: false, masterDue: false, maxDays: 14 },
   backup: { folder: null, lastBackupMs: null, settingsDamaged: false },
+  preferences: { theme: "dark", language: "es", accent: null },
 };
 let backups = [1, 3].map((days) => backupAt(Date.now() - days * DAY_MS));
 
@@ -33,8 +35,8 @@ function backupAt(createdMs: number) {
   return { fileName, path: `C:\\Users\\demo\\Copias\\${fileName}`, createdMs };
 }
 
-function fail(code: ErrorCode, message: string): never {
-  throw { code, message };
+function fail(code: Problem): never {
+  throw { code };
 }
 
 function lockNow(reason: "idle" | "manual") {
@@ -55,19 +57,19 @@ function open() {
 }
 
 function requireOpen() {
-  if (state.locked) fail("locked", "La bóveda está bloqueada.");
+  if (state.locked) fail("locked");
 }
 
 function checkMaster(value: unknown) {
-  if (value !== master) fail("wrong_password", "Esa no es la contraseña maestra. Revísala e inténtalo otra vez.");
+  if (value !== master) fail("wrong_password");
 }
 
 function checkLength(value: string) {
-  if ([...value].length < 12) fail("password_too_short", "Usa al menos 12 caracteres.");
+  if ([...value].length < 12) fail("password_too_short");
 }
 
 function find(id: unknown): MockEntry {
-  return entries.find((e) => e.id === id) ?? fail("other", "Esa entrada ya no existe.");
+  return entries.find((e) => e.id === id) ?? fail("entry_not_found");
 }
 
 function save() {
@@ -97,7 +99,7 @@ const commands: Record<string, (args: any) => unknown> = {
     open();
   },
   unlock_with_hello: () => {
-    if (!state.hello.enabled) fail("hello_unavailable", "Windows Hello no está activado.");
+    if (!state.hello.enabled) fail("hello_unavailable");
     open();
   },
   lock: () => lockNow("manual"),
@@ -117,7 +119,7 @@ const commands: Record<string, (args: any) => unknown> = {
   reveal_password: ({ id }) => (requireOpen(), find(id).password),
   add_entry: ({ draft }) => {
     requireOpen();
-    if (!draft.name.trim() || !draft.password) fail("invalid_entry", "Faltan el nombre o la contraseña.");
+    if (!draft.name.trim() || !draft.password) fail("invalid_entry");
     const id = nextId++;
     entries.push({ ...draft, id });
     return { id, ...save() };
@@ -172,7 +174,7 @@ const commands: Record<string, (args: any) => unknown> = {
   },
   backup_now: () => {
     requireOpen();
-    if (!state.backup.folder) fail("other", "Elige primero una carpeta para las copias.");
+    if (!state.backup.folder) fail("no_backup_folder");
     save();
     return state.backup.lastBackupMs;
   },
@@ -194,6 +196,10 @@ const commands: Record<string, (args: any) => unknown> = {
     backups = backups.slice(0, 1);
     return removed;
   },
+  // El tema lo cambia la ventana de Windows, que aquí no hay.
+  set_preferences: ({ preferences }) => {
+    state.preferences = preferences;
+  },
   report_activity: () => {
     if (!state.locked) touch();
   },
@@ -204,7 +210,7 @@ export const mockBackend: Backend = {
     const slow = ["create_vault", "unlock", "change_master", "preview_backup", "restore_backup"];
     await new Promise((resolve) => setTimeout(resolve, slow.includes(command) ? 900 : 60));
     const run = commands[command];
-    return run ? run(args ?? {}) : fail("other", "Comando desconocido.");
+    return run ? run(args ?? {}) : fail("other");
   },
   async listen(_event, handler) {
     lockListener = handler;

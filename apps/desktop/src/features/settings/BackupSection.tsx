@@ -4,9 +4,9 @@ import { Button } from "../../components/Button";
 import { ErrorMessage, Notice } from "../../components/Notice";
 import { useToast } from "../../components/Toast";
 import * as api from "../../lib/api";
-import { formatDate } from "../../lib/format";
 import { useTask } from "../../lib/hooks";
 import { RestoreDialog } from "../restore/RestoreDialog";
+import { useTexts } from "../../lib/i18n";
 
 type Props = {
   backup: api.AppState["backup"];
@@ -15,19 +15,20 @@ type Props = {
 };
 
 export function BackupSection({ backup, refresh, onRestored }: Props) {
+  const t = useTexts();
   const toast = useToast();
   const [restoring, setRestoring] = useState(false);
   const { busy, error, run } = useTask();
 
   const choose = () =>
     run(async () => {
-      if ((await api.chooseBackupFolder()) !== null) await refresh();
+      if ((await api.chooseBackupFolder(t.backup.dialogTitle)) !== null) await refresh();
     });
   const copyNow = () =>
     run(async () => {
       await api.backupNow();
       await refresh();
-      toast("Copia guardada en la carpeta. Si usas iCloud, comprueba allí que se haya subido.");
+      toast(t.backup.copied);
     });
   const stop = () =>
     run(async () => {
@@ -39,37 +40,34 @@ export function BackupSection({ backup, refresh, onRestored }: Props) {
     <section aria-labelledby="backup-title">
       <div className="settings-head">
         <div>
-          <h2 id="backup-title">Copias de seguridad</h2>
+          <h2 id="backup-title">{t.backup.title}</h2>
           <p className="muted">
             {!backup.folder
-              ? "Sin carpeta. Elige una y se guardará una copia cifrada después de cada cambio."
+              ? t.backup.noFolder
               : backup.lastBackupMs === null
-                ? "Todavía no hay ninguna copia."
-                : `Última copia: ${formatDate(backup.lastBackupMs)}`}
+                ? t.backup.none
+                : t.backup.last(backup.lastBackupMs)}
           </p>
           {backup.folder && <p className="muted settings-path">{backup.folder}</p>}
         </div>
         <Button disabled={busy} onClick={choose}>
-          {backup.folder ? "Cambiar carpeta" : "Elegir carpeta"}
+          {backup.folder ? t.backup.changeFolder : t.backup.chooseFolder}
         </Button>
       </div>
-      <Notice tone="warning">
-        Si subes las copias a la nube, usa una contraseña maestra larga y que no uses en ningún otro
-        sitio: quien consiga el archivo podrá probar contraseñas sin límite.
-      </Notice>
+      <Notice tone="warning">{t.backup.cloudWarning}</Notice>
       <ErrorMessage error={error} />
       <div className="actions actions-start">
         {backup.folder && (
           <Button variant="primary" disabled={busy} onClick={copyNow}>
-            Copiar ahora
+            {t.backup.copyNow}
           </Button>
         )}
         <Button disabled={busy} onClick={() => setRestoring(true)}>
-          Recuperar una copia
+          {t.backup.restore}
         </Button>
         {backup.folder && (
           <Button variant="ghost" disabled={busy} onClick={stop}>
-            Dejar de usar
+            {t.backup.stop}
           </Button>
         )}
       </div>

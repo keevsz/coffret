@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { toApiError, type ApiError } from "./api";
+import type { Problem } from "./i18n";
 
 /** Estado para una contraseña: se vacía al desmontar. */
 export function useSecret() {
@@ -13,7 +14,7 @@ export function useSecret() {
 export function useTask() {
   const running = useRef(false);
   const [busy, setBusy] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<Problem | null>(null);
 
   const run = useCallback(
     async (action: () => Promise<void>, onError?: (error: ApiError) => void) => {
@@ -27,7 +28,7 @@ export function useTask() {
         const failure = toApiError(raw);
         // Cancelar Windows Hello es una decisión; el bloqueo ya cambia de pantalla.
         if (failure.code !== "hello_cancelled" && failure.code !== "locked") {
-          setError(failure.message);
+          setError(failure.code);
         }
         onError?.(failure);
       } finally {

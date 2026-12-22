@@ -30,6 +30,9 @@ fn main() {
         .plugin(navigation::only_our_pages())
         .setup(|app| {
             let state = AppState::load(state::data_dir(app.handle())?)?;
+            if let Some(window) = app.get_webview_window("main") {
+                let _ = window.set_theme(state.preferences().theme.for_window());
+            }
             app.manage(state);
             auto_lock::start(app.handle().clone());
             Ok(())
@@ -41,6 +44,7 @@ fn main() {
             commands::session::unlock_with_hello,
             commands::session::lock,
             commands::session::report_activity,
+            commands::session::set_preferences,
             commands::entries::list_entries,
             commands::entries::get_entry,
             commands::entries::reveal_password,
@@ -74,7 +78,7 @@ fn main() {
             }
         }),
         Err(error) => {
-            eprintln!("No se pudo iniciar Contraseñas: {error}");
+            eprintln!("No se pudo iniciar la aplicación: {error}");
             std::process::exit(1);
         }
     }
