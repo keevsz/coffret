@@ -1,6 +1,8 @@
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import { App } from "./app/App";
+import { QuickApp } from "./app/QuickApp";
+import { isQuickWindow } from "./lib/api";
 import { disableBrowserDefaults } from "./lib/browserDefaults";
 import { trackKeyboardFocus } from "./lib/focusRing";
 import { followWindowTheme } from "./lib/theme";
@@ -20,7 +22,7 @@ if (root) {
     .then(() =>
       createRoot(root).render(
         <StrictMode>
-          <App />
+          {isQuickWindow ? <QuickApp /> : <App />}
         </StrictMode>,
       ),
     );

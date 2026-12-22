@@ -1,0 +1,24 @@
+.quick { display: flex; flex-direction: column; height: 100%; }
+.quick > .notice { margin: var(--space-3) var(--space-4) 0; }
+.quick-search { flex: none; display: flex; align-items: center; gap: var(--space-3); padding: 0 20px; border-bottom: 1px solid var(--line); }
+.quick-search .icon { color: var(--muted); }
+.quick-search input { flex: 1; min-width: 0; height: 60px; border: 0; background: none; color: var(--text); font-size: 1.125rem; }
+/* Siempre tiene el foco: un contorno no diría nada. */
+[data-keyboard] .quick-search input:focus-visible { outline: none; }
+.quick-search input::placeholder { color: var(--muted); opacity: 1; }
+
+.quick-results { flex: 1; min-height: 0; overflow-y: auto; padding: var(--space-2); list-style: none; }
+.quick-item { display: flex; align-items: center; gap: var(--space-3); padding: var(--space-2) var(--space-3); border-radius: 12px; cursor: pointer; }
+.quick-item .entry-text { flex: 1; }
+.quick-item[aria-selected="true"] { background: var(--raised-hover); }
+/* El gris no contrasta bastante sobre la fila resaltada. */
+.quick-item[aria-selected="true"] .muted { color: var(--text); }
+
+.quick-footer { flex: none; display: flex; align-items: center; gap: var(--space-1); height: 44px; padding: 0 var(--space-3); border-top: 1px solid var(--line); background: var(--sunken); font-size: var(--text-small); }
+.quick-footer p { display: flex; align-items: center; gap: var(--space-2); padding: 0 var(--space-2); }
+.quick-footer .quick-error { color: var(--danger); }
+.quick-footer button { display: flex; align-items: center; gap: var(--space-1); height: 30px; padding: 0 var(--space-2); border: 0; border-radius: 8px; background: none; color: var(--text); font-size: inherit; cursor: pointer; }
+.quick-footer button:hover:not(:disabled) { background: var(--raised-hover); }
+.quick-footer button:disabled { opacity: 0.45; cursor: default; }
+.quick-footer button:last-child { margin-left: auto; }
+.quick-footer kbd:last-of-type { margin-right: 4px; }

@@ -212,6 +212,18 @@ La bóveda principal sigue en el disco local. A una carpeta que tú eliges, por 
 - Lo secreto puede aparecer con animación, pero al ocultarlo o bloquear **desaparece en el acto**.
 - No se usan `popLayout` ni `AnimateView` de Motion, porque insertan estilos que la CSP bloquea. La CSP no se rebaja por el diseño.
 
+### Segundo plano y búsqueda rápida
+
+Las dos opciones vienen desactivadas y se activan en Ajustes.
+
+- **Segundo plano:** cerrar oculta la ventana y deja un icono junto al reloj. La bóveda se bloquea igual a los 5 minutos sin usarla: estar oculta no la mantiene abierta.
+- **Búsqueda rápida:** una segunda ventana (`quick`) que se abre con un atajo desde cualquier programa. Si está bloqueada pide Windows Hello o la contraseña maestra; si no, va directa a buscar. Copiar la cierra y devuelve el foco al programa anterior, listo para pegar.
+- **No ve contraseñas:** solo pide copiar una, y Rust la lleva al portapapeles. Al ocultarse vacía la búsqueda y los resultados.
+- **Se quita al perder el foco,** salvo mientras Windows Hello está preguntando.
+- **El atajo exige dos teclas de Ctrl, Alt y Mayús,** porque Windows se lo quita a los demás programas: uno como Ctrl+C dejaría de copiar en todos.
+
+**Límite:** con la bóveda abierta, cualquiera que use tu sesión de Windows puede buscar y copiar sin que se le pida nada. Es lo mismo que con la ventana principal abierta. Para evitarlo, bloquea antes de levantarte.
+
 ## 9. Pruebas
 
 | Prueba | Debe ocurrir |

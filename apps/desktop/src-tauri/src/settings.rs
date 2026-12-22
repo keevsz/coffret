@@ -28,7 +28,7 @@ impl Theme {
     }
 }
 
-/// Aspecto e idioma. Qué idiomas existen lo sabe la ventana: aquí solo se guarda
+/// Aspecto, idioma y segundo plano. Qué idiomas existen lo sabe la ventana: aquí solo se guarda
 /// el elegido, y así añadir uno no obliga a tocar Rust.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(default)]
@@ -37,6 +37,10 @@ pub struct Preferences {
     pub language: String,
     /// Color de acento, `#rrggbb`. Sin él se usa el neutro.
     pub accent: Option<String>,
+    /// Al cerrar la ventana, seguir junto al reloj en vez de terminar.
+    pub background: bool,
+    /// Atajo de la búsqueda rápida, como `Ctrl+Shift+Space`. Sin él, desactivada.
+    pub shortcut: Option<String>,
 }
 
 impl Default for Preferences {
@@ -45,6 +49,8 @@ impl Default for Preferences {
             theme: Theme::default(),
             language: "es".into(),
             accent: None,
+            background: false,
+            shortcut: None,
         }
     }
 }
@@ -106,6 +112,8 @@ mod tests {
                 theme: Theme::Light,
                 language: "en".into(),
                 accent: Some("#5b8def".into()),
+                background: true,
+                shortcut: Some("Ctrl+Shift+Space".into()),
             },
         };
         settings.save(&path).unwrap();
@@ -128,6 +136,7 @@ mod tests {
             theme: Theme::Dark,
             language: language.into(),
             accent: accent.map(Into::into),
+            ..Preferences::default()
         };
         assert!(with("pt-BR", Some("#12aBff")).is_valid());
         assert!(with("es", None).is_valid());

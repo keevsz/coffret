@@ -1,28 +1,21 @@
-import { CSPProvider } from "@base-ui/react/csp-provider";
-import { MotionConfig } from "motion/react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Button } from "../components/Button";
-import { ToastProvider, useToast } from "../components/Toast";
+import { useToast } from "../components/Toast";
 import { WindowBar } from "../components/WindowBar";
 import { SetupScreen } from "../features/setup/SetupScreen";
 import { UnlockScreen } from "../features/unlock/UnlockScreen";
 import { VaultScreen } from "../features/entries/VaultScreen";
 import { applyAccent } from "../lib/accent";
 import * as api from "../lib/api";
-import { LanguageProvider, useLanguage, type Problem } from "../lib/i18n";
+import { useLanguage, type Problem } from "../lib/i18n";
+import { Providers } from "./Providers";
 
 export function App() {
   return (
-    <CSPProvider disableStyleElements>
-      <MotionConfig reducedMotion="user">
-        <LanguageProvider>
-          <ToastProvider>
-            <Screens />
-            <WindowBar />
-          </ToastProvider>
-        </LanguageProvider>
-      </MotionConfig>
-    </CSPProvider>
+    <Providers>
+      <Screens />
+      <WindowBar />
+    </Providers>
   );
 }
 
@@ -53,6 +46,11 @@ function Screens() {
     }
   }, [setLanguage, t, toast]);
 
+  // El menú junto al reloj es de Windows, pero los textos solo están aquí.
+  useEffect(() => {
+    void api.setTrayTexts(t.tray).catch(() => {});
+  }, [t]);
+
   // Cambiar de pantalla desmonta la bóveda, y con ella todo lo que mostraba.
   const hasLocked = useRef(false);
   const forget = useCallback(() => {
@@ -67,8 +65,13 @@ function Screens() {
       if (reason === "idle") toast(t.app.lockedByIdle);
       void refresh();
     });
+    // La puede haber abierto la búsqueda rápida.
+    const stop = api.onUnlocked(() => void refresh());
     void refresh();
-    return unsubscribe;
+    return () => {
+      unsubscribe();
+      stop();
+    };
   }, [forget, refresh, t, toast]);
 
   const lockNow = useCallback(async () => {

@@ -20,6 +20,7 @@ button, input, textarea { font: inherit; }
 :focus-visible { outline: none; }
 [data-keyboard] :focus-visible { outline: 1.5px solid var(--ring); outline-offset: 2px; }
 
+kbd { padding: 1px 6px; border: 1px solid var(--line); border-radius: 6px; background: var(--raised); font-family: inherit; font-size: 0.75rem; }
 .icon { flex: none; }
 .muted { color: var(--muted); }
 .glass { border: 1px solid var(--line); border-radius: var(--radius-panel); background: var(--glass); }

@@ -3,6 +3,7 @@
 use std::fs;
 use std::io;
 use std::path::PathBuf;
+use std::sync::atomic::AtomicBool;
 use std::sync::{Mutex, MutexGuard, PoisonError};
 use std::time::{Instant, SystemTime, UNIX_EPOCH};
 
@@ -12,6 +13,7 @@ use vault_core::{Vault, VaultError};
 use crate::clipboard::ClipboardGuard;
 use crate::error::{CommandError, CommandResult};
 use crate::settings::{Preferences, Settings};
+use crate::tray::TrayTexts;
 
 pub struct AppState {
     dir: PathBuf,
@@ -20,6 +22,11 @@ pub struct AppState {
     /// Los ajustes no se pudieron leer: las copias han dejado de hacerse.
     pub settings_damaged: bool,
     pub clipboard: ClipboardGuard,
+    /// Windows está mostrando su diálogo, y por eso la ventana no tiene el foco.
+    pub asking_hello: AtomicBool,
+    /// El atajo guardado no se pudo activar al arrancar.
+    pub shortcut_failed: AtomicBool,
+    tray_texts: Mutex<TrayTexts>,
 }
 
 /// `vault` vacío significa bloqueada: no queda ninguna llave en memoria.
@@ -63,6 +70,9 @@ impl AppState {
             settings: Mutex::new(settings),
             settings_damaged,
             clipboard: ClipboardGuard::default(),
+            asking_hello: AtomicBool::new(false),
+            shortcut_failed: AtomicBool::new(false),
+            tray_texts: Mutex::default(),
         })
     }
 
@@ -160,6 +170,14 @@ impl AppState {
         }
         *settings = changed;
         Ok(())
+    }
+
+    pub fn tray_texts(&self) -> TrayTexts {
+        lock(&self.tray_texts).clone()
+    }
+
+    pub fn set_tray_texts(&self, texts: TrayTexts) {
+        *lock(&self.tray_texts) = texts;
     }
 
     fn settings_path(&self) -> PathBuf {

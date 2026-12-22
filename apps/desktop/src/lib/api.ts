@@ -7,7 +7,15 @@ import { es } from "./i18n/es";
 
 export type HelloDays = 7 | 14 | 30;
 export type Theme = "dark" | "light" | "system";
-export type Preferences = { theme: Theme; language: string; accent: string | null };
+export type Preferences = {
+  theme: Theme;
+  language: string;
+  accent: string | null;
+  /** Al cerrar, seguir junto al reloj. */
+  background: boolean;
+  /** Atajo de la búsqueda rápida; `null` si no se usa. */
+  shortcut: string | null;
+};
 
 export type AppState = {
   exists: boolean;
@@ -17,6 +25,8 @@ export type AppState = {
   hello: { supported: boolean; enabled: boolean; masterDue: boolean; maxDays: HelloDays };
   backup: { folder: string | null; lastBackupMs: number | null; settingsDamaged: boolean };
   preferences: Preferences;
+  /** El atajo guardado no se pudo activar: lo usa otro programa. */
+  shortcutFailed: boolean;
 };
 export type EntrySummary = { id: number; name: string; username: string; website: string };
 export type EntryDetail = EntrySummary & { notes: string };
@@ -33,13 +43,14 @@ export type BackupInfo = { path: string; fileName: string; createdMs: number };
 export type BackupPreview = { entries: number; createdMs: number | null };
 export type CopyField = "password" | "username";
 export type LockReason = "idle" | "manual";
+export type TrayTexts = { open: string; quick: string; lock: string; quit: string };
 
 /** Rust solo envía códigos; los textos están en `lib/i18n`. */
 export type ApiError = { code: Problem };
 
 export type Backend = {
   invoke: (command: string, args?: Record<string, unknown>) => Promise<unknown>;
-  listen: (event: string, handler: (payload: unknown) => void) => Promise<unknown>;
+  listen: (event: string, handler: (payload: unknown) => void) => Promise<() => void>;
 };
 
 async function loadBackend(): Promise<Backend> {
@@ -75,6 +86,34 @@ export function onLocked(handler: LockHandler): () => void {
   }
   return () => {
     lockHandlers.delete(handler);
+  };
+}
+
+/** La bóveda se ha abierto, quizá desde la otra ventana. */
+export const onUnlocked = (handler: () => void) => subscribe("vault-unlocked", handler);
+
+/** La búsqueda rápida se muestra u oculta. Avisa también de cómo está al empezar. */
+export function onQuickVisible(handler: (visible: boolean) => void): () => void {
+  let active = true;
+  // Si el atajo se pulsó antes de cargar la página, el aviso ya pasó.
+  const stop = subscribe("quick-visible", (visible) => handler(visible as boolean), () => {
+    void (appWindow ? appWindow.isVisible() : Promise.resolve(true)).then((visible) => {
+      if (active && visible) handler(true);
+    });
+  });
+  return () => {
+    active = false;
+    stop();
+  };
+}
+
+function subscribe(event: string, handler: (payload: unknown) => void, onReady?: () => void): () => void {
+  let active = true;
+  const listening = getBackend().then((b) => b.listen(event, (payload) => active && handler(payload)));
+  void listening.then(() => active && onReady?.());
+  return () => {
+    active = false;
+    void listening.then((stop) => stop());
   };
 }
 
@@ -132,7 +171,14 @@ export const restoreBackup = (source: string, master: string) =>
 export const deleteOldBackups = () => call<number>("delete_old_backups");
 
 export const setPreferences = (preferences: Preferences) => call<void>("set_preferences", { preferences });
+export const setTrayTexts = (texts: TrayTexts) => call<void>("set_tray_texts", { texts });
+export const closeQuickSearch = () => call<void>("close_quick_search");
 export const reportActivity = () => call<void>("report_activity");
 
 /** La ventana en sí. Fuera de Tauri (al diseñar en el navegador) no hay ninguna. */
 export const appWindow = "__TAURI_INTERNALS__" in window ? getCurrentWindow() : null;
+
+/** Las dos ventanas cargan la misma página. Al diseñar en el navegador: `?rapida`. */
+export const isQuickWindow = appWindow
+  ? appWindow.label === "quick"
+  : new URLSearchParams(window.location.search).has("rapida");

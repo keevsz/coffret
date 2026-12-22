@@ -60,7 +60,7 @@
   transition: background-color 140ms var(--ease);
 }
 .add:hover { background: var(--raised-hover); }
-.add kbd { margin-left: auto; font: inherit; font-size: var(--text-small); font-weight: 400; }
+.add kbd { margin-left: auto; padding: 0; border: 0; background: none; font: inherit; font-size: var(--text-small); font-weight: 400; }
 .add:hover kbd { color: var(--text); }
 .add-plus { display: grid; transition: rotate 320ms var(--ease); }
 .add:hover .add-plus { rotate: 90deg; }

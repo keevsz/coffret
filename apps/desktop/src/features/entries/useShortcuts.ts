@@ -15,6 +15,8 @@ export function useShortcuts(shortcuts: Shortcuts) {
 
   useEffect(() => {
     function handle(event: KeyboardEvent) {
+      // En Ajustes se está eligiendo un atajo: las teclas son para él.
+      if (document.querySelector("[data-recording]")) return;
       const dialogOpen = document.querySelector("[role=dialog][data-open]") !== null;
       const menuOpen = document.querySelector(".select-popup[data-open]") !== null;
       if (event.key === "Escape" && !dialogOpen && !menuOpen) return latest.current.onEscape();

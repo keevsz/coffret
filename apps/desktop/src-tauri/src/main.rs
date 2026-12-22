@@ -11,9 +11,15 @@ mod hello;
 mod hello_file;
 mod navigation;
 mod settings;
+mod shortcut;
 mod state;
+mod tray;
+mod windows;
+
+use std::sync::atomic::Ordering;
 
 use tauri::{Manager, RunEvent};
+use tauri_plugin_global_shortcut::ShortcutState;
 
 use crate::state::AppState;
 
@@ -21,19 +27,32 @@ fn main() {
     let app = tauri::Builder::default()
         // Debe ir el primero: una segunda copia solo trae al frente la que hay.
         .plugin(tauri_plugin_single_instance::init(|app, _, _| {
-            if let Some(window) = app.get_webview_window("main") {
-                let _ = window.unminimize();
-                let _ = window.set_focus();
-            }
+            windows::show_main(app);
         }))
         .plugin(tauri_plugin_dialog::init())
         .plugin(navigation::only_our_pages())
+        .plugin(
+            tauri_plugin_global_shortcut::Builder::new()
+                .with_handler(|app, _, event| {
+                    if event.state() == ShortcutState::Pressed {
+                        windows::toggle_quick(app);
+                    }
+                })
+                .build(),
+        )
+        .on_window_event(windows::on_event)
         .setup(|app| {
             let state = AppState::load(state::data_dir(app.handle())?)?;
-            if let Some(window) = app.get_webview_window("main") {
-                let _ = window.set_theme(state.preferences().theme.for_window());
+            let preferences = state.preferences();
+            for window in app.webview_windows().values() {
+                let _ = window.set_theme(preferences.theme.for_window());
             }
+            // Si otro programa se quedó el atajo, se avisa en vez de no arrancar.
+            let failed =
+                shortcut::replace(app.handle(), None, preferences.shortcut.as_deref()).is_err();
+            state.shortcut_failed.store(failed, Ordering::SeqCst);
             app.manage(state);
+            tray::refresh(app.handle());
             auto_lock::start(app.handle().clone());
             Ok(())
         })
@@ -45,6 +64,8 @@ fn main() {
             commands::session::lock,
             commands::session::report_activity,
             commands::session::set_preferences,
+            commands::session::set_tray_texts,
+            commands::session::close_quick_search,
             commands::entries::list_entries,
             commands::entries::get_entry,
             commands::entries::reveal_password,

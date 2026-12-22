@@ -15,9 +15,12 @@ type AppState = {
   backup: { folder: string | null; lastBackupMs: number | null; // solo las de esta bóveda
             settingsDamaged: boolean };
   preferences: Preferences;
+  shortcutFailed: boolean;      // otro programa tiene ya el atajo guardado
 };
 type Preferences = { theme: "dark" | "light" | "system"; language: string; // código, como "es"
-                     accent: string | null };                  // "#rrggbb"; null = neutro
+                     accent: string | null;                    // "#rrggbb"; null = neutro
+                     background: boolean;                      // seguir junto al reloj al cerrar
+                     shortcut: string | null };                // "Ctrl+Shift+Space"; null = sin búsqueda rápida
 type EntrySummary = { id: number; name: string; username: string; website: string };
 type EntryDetail = EntrySummary & { notes: string };           // sin contraseña
 type EntryDraft = { name: string; username: string; website: string; notes: string;
@@ -56,7 +59,9 @@ type BackupPreview = { entries: number; createdMs: number | null };
 | `preview_backup` | `source, master` | `BackupPreview` |
 | `restore_backup` | `source, master` | la bóveda queda bloqueada |
 | `delete_old_backups` | | hace una copia nueva y borra las demás de esta bóveda; `number` de borradas |
-| `set_preferences` | `preferences` | también con la bóveda bloqueada |
+| `set_preferences` | `preferences` | también con la bóveda bloqueada; activa o quita el atajo y el icono junto al reloj. `shortcut_taken`, `shortcut_invalid` |
+| `set_tray_texts` | `texts: { open, quick, lock, quit }` | los textos del menú junto al reloj, en el idioma elegido |
+| `close_quick_search` | | oculta la búsqueda rápida |
 | `report_activity` | | reinicia el bloqueo automático de 5 minutos |
 
 Los comandos de copias que restauran (`list_backups`, `choose_backup_file`, `preview_backup`, `restore_backup`) funcionan también sin bóveda o con ella bloqueada.
@@ -64,6 +69,10 @@ Los comandos de copias que restauran (`list_backups`, `choose_backup_file`, `pre
 ## Eventos
 
 `vault-locked` con `{ reason: "idle" | "manual" }`: la ventana debe olvidar todo lo que muestra.
+
+`vault-unlocked`: se ha abierto, quizá desde la otra ventana.
+
+`quick-visible` con `true` o `false`, solo para la búsqueda rápida: al ocultarse se vacía.
 
 ## Códigos de error
 

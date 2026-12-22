@@ -23,7 +23,8 @@ const state: AppState = {
   vaultPath: "C:\\Users\\demo\\Vault\\personal.vault",
   hello: { supported: true, enabled: false, masterDue: false, maxDays: 14 },
   backup: { folder: null, lastBackupMs: null, settingsDamaged: false },
-  preferences: { theme: "dark", language: "es", accent: null },
+  preferences: { theme: "dark", language: "es", accent: null, background: false, shortcut: null },
+  shortcutFailed: false,
 };
 let backups = [1, 3].map((days) => backupAt(Date.now() - days * DAY_MS));
 
@@ -200,6 +201,8 @@ const commands: Record<string, (args: any) => unknown> = {
   set_preferences: ({ preferences }) => {
     state.preferences = preferences;
   },
+  set_tray_texts: () => {},
+  close_quick_search: () => {},
   report_activity: () => {
     if (!state.locked) touch();
   },
@@ -212,7 +215,8 @@ export const mockBackend: Backend = {
     const run = commands[command];
     return run ? run(args ?? {}) : fail("other");
   },
-  async listen(_event, handler) {
-    lockListener = handler;
+  async listen(event, handler) {
+    if (event === "vault-locked") lockListener = handler;
+    return () => {};
   },
 };

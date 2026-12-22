@@ -21,6 +21,7 @@ Sin nube, sin cuentas y sin peticiones a internet.
 
 - **Guarda todo en un solo archivo cifrado** en tu equipo.
 - **Se abre con Windows Hello** (PIN, huella o cara). Aun así, pide la contraseña maestra cada 7, 14 o 30 días, para que no se te olvide.
+- **Busca desde cualquier programa:** pulsa el atajo que elijas, escribe, dale a Intro y pega. Al cerrarla puede seguir en marcha junto al reloj.
 - **Se bloquea sola** tras 5 minutos sin usarla y oculta todo lo que había en pantalla.
 - **Borra el portapapeles** 30 segundos después de copiar una contraseña y la deja fuera del historial de Windows.
 - **Hace copias cifradas** después de cada cambio, en la carpeta que elijas. Conserva las 10 últimas.
@@ -75,7 +76,7 @@ Todo está en `%USERPROFILE%\Vault`. `vault` («bóveda») es el nombre interno 
 | `personal.vault` | La bóveda, cifrada |
 | `personal.vault.bak` | La versión anterior, también cifrada |
 | `personal.hello` | El acceso con Windows Hello; solo sirve en este PC |
-| `settings.json` | Carpeta de copias, tema, color e idioma |
+| `settings.json` | Carpeta de copias, aspecto, idioma y atajo |
 | `before-restore-*.vault` | La bóveda que había antes de recuperar una copia |
 
 Si `personal.vault` se daña, elige **Recuperar desde una copia** y abre `personal.vault.bak`.

@@ -8,3 +8,8 @@
 .settings h2 { margin-bottom: 2px; font-size: 1rem; }
 .settings-path { overflow-wrap: anywhere; font-size: var(--text-small); user-select: text; }
 .settings > .settings-path { padding-top: var(--space-4); }
+
+.shortcut-row { display: flex; align-items: center; gap: var(--space-1); }
+.shortcut { display: flex; align-items: center; gap: 6px; min-height: 40px; padding: 0 var(--space-2); border: 1px solid var(--line-strong); border-radius: var(--radius); background: var(--field); color: var(--text); cursor: pointer; }
+.shortcut:hover { background: var(--raised-hover); }
+.shortcut[data-recording] { border-color: var(--accent); box-shadow: var(--halo); padding: 0 var(--space-3); }

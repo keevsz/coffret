@@ -29,6 +29,11 @@ pub fn notify(app: &AppHandle, reason: LockReason) {
     let _ = app.emit("vault-locked", Locked { reason });
 }
 
+/// La otra ventana puede estar enseñando la pantalla de bloqueo.
+pub fn notify_unlocked(app: &AppHandle) {
+    let _ = app.emit("vault-unlocked", ());
+}
+
 pub fn start(app: AppHandle) {
     thread::spawn(move || {
         loop {

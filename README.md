@@ -21,6 +21,7 @@ No cloud, no accounts, no network requests.
 
 - **Keeps everything in one encrypted file** on your computer.
 - **Opens with Windows Hello** (PIN, fingerprint or face). It still asks for your master password every 7, 14 or 30 days, so you don't forget it.
+- **Searches from anywhere:** press a shortcut you choose, type, hit Enter and paste. Coffret can keep running next to the clock when you close it.
 - **Locks itself** after 5 minutes without use, and hides everything on screen.
 - **Clears the clipboard** 30 seconds after you copy a password, and keeps it out of the Windows clipboard history.
 - **Makes encrypted backups** after every change, in a folder you choose. It keeps the last 10.
@@ -75,7 +76,7 @@ Everything is in `%USERPROFILE%\Vault`. `vault` is the project's internal name.
 | `personal.vault` | The encrypted vault |
 | `personal.vault.bak` | The previous version, also encrypted |
 | `personal.hello` | Windows Hello access; only works on this PC |
-| `settings.json` | Backup folder, theme, color and language |
+| `settings.json` | Backup folder, look, language and shortcut |
 | `before-restore-*.vault` | The vault you had before restoring a backup |
 
 If `personal.vault` gets damaged, choose **Restore from a backup** and open `personal.vault.bak`.

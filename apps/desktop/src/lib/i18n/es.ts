@@ -141,6 +141,24 @@ export const es = {
     language: "Idioma",
     languageHint: "El de toda la aplicación.",
   },
+  background: {
+    title: "Segundo plano y búsqueda rápida",
+    keep: "Seguir en segundo plano al cerrar",
+    keepHint: "Se queda junto al reloj de Windows. Se bloquea igual a los 5 minutos sin usarla.",
+    quick: "Búsqueda rápida",
+    quickHint: "Un atajo para buscar y copiar desde cualquier programa, mientras Coffret siga en marcha.",
+    enable: "Activar",
+    remove: "Quitar",
+    change: "Cambiar atajo",
+    recording: "Pulsa las teclas…",
+    space: "Espacio",
+  },
+  quick: {
+    label: "Buscar una entrada para copiarla",
+    placeholder: "Busca por nombre, usuario o web",
+    clears: (seconds: number) => `Se borrará en ${seconds} s.`,
+  },
+  tray: { open: "Abrir Coffret", quick: "Búsqueda rápida", lock: "Bloquear", quit: "Salir" },
   hello: {
     unsupported:
       "Este equipo no permite usar Windows Hello aquí. Comprueba que tienes un PIN, huella o cara configurados en Windows. Puedes seguir abriendo la aplicación con tu contraseña maestra.",
@@ -221,6 +239,8 @@ export const es = {
     hello_cancelled: "Has cancelado Windows Hello.",
     hello_unavailable: "Windows Hello no ha funcionado. Usa la contraseña maestra.",
     hello_expired: "Toca escribir la contraseña maestra.",
+    shortcut_taken: "Otro programa ya usa ese atajo. Elige uno distinto.",
+    shortcut_invalid: "Usa al menos dos de Ctrl, Alt y Mayús, y una letra, un número, F1 a F12 o Espacio.",
     other: "Algo ha fallado. Vuelve a intentarlo.",
 
     name_required: "Ponle un nombre a la entrada.",

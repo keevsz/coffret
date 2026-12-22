@@ -142,6 +142,24 @@ export const en: Texts = {
     language: "Language",
     languageHint: "Used across the whole app.",
   },
+  background: {
+    title: "Background and quick search",
+    keep: "Keep running when closed",
+    keepHint: "It stays next to the Windows clock. It still locks after 5 minutes without use.",
+    quick: "Quick search",
+    quickHint: "A shortcut to search and copy from any program, as long as Coffret is running.",
+    enable: "Turn on",
+    remove: "Remove",
+    change: "Change shortcut",
+    recording: "Press the keys…",
+    space: "Space",
+  },
+  quick: {
+    label: "Find an entry to copy",
+    placeholder: "Search by name, username or website",
+    clears: (seconds: number) => `Clears in ${seconds} s.`,
+  },
+  tray: { open: "Open Coffret", quick: "Quick search", lock: "Lock", quit: "Quit" },
   hello: {
     unsupported:
       "This device can't use Windows Hello here. Check that you have a PIN, fingerprint or face set up in Windows. You can still open the app with your master password.",
@@ -219,6 +237,8 @@ export const en: Texts = {
     hello_cancelled: "You cancelled Windows Hello.",
     hello_unavailable: "Windows Hello didn't work. Use your master password.",
     hello_expired: "It's time to enter your master password.",
+    shortcut_taken: "Another program already uses that shortcut. Choose a different one.",
+    shortcut_invalid: "Use at least two of Ctrl, Alt and Shift, plus a letter, a number, F1 to F12 or Space.",
     other: "Something went wrong. Try again.",
 
     name_required: "Give the entry a name.",
