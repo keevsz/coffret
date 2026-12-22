@@ -87,6 +87,8 @@ export const es = {
     copied: "Copiado",
     copyUsername: "Copiar usuario",
     copyPassword: "Copiar contraseña",
+    open: "Abrir",
+    openWebsite: "Abrir la web en el navegador",
   },
   clipboard: {
     password: "Contraseña copiada",
@@ -200,6 +202,25 @@ export const es = {
     stop: "Dejar de usar",
     date,
   },
+  import: {
+    title: "Importar contraseñas",
+    hint: "Desde un archivo CSV exportado de Chrome, Edge, Firefox, Bitwarden, 1Password o Apple.",
+    choose: "Elegir archivo",
+    dialogTitle: "Archivo con tus contraseñas",
+    found: (count: number) =>
+      count === 0
+        ? "No hay nada nuevo que añadir."
+        : count === 1
+          ? "Se añadirá 1 entrada."
+          : `Se añadirán ${count} entradas.`,
+    repeated: (count: number) => `Ya guardadas, no se repiten: ${count}.`,
+    skipped: (count: number) => `Sin contraseña, se omiten: ${count}.`,
+    leftOut: "No se traen carpetas, códigos de un solo uso, llaves de acceso ni campos propios.",
+    confirm: "Importar",
+    added: (count: number) => (count === 1 ? "1 entrada añadida." : `${count} entradas añadidas.`),
+    deleteFile:
+      "Borra ya el archivo y vacía la papelera: tiene todas tus contraseñas sin cifrar y cualquiera puede leerlo.",
+  },
   master: {
     hint: "Es la llave de todo. Si la olvidas, no se puede recuperar.",
     change: "Cambiar",
@@ -247,6 +268,8 @@ export const es = {
     hello_unavailable: "Windows Hello no ha funcionado. Usa la contraseña maestra.",
     hello_expired: "Toca escribir la contraseña maestra.",
     autostart_failed: "Windows no ha dejado cambiar el arranque.",
+    not_a_password_list: "Este archivo no parece una lista de contraseñas en CSV.",
+    website_invalid: "La web de esta entrada no es una dirección que se pueda abrir.",
     shortcut_taken: "Otro programa ya usa ese atajo. Elige uno distinto.",
     shortcut_invalid: "Usa al menos dos de Ctrl, Alt, Mayús y Windows, y una letra, un número, F1 a F12 o Espacio.",
     other: "Algo ha fallado. Vuelve a intentarlo.",

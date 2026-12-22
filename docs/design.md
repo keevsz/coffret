@@ -19,7 +19,7 @@ Gestor de contraseñas local con dos fines: **entender cómo funciona uno por de
 - Una ventana clara y fácil de usar.
 - Un esqueleto de código legible, en el que se pueda añadir sin reescribir.
 
-**Fuera de alcance:** autocompletado, sincronización, móvil, instalador, conexión con Contraseñas de iCloud e importación desde CSV. Esta última es un buen siguiente paso.
+**Fuera de alcance:** autocompletado, sincronización, móvil, instalador y conexión con Contraseñas de iCloud.
 
 **Sería un fracaso** que funcionara pero no pudieras explicar por qué es seguro, que guardara claves reales antes de cumplir la condición de entrada, o que perder el PC significara perder la bóveda.
 
@@ -212,6 +212,12 @@ La bóveda principal sigue en el disco local. A una carpeta que tú eliges, por 
 - Lo secreto puede aparecer con animación, pero al ocultarlo o bloquear **desaparece en el acto**.
 - No se usan `popLayout` ni `AnimateView` de Motion, porque insertan estilos que la CSP bloquea. La CSP no se rebaja por el diseño.
 
+### Importar y abrir la web
+
+- **Importar:** `import.rs` reconoce las columnas por su nombre, así que sirve el CSV de varios programas. Primero se ve cuántas entradas hay y luego se confirma. Entran todas o ninguna, y repetir la importación no duplica nada.
+- **El CSV no va cifrado.** La aplicación recuerda borrarlo, pero no lo borra: es un archivo del usuario. Rust lo lee entero y la ventana solo recibe números.
+- **Abrir la web:** solo `http` y `https`. Windows abriría cualquier otra cosa, incluidos programas, y una entrada importada puede traer lo que sea. La ventana pide abrir la entrada por su número, no una dirección.
+
 ### Segundo plano y búsqueda rápida
 
 Las tres opciones vienen desactivadas y se activan en Ajustes.
@@ -248,6 +254,11 @@ Las tres opciones vienen desactivadas y se activan en Ajustes.
 | Imprimir un tipo secreto | Aparece `[OCULTO]` |
 | Buscar en el archivo un texto guardado | No aparece |
 | Argon2id y XChaCha20-Poly1305 con vectores publicados | Coinciden con el resultado oficial |
+
+| Importar dos veces el mismo archivo | No se duplica nada |
+| Abrir una web que no es `http` ni `https` | No se abre |
+
+Las de la interfaz están en `apps/desktop/e2e`: manejan la aplicación de verdad con una bóveda temporal. No abren el diálogo de Windows Hello, el selector de archivos ni el navegador, y no tocan el portapapeles; eso se comprueba a mano.
 
 La prueba de nonces detecta errores como un nonce fijo; no demuestra matemáticamente que nunca se repita. De eso se encargan su tamaño y el generador aleatorio del sistema.
 

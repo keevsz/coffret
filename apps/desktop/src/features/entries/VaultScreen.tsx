@@ -58,6 +58,11 @@ export function VaultScreen({ state, refresh, onLock, onRestored }: Props) {
     if (result.backupWarning) toast(t.app.backupFailed(t.errors[result.backupWarning]), "warning");
   }
 
+  function imported({ backupWarning }: api.SaveResult) {
+    setRevision((value) => value + 1);
+    if (backupWarning) toast(t.app.backupFailed(t.errors[backupWarning]), "warning");
+  }
+
   async function remove(id: number) {
     const { backupWarning } = await api.removeEntry(id);
     setDeleting(null);
@@ -96,7 +101,7 @@ export function VaultScreen({ state, refresh, onLock, onRestored }: Props) {
       <main className="vault-pane">
         <div className="vault-detail" key={settings ? "ajustes" : "entrada"}>
           {settings ? (
-            <SettingsView state={state} refresh={refresh} onBack={() => setSettings(false)} onRestored={onRestored} />
+            <SettingsView state={state} refresh={refresh} onBack={() => setSettings(false)} onRestored={onRestored} onImported={imported} />
           ) : selectedId === null ? (
             <div className="placeholder vault-empty">
               {isEmpty ? (

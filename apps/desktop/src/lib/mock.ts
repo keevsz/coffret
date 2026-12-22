@@ -197,6 +197,18 @@ const commands: Record<string, (args: any) => unknown> = {
     backups = backups.slice(0, 1);
     return removed;
   },
+  open_website: ({ id }) => {
+    requireOpen();
+    if (!find(id).website.includes(".")) fail("website_invalid");
+  },
+  choose_import_file: () => "D:\\Descargas\\contraseñas-de-ejemplo.csv",
+  preview_import: () => (requireOpen(), { new: 2, repeated: 1, skipped: 1 }),
+  import_entries: () => {
+    requireOpen();
+    for (const name of ["Importada uno", "Importada dos"])
+      entries.push({ id: nextId++, name, username: "ana", password: "ficticia-Mar-771", website: "", notes: "" });
+    return { added: 2, ...save() };
+  },
   // El tema lo cambia la ventana de Windows, que aquí no hay.
   set_preferences: ({ preferences }) => {
     state.preferences = preferences;

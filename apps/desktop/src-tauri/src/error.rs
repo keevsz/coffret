@@ -46,6 +46,7 @@ impl From<VaultError> for CommandError {
                 ErrorKind::StorageFull => "disk_full",
                 _ => "io",
             },
+            VaultError::NotAPasswordList => "not_a_password_list",
             VaultError::Internal(_) => "other",
         })
     }

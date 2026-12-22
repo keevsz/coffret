@@ -274,3 +274,29 @@ fn generate_sample() {
     assert!(!sample.exists(), "los ejemplos publicados no se cambian");
     fs::copy(path, sample).unwrap();
 }
+
+#[test]
+fn importing_twice_adds_nothing() {
+    let (dir, path, mut vault) = new_vault();
+    vault.add(&draft("Correo", "ana", "correo.test")).unwrap();
+    let csv = dir.path().join("exportado.csv");
+    fs::write(
+        &csv,
+        "name,url,username,password\n\
+         Correo,correo.test,ana,clave-inconfundible\n\
+         Correo,correo.test,ana,otra-ficticia\n\
+         Foro,foro.test,eva,ficticia\n\
+         Foro,foro.test,eva,ficticia\n",
+    )
+    .unwrap();
+    let list = vault_core::read_password_list(&csv).unwrap();
+    assert_eq!(vault.count_missing(&list.drafts), 2);
+    assert_eq!(vault.add_missing(&list.drafts).unwrap(), 2);
+    assert_eq!(vault.add_missing(&list.drafts).unwrap(), 0);
+    let next = vault.add(&draft("Otra", "", "")).unwrap();
+    assert_eq!(next, vault.list().len() as u64, "los números no se repiten");
+
+    drop(vault);
+    let vault = Vault::open(&path, &secret(MASTER)).unwrap();
+    assert_eq!(names(&vault, ""), ["Correo", "Correo", "Foro", "Otra"]);
+}

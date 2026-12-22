@@ -15,6 +15,7 @@ mod settings;
 mod shortcut;
 mod state;
 mod tray;
+mod website;
 mod windows;
 
 use std::sync::atomic::Ordering;
@@ -81,6 +82,10 @@ fn main() {
             commands::entries::remove_entry,
             commands::entries::generate_password,
             commands::entries::copy_field,
+            commands::entries::open_website,
+            commands::import::choose_import_file,
+            commands::import::preview_import,
+            commands::import::import_entries,
             commands::security::change_master,
             commands::security::enable_hello,
             commands::security::disable_hello,

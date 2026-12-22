@@ -5,6 +5,7 @@
 
 pub mod backups;
 pub mod entries;
+pub mod import;
 pub mod security;
 pub mod session;
 

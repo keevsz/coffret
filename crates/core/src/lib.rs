@@ -8,6 +8,7 @@ mod entry;
 mod error;
 mod format;
 mod generator;
+mod import;
 mod kdf;
 mod quick_unlock;
 mod random;
@@ -22,6 +23,7 @@ pub use backup::{
 pub use entry::{Entry, EntryDraft, EntrySummary};
 pub use error::VaultError;
 pub use generator::{DEFAULT_LENGTH, generate_password};
+pub use import::{PasswordList, read_password_list};
 pub use quick_unlock::{QuickUnlock, new_challenge};
 pub use secret::{SecretKey, SecretString};
 pub use storage::write_atomic;

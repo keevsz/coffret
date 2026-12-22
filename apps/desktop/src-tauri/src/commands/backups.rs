@@ -37,7 +37,7 @@ pub struct PreviewView {
     created_ms: Option<i64>,
 }
 
-fn picked(path: Option<FilePath>) -> Option<PathBuf> {
+pub(super) fn picked(path: Option<FilePath>) -> Option<PathBuf> {
     path.and_then(|path| path.into_path().ok())
 }
 
@@ -47,7 +47,7 @@ fn folder(state: &AppState) -> CommandResult<PathBuf> {
         .ok_or_else(|| CommandError::new("no_backup_folder"))
 }
 
-fn require_open(state: &AppState) -> CommandResult<()> {
+pub(super) fn require_open(state: &AppState) -> CommandResult<()> {
     if state.is_open() {
         Ok(())
     } else {

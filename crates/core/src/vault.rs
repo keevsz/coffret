@@ -1,5 +1,6 @@
 //! La bóveda: une la contraseña, el cifrado, el formato y el guardado.
 
+use std::collections::HashSet;
 use std::io::{self, Write};
 use std::path::{Path, PathBuf};
 
@@ -140,6 +141,47 @@ impl Vault {
             data.next_id += 1;
         })?;
         Ok(id)
+    }
+
+    /// Las que aún no están. Repetir una importación no duplica nada, y el
+    /// propio archivo puede traer la misma dos veces.
+    fn missing<'a>(&'a self, drafts: &'a [EntryDraft]) -> Vec<&'a EntryDraft> {
+        let mut seen: HashSet<_> = (self.data.entries.iter())
+            .map(|e| {
+                (
+                    e.name.as_str(),
+                    &e.username,
+                    &e.website,
+                    e.password.expose(),
+                )
+            })
+            .collect();
+        (drafts.iter())
+            .filter(|d| seen.insert((d.name.trim(), &d.username, &d.website, d.password.expose())))
+            .collect()
+    }
+
+    pub fn count_missing(&self, drafts: &[EntryDraft]) -> usize {
+        self.missing(drafts).len()
+    }
+
+    /// Añade las que faltan, todas de una vez: o entran todas o ninguna.
+    /// Devuelve cuántas ha añadido.
+    pub fn add_missing(&mut self, drafts: &[EntryDraft]) -> Result<usize, VaultError> {
+        drafts.iter().try_for_each(EntryDraft::validate)?;
+        let first = self.data.next_id;
+        let new: Vec<Entry> = (first..)
+            .zip(self.missing(drafts))
+            .map(|(id, draft)| Entry::new(id, draft))
+            .collect();
+        let count = new.len();
+        if count > 0 {
+            self.change(|data| {
+                data.next_id += count as u64;
+                data.entries.extend(new);
+            })?;
+        }
+        Ok(count)
     }
 
     pub fn update(&mut self, id: u64, draft: &EntryDraft) -> Result<(), VaultError> {

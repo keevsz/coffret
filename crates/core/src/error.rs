@@ -42,6 +42,9 @@ pub enum VaultError {
     #[error("Campo no válido: {0}")]
     InvalidEntry(&'static str),
 
+    #[error("El archivo no es una lista de contraseñas en CSV")]
+    NotAPasswordList,
+
     #[error("Error interno: {0}")]
     Internal(&'static str),
 

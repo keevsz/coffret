@@ -45,6 +45,8 @@ export type SaveResult = { backupWarning: Problem | null };
 export type ChangeResult = SaveResult & { stalePreviousVersion: boolean };
 export type BackupInfo = { path: string; fileName: string; createdMs: number };
 export type BackupPreview = { entries: number; createdMs: number | null };
+/** Cuántas entradas trae el archivo: nuevas, ya guardadas y sin contraseña. */
+export type ImportPreview = { new: number; repeated: number; skipped: number };
 export type CopyField = "password" | "username";
 export type LockReason = "idle" | "manual";
 export type TrayTexts = { open: string; quick: string; lock: string; quit: string };
@@ -173,6 +175,12 @@ export const previewBackup = (source: string, master: string) =>
 export const restoreBackup = (source: string, master: string) =>
   call<void>("restore_backup", { source, master });
 export const deleteOldBackups = () => call<number>("delete_old_backups");
+
+export const chooseImportFile = (title: string) => call<string | null>("choose_import_file", { title });
+export const previewImport = (source: string) => call<ImportPreview>("preview_import", { source });
+export const importEntries = (source: string) =>
+  call<SaveResult & { added: number }>("import_entries", { source });
+export const openWebsite = (id: number) => call<void>("open_website", { id });
 
 export const setPreferences = (preferences: Preferences) => call<void>("set_preferences", { preferences });
 export const setAutostart = (enabled: boolean) => call<void>("set_autostart", { enabled });

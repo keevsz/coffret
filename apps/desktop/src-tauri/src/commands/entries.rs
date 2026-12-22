@@ -8,6 +8,7 @@ use super::SaveResult;
 use crate::clipboard::CLEAR_AFTER;
 use crate::error::{CommandError, CommandResult};
 use crate::state::AppState;
+use crate::website;
 
 /// Sin contraseña: solo sale con `reveal_password`.
 #[derive(Serialize)]
@@ -114,6 +115,12 @@ pub fn remove_entry(state: State<AppState>, id: u64) -> CommandResult<SaveResult
 #[tauri::command(async)]
 pub fn generate_password(length: usize) -> CommandResult<SecretString> {
     Ok(vault_core::generate_password(length)?)
+}
+
+#[tauri::command(async)]
+pub fn open_website(state: State<AppState>, id: u64) -> CommandResult<()> {
+    let address = state.with_vault(|vault| Ok(vault.get(id)?.website.clone()))?;
+    website::open(&address)
 }
 
 /// La contraseña va de Rust al portapapeles sin pasar por la ventana.

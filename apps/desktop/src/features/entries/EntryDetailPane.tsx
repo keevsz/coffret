@@ -2,6 +2,7 @@ import { motion } from "motion/react";
 import { useEffect, useState } from "react";
 import { Button } from "../../components/Button";
 import { ErrorMessage } from "../../components/Notice";
+import { useToast } from "../../components/Toast";
 import * as api from "../../lib/api";
 import { rise } from "../../lib/motion";
 import { CopyButton } from "./CopyButton";
@@ -18,7 +19,9 @@ type Props = {
 
 // Se monta de nuevo para cada entrada, así nada de la anterior sobrevive.
 export function EntryDetailPane({ id, onCopy, onEdit, onDelete }: Props) {
-  const t = useTexts().entry;
+  const texts = useTexts();
+  const t = texts.entry;
+  const toast = useToast();
   const [entry, setEntry] = useState<api.EntryDetail | null>(null);
   const [error, setError] = useState<Problem | null>(null);
 
@@ -32,6 +35,15 @@ export function EntryDetailPane({ id, onCopy, onEdit, onDelete }: Props) {
       active = false;
     };
   }, [id]);
+
+  async function openWebsite() {
+    try {
+      await api.openWebsite(id);
+    } catch (failure) {
+      const { code } = api.toApiError(failure);
+      if (code !== "locked") toast(texts.errors[code], "error");
+    }
+  }
 
   if (error) return <ErrorMessage error={error} />;
   // Tarda milisegundos: un «Cargando…» solo parpadearía.
@@ -67,6 +79,9 @@ export function EntryDetailPane({ id, onCopy, onEdit, onDelete }: Props) {
               <dt>{t.website}</dt>
               <dd>{entry.website}</dd>
             </div>
+            <Button icon="open" aria-label={t.openWebsite} onClick={() => void openWebsite()}>
+              {t.open}
+            </Button>
           </div>
         )}
         {entry.notes && (

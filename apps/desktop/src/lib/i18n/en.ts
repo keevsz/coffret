@@ -88,6 +88,8 @@ export const en: Texts = {
     copied: "Copied",
     copyUsername: "Copy username",
     copyPassword: "Copy password",
+    open: "Open",
+    openWebsite: "Open the website in your browser",
   },
   clipboard: {
     password: "Password copied",
@@ -201,6 +203,21 @@ export const en: Texts = {
     stop: "Stop using",
     date,
   },
+  import: {
+    title: "Import passwords",
+    hint: "From a CSV file exported from Chrome, Edge, Firefox, Bitwarden, 1Password or Apple.",
+    choose: "Choose file",
+    dialogTitle: "File with your passwords",
+    found: (count: number) =>
+      count === 0 ? "There is nothing new to add." : count === 1 ? "1 entry will be added." : `${count} entries will be added.`,
+    repeated: (count: number) => `Already saved, not repeated: ${count}.`,
+    skipped: (count: number) => `Without a password, left out: ${count}.`,
+    leftOut: "Folders, one-time codes, passkeys and custom fields are not brought over.",
+    confirm: "Import",
+    added: (count: number) => (count === 1 ? "1 entry added." : `${count} entries added.`),
+    deleteFile:
+      "Delete the file now and empty the Recycle Bin: it holds all your passwords unencrypted and anyone can read it.",
+  },
   master: {
     hint: "It's the key to everything. If you forget it, it can't be recovered.",
     change: "Change",
@@ -245,6 +262,8 @@ export const en: Texts = {
     hello_unavailable: "Windows Hello didn't work. Use your master password.",
     hello_expired: "It's time to enter your master password.",
     autostart_failed: "Windows didn't allow the startup change.",
+    not_a_password_list: "This file doesn't look like a CSV list of passwords.",
+    website_invalid: "This entry's website isn't an address that can be opened.",
     shortcut_taken: "Another program already uses that shortcut. Choose a different one.",
     shortcut_invalid: "Use at least two of Ctrl, Alt, Shift and Windows, plus a letter, a number, F1 to F12 or Space.",
     other: "Something went wrong. Try again.",

@@ -10,3 +10,6 @@ dist/
 *.hello
 !Cargo.lock
 !bun.lock
+
+# Contraseñas exportadas de otro programa: no van cifradas
+*.csv

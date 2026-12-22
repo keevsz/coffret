@@ -3,6 +3,7 @@ import {
   Check,
   ChevronDown,
   Copy,
+  ExternalLink,
   Eye,
   EyeOff,
   Info,
@@ -30,6 +31,7 @@ const icons = {
   trash: Trash2,
   back: ArrowLeft,
   close: X,
+  open: ExternalLink,
   info: Info,
   warning: TriangleAlert,
 } as const;

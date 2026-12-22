@@ -29,6 +29,7 @@ type EntryDraft = { name: string; username: string; website: string; notes: stri
                     password: string | null };                 // null al editar = conservar
 type SaveResult = { backupWarning: string | null };            // guardado bien, copia no: código del error
 type BackupInfo = { path: string; fileName: string; createdMs: number };
+type ImportPreview = { new: number; repeated: number; skipped: number }; // skipped: sin contraseña
 type BackupPreview = { entries: number; createdMs: number | null };
 ```
 
@@ -49,6 +50,10 @@ type BackupPreview = { entries: number; createdMs: number | null };
 | `remove_entry` | `id` | `SaveResult` |
 | `generate_password` | `length` (12 a 128) | `string` |
 | `copy_field` | `id, field: "password" \| "username"` | `{ clearsInSeconds: number }` |
+| `open_website` | `id` | la abre en el navegador; `website_invalid` |
+| `choose_import_file` | `title` | `string \| null` |
+| `preview_import` | `source` | `ImportPreview`; `not_a_password_list` |
+| `import_entries` | `source` | `SaveResult & { added: number }` |
 | `change_master` | `current, newMaster` | `SaveResult & { stalePreviousVersion: boolean }`; desactiva Windows Hello |
 | `enable_hello` | `master, maxDays` | abre el diálogo de Windows |
 | `disable_hello` | | |

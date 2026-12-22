@@ -25,6 +25,7 @@ windows = { version = "0.62", features = ["Security_Credentials", "Security_Cryp
 hello-window = { path = "../../../crates/hello-window" }
 zeroize.workspace = true
 windows-registry = "0.101.0"
+tauri-plugin-opener = "2"
 
 [dev-dependencies]
 tempfile.workspace = true
