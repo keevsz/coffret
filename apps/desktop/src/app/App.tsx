@@ -47,7 +47,9 @@ function Screens() {
   }, [toast]);
 
   // Cambiar de pantalla desmonta la bóveda, y con ella todo lo que mostraba.
+  const hasLocked = useRef(false);
   const forget = useCallback(() => {
+    hasLocked.current = true;
     version.current++;
     setState((current) => current && { ...current, locked: true });
   }, []);
@@ -89,6 +91,6 @@ function Screens() {
     void refresh();
   };
   if (!state.exists) return <SetupScreen orphanBackup={state.orphanBackup} refresh={refresh} onRestored={onRestored} />;
-  if (state.locked) return <UnlockScreen state={state} refresh={refresh} onRestored={onRestored} />;
+  if (state.locked) return <UnlockScreen state={state} afterLock={hasLocked.current} refresh={refresh} onRestored={onRestored} />;
   return <VaultScreen state={state} refresh={refresh} onLock={lockNow} onRestored={onRestored} />;
 }

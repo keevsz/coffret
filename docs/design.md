@@ -147,6 +147,7 @@ Es un atajo opcional, desactivado por defecto. La contraseña maestra sigue sien
 - **No basta con preguntar «¿es el usuario?».** Esa respuesta no cifra nada y un programa manipulado podría ignorarla.
 - El mismo dato produce siempre la misma firma, porque Windows Hello usa RSA con PKCS#1. Si algún día dejara de ser así, el atajo fallaría y pediría la contraseña maestra; no pondría en riesgo los datos.
 - `personal.hello` **nunca se copia** a la carpeta de copias.
+- **Se pide solo** al arrancar la aplicación y al volver a su ventana después de un bloqueo. Nunca justo al bloquear ni con la ventana en segundo plano, y una sola vez: si se cancela, queda el botón. A cambio, el diálogo de Windows aparece sin haber pulsado nada; solo hay que aceptarlo si se acaba de abrir la aplicación o de volver a ella.
 - **La contraseña maestra se pide** cada 14 días (7, 14 o 30 en Ajustes), si el reloj del PC ha retrocedido, si Windows Hello falla, y para cambiar la contraseña maestra, recuperar una copia o cambiar estos ajustes.
 - Ese plazo ayuda a no olvidarla y es una regla de la aplicación, no una barrera criptográfica: quien pueda manipular el programa podría saltársela.
 - Al cambiar la contraseña maestra o recuperar una copia, `personal.hello` se borra y hay que activarlo de nuevo.
